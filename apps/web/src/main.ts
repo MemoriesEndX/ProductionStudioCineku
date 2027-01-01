@@ -14,3 +14,9 @@ const i18n = createI18n({
   messages: { 'id-ID': id, 'en-US': en },
 })
 createApp(App).use(createPinia()).use(router).use(i18n).mount('#app')
+
+import { useAuth } from './stores/auth'
+window.addEventListener('session-expired', () => {
+  useAuth().clear()
+  void router.replace('/login')
+})

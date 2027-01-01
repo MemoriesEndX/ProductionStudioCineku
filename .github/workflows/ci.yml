@@ -62,5 +62,6 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
           npm run e2e
+      - run: scripts/auth-browser.sh
       - if: always()
         run: docker compose ps

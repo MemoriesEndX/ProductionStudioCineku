@@ -26,19 +26,27 @@ class RoleTemplateSeeder extends Seeder
 
     public function run(): void
     {
+        foreach (self::GRANTS as $code => $grant) {
+            Role::firstOrCreate(['workspace_id' => null, 'code' => $code], ['name' => ucwords(str_replace('_', ' ', $code)), 'is_template' => true]);
+        }
+        foreach (Workspace::query()->lazyById() as $workspace) {
+            $this->provision($workspace);
+        }
+    }
+
+    public function provision(Workspace $workspace): void
+    {
         $permissions = Permission::all();
         foreach (self::GRANTS as $code => $grant) {
-            $template = Role::firstOrCreate(['workspace_id' => null, 'code' => $code], ['name' => ucwords(str_replace('_', ' ', $code)), 'is_template' => true]);
-            foreach (Workspace::query()->lazyById() as $workspace) {
-                $role = $workspace->roles()->firstOrCreate(compact('code'), ['name' => $template->name]);
-                // Never grant rights to a pre-existing custom role with a matching code.
-                if (! $role->wasRecentlyCreated) {
-                    continue;
-                }
-                foreach ($permissions as $permission) {
-                    if ($grant === '*' || in_array($permission->code, explode(' ', 'workspace.view projects.view '.$grant), true)) {
-                        RolePermission::create(['workspace_id' => $workspace->id, 'role_id' => $role->id, 'permission_id' => $permission->id]);
-                    }
+            $template = Role::whereNull('workspace_id')->where('code', $code)->sole();
+            $role = $workspace->roles()->firstOrCreate(compact('code'), ['name' => $template->name]);
+            // Never grant rights to a pre-existing custom role with a matching code.
+            if (! $role->wasRecentlyCreated) {
+                continue;
+            }
+            foreach ($permissions as $permission) {
+                if ($grant === '*' || in_array($permission->code, explode(' ', 'workspace.view projects.view '.$grant), true)) {
+                    (new RolePermission)->forceFill(['workspace_id' => $workspace->id, 'role_id' => $role->id, 'permission_id' => $permission->id])->save();
                 }
             }
         }

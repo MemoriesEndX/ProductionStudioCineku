@@ -6,6 +6,9 @@ Diagram per kelompok tabel anak. Garis menunjukkan FK aktual. Setiap panel menam
 
 ```mermaid
 erDiagram
+    account_events {
+        uuid id PK
+    }
     activity_logs {
         uuid id PK
     }
@@ -24,23 +27,29 @@ erDiagram
     departments {
         uuid id PK
     }
+    users {
+        bigint id PK
+    }
     workspace_members {
         uuid id PK
     }
     workspaces {
         uuid id PK
     }
+    users |o--o{ account_events : "user_id"
     workspace_members |o--o{ activity_logs : "workspace_id, actor_id"
     workspaces ||--o{ activity_logs : "workspace_id"
     workspace_members |o--o{ audit_logs : "workspace_id, actor_id"
     workspaces ||--o{ audit_logs : "workspace_id"
     departments ||--o{ crew_positions : "workspace_id, department_id"
     workspaces ||--o{ crew_positions : "workspace_id"
-    workspaces ||--o{ departments : "workspace_id"
 ```
 
 ```mermaid
 erDiagram
+    departments {
+        uuid id PK
+    }
     failed_jobs {
         bigint id PK
     }
@@ -56,21 +65,22 @@ erDiagram
     outbox_events {
         uuid id PK
     }
-    password_reset_tokens {
-        character_varying email PK
-    }
     projects {
         uuid id PK
     }
     workspaces {
         uuid id PK
     }
+    workspaces ||--o{ departments : "workspace_id"
     workspaces ||--o{ outbox_events : "workspace_id"
     projects |o--o{ outbox_events : "workspace_id, project_id"
 ```
 
 ```mermaid
 erDiagram
+    password_reset_tokens {
+        character_varying email PK
+    }
     permissions {
         uuid id PK
     }
@@ -84,9 +94,6 @@ erDiagram
         uuid id PK
     }
     project_milestones {
-        uuid id PK
-    }
-    project_settings {
         uuid id PK
     }
     projects {
@@ -106,13 +113,14 @@ erDiagram
     workspaces ||--o{ project_milestones : "workspace_id"
     projects ||--o{ project_milestones : "workspace_id, project_id"
     production_phases |o--o{ project_milestones : "workspace_id, project_id, production_phase_id"
-    workspaces ||--o{ project_settings : "workspace_id"
-    projects ||--o| project_settings : "workspace_id, project_id"
 ```
 
 ```mermaid
 erDiagram
     permissions {
+        uuid id PK
+    }
+    project_settings {
         uuid id PK
     }
     project_status_histories {
@@ -139,6 +147,8 @@ erDiagram
     workspaces {
         uuid id PK
     }
+    workspaces ||--o{ project_settings : "workspace_id"
+    projects ||--o| project_settings : "workspace_id, project_id"
     workspace_members ||--o{ project_status_histories : "workspace_id, changed_by"
     workspaces ||--o{ project_status_histories : "workspace_id"
     projects ||--o{ project_status_histories : "workspace_id, project_id"
@@ -151,7 +161,6 @@ erDiagram
     permissions ||--o{ role_permissions : "permission_id"
     workspaces ||--o{ role_permissions : "workspace_id"
     roles ||--o{ role_permissions : "workspace_id, role_id"
-    workspaces |o--o{ roles : "workspace_id"
 ```
 
 ```mermaid
@@ -180,14 +189,14 @@ erDiagram
     workspaces {
         uuid id PK
     }
+    workspaces |o--o{ roles : "workspace_id"
     users ||--o| user_profiles : "user_id"
     workspaces ||--o{ workspace_invitations : "workspace_id"
     workspace_members ||--o{ workspace_invitations : "workspace_id, invited_by"
+    roles |o--o{ workspace_invitations : "workspace_id, role_id"
     workspaces ||--o{ workspace_member_roles : "workspace_id"
     roles ||--o{ workspace_member_roles : "workspace_id, role_id"
     workspace_members ||--o{ workspace_member_roles : "workspace_id, workspace_member_id"
-    users ||--o{ workspace_members : "user_id"
-    workspaces ||--o{ workspace_members : "workspace_id"
 ```
 
 ```mermaid
@@ -205,6 +214,8 @@ erDiagram
         uuid id PK
     }
     workspace_members |o--o| workspaces : "id, owner_id, owner_active"
+    users ||--o{ workspace_members : "user_id"
+    workspaces ||--o{ workspace_members : "workspace_id"
     workspaces ||--o| workspace_settings : "workspace_id"
     users ||--o{ workspaces : "owner_id"
 ```

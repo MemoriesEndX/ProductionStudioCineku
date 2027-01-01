@@ -12,7 +12,7 @@ class UserProfile extends Model
     use HasFactory;
     use HasUuids;
 
-    protected $fillable = ['display_name', 'bio', 'locale'];
+    protected $fillable = ['display_name', 'bio', 'locale', 'timezone'];
 
     public function user(): BelongsTo
     {

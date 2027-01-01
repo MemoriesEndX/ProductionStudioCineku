@@ -1,25 +1,38 @@
 openapi: 3.1.0
-info: {title: CineKU Production Studio, version: 0.1.0}
-servers: [{url: /api/v1}]
+info:
+  title: CineKU Production Studio
+  version: 0.2.0
+  description: >
+    Authoritative Laravel 13 REST API for CineKU Production Studio.
+    Uses Laravel Sanctum stateful SPA cookie authentication with Redis-backed sessions
+    and CSRF protection (`GET /sanctum/csrf-cookie` + `X-XSRF-TOKEN`).
+servers:
+  - url: /api/v1
+    description: Same-origin Nginx gateway
+security:
+  - cookieAuth: []
+    csrfHeader: []
 paths:
   /health:
     get:
       operationId: health
+      security: []
       responses:
         '200':
           description: PostgreSQL and Redis available
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/Health'}
+              schema: { $ref: '#/components/schemas/Health' }
         '503':
           description: At least one required dependency failed
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/Health'}
-        default: {$ref: '#/components/responses/Error'}
+              schema: { $ref: '#/components/schemas/Health' }
+        default: { $ref: '#/components/responses/Error' }
   /version:
     get:
       operationId: version
+      security: []
       responses:
         '200':
           description: Studio release
@@ -33,10 +46,654 @@ paths:
                     type: object
                     required: [name, version]
                     properties:
-                      name: {type: string}
-                      version: {type: string}
-        default: {$ref: '#/components/responses/Error'}
+                      name: { type: string }
+                      version: { type: string }
+        default: { $ref: '#/components/responses/Error' }
+
+  /auth/register:
+    post:
+      operationId: register
+      security:
+        - csrfHeader: []
+      description: Register a new account and user profile transactionally. Rate-limited.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password, password_confirmation]
+              properties:
+                name: { type: string, maxLength: 120 }
+                email: { type: string, format: email, maxLength: 254 }
+                password: { type: string, minLength: 12 }
+                password_confirmation: { type: string, minLength: 12 }
+      responses:
+        '201':
+          description: Account registered and verification email dispatched
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountEnvelope' }
+        '419': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/Error' }
+
+  /auth/login:
+    post:
+      operationId: login
+      security:
+        - csrfHeader: []
+      description: Authenticate with email and password, regenerating the session ID.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+                remember: { type: boolean }
+      responses:
+        '200':
+          description: Authenticated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountEnvelope' }
+        '419': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/Error' }
+
+  /auth/logout:
+    post:
+      operationId: logout
+      description: Invalidate session and regenerate CSRF token.
+      responses:
+        '204': { description: Logged out }
+        '401': { $ref: '#/components/responses/Error' }
+        '419': { $ref: '#/components/responses/Error' }
+
+  /auth/me:
+    get:
+      operationId: me
+      description: Return the currently authenticated account and profile.
+      responses:
+        '200':
+          description: Current account
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountEnvelope' }
+        '401': { $ref: '#/components/responses/Error' }
+
+  /auth/forgot-password:
+    post:
+      operationId: forgotPassword
+      security:
+        - csrfHeader: []
+      description: Request a password reset email. Returns a generic response to prevent enumeration.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+      responses:
+        '200': { $ref: '#/components/responses/StatusMessage' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/Error' }
+
+  /auth/reset-password:
+    post:
+      operationId: resetPassword
+      security:
+        - csrfHeader: []
+      description: Reset password using a single-use broker token and revoke prior sessions.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, email, password, password_confirmation]
+              properties:
+                token: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 12 }
+                password_confirmation: { type: string, minLength: 12 }
+      responses:
+        '200': { $ref: '#/components/responses/StatusMessage' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/Error' }
+
+  /auth/email/resend:
+    post:
+      operationId: resendVerification
+      description: Resend email verification link. Rate-limited.
+      responses:
+        '200': { $ref: '#/components/responses/StatusMessage' }
+        '401': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+
+  /auth/email/verify/{id}/{hash}:
+    get:
+      operationId: verifyEmail
+      description: Verify account email via signed expiring URL.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: hash
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/StatusMessage' }
+        '302': { description: Redirect to frontend onboarding or login }
+        '403': { $ref: '#/components/responses/Error' }
+
+  /auth/confirm-password:
+    post:
+      operationId: confirmPassword
+      description: Confirm current password for sensitive operations (e.g. ownership transfer).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password]
+              properties:
+                password: { type: string }
+      responses:
+        '204': { description: Password confirmed }
+        '401': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /profile:
+    get:
+      operationId: getProfile
+      description: View authenticated profile (requires verified email).
+      responses:
+        '200':
+          description: Profile details
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountEnvelope' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+    patch:
+      operationId: updateProfile
+      description: Update name, locale, timezone, and bio.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, maxLength: 120 }
+                locale: { type: string, enum: [id_ID, en_US] }
+                timezone: { type: string }
+                bio: { type: string, nullable: true, maxLength: 500 }
+      responses:
+        '200':
+          description: Updated profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountEnvelope' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /profile/password:
+    put:
+      operationId: changePassword
+      description: Change password after verifying current password and revoke other sessions.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [current_password, password, password_confirmation]
+              properties:
+                current_password: { type: string }
+                password: { type: string, minLength: 12 }
+                password_confirmation: { type: string, minLength: 12 }
+      responses:
+        '204': { description: Password updated }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /workspaces:
+    get:
+      operationId: listWorkspaces
+      description: List active workspaces where the authenticated user has an active membership.
+      responses:
+        '200':
+          description: Accessible workspaces
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/WorkspaceSummary' }
+    post:
+      operationId: createWorkspace
+      description: Provision a workspace transactionally with settings, roles, departments, positions, and owner membership.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, slug]
+              properties:
+                name: { type: string, maxLength: 120 }
+                slug: { type: string, maxLength: 80 }
+                description: { type: string, nullable: true }
+                locale: { type: string, enum: [id_ID, en_US] }
+                timezone: { type: string }
+                default_currency: { type: string, enum: [IDR, USD] }
+                week_start: { type: integer, minimum: 1, maximum: 7 }
+                allow_invitations: { type: boolean }
+      responses:
+        '201':
+          description: Workspace created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WorkspaceDetailEnvelope' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /workspaces/{workspace}:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    get:
+      operationId: showWorkspace
+      description: View active workspace details and effective permissions (`workspace.view`).
+      responses:
+        '200':
+          description: Workspace details
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WorkspaceDetailEnvelope' }
+        '404': { $ref: '#/components/responses/Error' }
+    patch:
+      operationId: updateWorkspace
+      description: Update workspace metadata and settings (`workspace.update`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                slug: { type: string }
+                description: { type: string, nullable: true }
+                locale: { type: string }
+                timezone: { type: string }
+                default_currency: { type: string }
+                week_start: { type: integer, minimum: 1, maximum: 7 }
+                allow_invitations: { type: boolean }
+      responses:
+        '200':
+          description: Updated workspace
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WorkspaceDetailEnvelope' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /workspaces/{workspace}/switch:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    post:
+      operationId: switchWorkspace
+      description: Store active workspace preference in session after verifying membership.
+      responses:
+        '200':
+          description: Active workspace switched
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WorkspaceDetailEnvelope' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/leave:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    post:
+      operationId: leaveWorkspace
+      description: Leave workspace (forbidden for the current owner).
+      responses:
+        '204': { description: Left workspace }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/transfer-ownership:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    post:
+      operationId: transferOwnership
+      description: Transfer workspace ownership to an active verified member (owner only, requires recent password confirmation).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [member_id]
+              properties:
+                member_id: { type: string, format: uuid }
+      responses:
+        '204': { description: Ownership transferred }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/members:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    get:
+      operationId: listMembers
+      description: Paginated list of workspace members (`workspace.members.manage`).
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1 }
+      responses:
+        '200':
+          description: Paginated member list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta, links]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Member' }
+                  meta: { $ref: '#/components/schemas/PaginationMeta' }
+                  links: { type: object }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/members/{member}:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/MemberId'
+    get:
+      operationId: showMember
+      description: View member details (`workspace.members.manage`).
+      responses:
+        '200':
+          description: Member details
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Member' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+    patch:
+      operationId: updateMember
+      description: Suspend or reactivate a manageable member (`workspace.members.manage`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [active, suspended] }
+      responses:
+        '200':
+          description: Member updated
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Member' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+    delete:
+      operationId: removeMember
+      description: Remove a manageable member and revoke permissions immediately (`workspace.members.manage`).
+      responses:
+        '204': { description: Member removed }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/roles:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    get:
+      operationId: listRoles
+      description: List workspace-scoped roles (`workspace.roles.manage`).
+      responses:
+        '200':
+          description: Workspace roles
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Role' }
+        '403': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/permissions:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    get:
+      operationId: listPermissions
+      description: List global permission definitions (`workspace.roles.manage`).
+      responses:
+        '200':
+          description: Permission catalog
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Permission' }
+        '403': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/members/{member}/roles:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/MemberId'
+    put:
+      operationId: assignMemberRoles
+      description: Replace member roles within delegation scope (`workspace.roles.manage` + `workspace.members.manage`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [roles]
+              properties:
+                roles:
+                  type: array
+                  minItems: 1
+                  maxItems: 11
+                  items: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Roles updated
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Member' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/invitations:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    get:
+      operationId: listInvitations
+      description: Paginated list of pending invitations (`workspace.members.manage`).
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1 }
+      responses:
+        '200':
+          description: Pending invitations
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta, links]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Invitation' }
+                  meta: { $ref: '#/components/schemas/PaginationMeta' }
+                  links: { type: object }
+        '403': { $ref: '#/components/responses/Error' }
+    post:
+      operationId: createInvitation
+      description: Create and send a workspace invitation (`workspace.members.manage` + `workspace.roles.manage`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, role_id]
+              properties:
+                email: { type: string, format: email }
+                role_id: { type: string, format: uuid }
+      responses:
+        '201':
+          description: Invitation created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Invitation' }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/invitations/{invitation}/resend:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/InvitationId'
+    post:
+      operationId: resendInvitation
+      description: Rotate token and resend pending invitation (`workspace.members.manage` + `workspace.roles.manage`).
+      responses:
+        '200':
+          description: Invitation resent
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Invitation' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/invitations/{invitation}:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/InvitationId'
+    delete:
+      operationId: revokeInvitation
+      description: Revoke a pending invitation (`workspace.members.manage`).
+      responses:
+        '204': { description: Invitation revoked }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /invitations/accept:
+    post:
+      operationId: acceptInvitation
+      description: Accept a single-use, email-bound invitation token.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token: { type: string, minLength: 64, maxLength: 64 }
+      responses:
+        '200':
+          description: Invitation accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [id]
+                    properties:
+                      id: { type: string, format: uuid }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+
 components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: cineku-production-studio-session
+    csrfHeader:
+      type: apiKey
+      in: header
+      name: X-XSRF-TOKEN
+  parameters:
+    WorkspaceId:
+      name: workspace
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    MemberId:
+      name: member
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    InvitationId:
+      name: invitation
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
   responses:
     Error:
       description: HTTP failure
@@ -50,8 +707,40 @@ components:
                 type: object
                 required: [code, message]
                 properties:
-                  code: {type: string}
-                  message: {type: string}
+                  code: { type: string }
+                  message: { type: string }
+    ValidationError:
+      description: Field-level validation error
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [errors, error]
+            properties:
+              errors:
+                type: object
+                additionalProperties:
+                  type: array
+                  items: { type: string }
+              error:
+                type: object
+                required: [code, message]
+                properties:
+                  code: { type: string }
+                  message: { type: string }
+    StatusMessage:
+      description: Generic status response
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                type: object
+                required: [message]
+                properties:
+                  message: { type: string }
   schemas:
     Health:
       type: object
@@ -61,10 +750,116 @@ components:
           type: object
           required: [status, checks]
           properties:
-            status: {enum: [ok, degraded]}
+            status: { enum: [ok, degraded] }
             checks:
               type: object
               required: [postgres, redis]
               properties:
-                postgres: {type: boolean}
-                redis: {type: boolean}
+                postgres: { type: boolean }
+                redis: { type: boolean }
+    AccountEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [id, name, email, verified, workspace_id, profile]
+          properties:
+            id: { type: integer }
+            name: { type: string }
+            email: { type: string, format: email }
+            verified: { type: boolean }
+            workspace_id: { type: string, format: uuid, nullable: true }
+            profile:
+              type: object
+              nullable: true
+              properties:
+                locale: { type: string }
+                timezone: { type: string }
+                bio: { type: string, nullable: true }
+    WorkspaceSummary:
+      type: object
+      required: [id, name, slug]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        slug: { type: string }
+    WorkspaceDetailEnvelope:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [id, name, slug, locale, timezone, default_currency, owner, membership_id, permissions]
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+            description: { type: string, nullable: true }
+            slug: { type: string }
+            locale: { type: string }
+            timezone: { type: string }
+            default_currency: { type: string }
+            owner: { type: boolean }
+            membership_id: { type: string, format: uuid }
+            permissions:
+              type: array
+              items: { type: string }
+            settings:
+              type: object
+              nullable: true
+              properties:
+                week_start: { type: integer }
+                allow_invitations: { type: boolean }
+    Member:
+      type: object
+      required: [id, user_id, name, email, status, owner, roles]
+      properties:
+        id: { type: string, format: uuid }
+        user_id: { type: integer }
+        name: { type: string }
+        email: { type: string, format: email }
+        status: { type: string, enum: [active, suspended, left] }
+        owner: { type: boolean }
+        roles:
+          type: array
+          items:
+            type: object
+            required: [id, code, name]
+            properties:
+              id: { type: string, format: uuid }
+              code: { type: string }
+              name: { type: string }
+    Role:
+      type: object
+      required: [id, code, name, assignable, permissions]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+        assignable: { type: boolean }
+        permissions:
+          type: array
+          items: { type: string }
+    Permission:
+      type: object
+      required: [id, code, name]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+    Invitation:
+      type: object
+      required: [id, email, role_id, expires_at]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        role_id: { type: string, format: uuid }
+        expires_at: { type: string, format: date-time }
+    PaginationMeta:
+      type: object
+      required: [current_page, last_page, per_page, total]
+      properties:
+        current_page: { type: integer }
+        last_page: { type: integer }
+        per_page: { type: integer }
+        total: { type: integer }

@@ -4,6 +4,14 @@ Kunci, pemeriksaan dan referensi tervalidasi. NOT NULL tercantum dalam kamus dat
 
 ## cineku_studio
 
+### account_events
+
+```sql
+CONSTRAINT account_events_action_check CHECK ((action = ANY (ARRAY['registered'::text, 'login'::text, 'login_failed'::text, 'logout'::text, 'password_reset'::text, 'password_changed'::text, 'verified'::text, 'profile_updated'::text])))
+CONSTRAINT account_events_pkey PRIMARY KEY (id)
+CONSTRAINT account_events_user_id_fkey FOREIGN KEY (user_id) REFERENCES users(id)
+```
+
 ### activity_logs
 
 ```sql
@@ -24,6 +32,7 @@ CONSTRAINT activity_logs_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES
 CONSTRAINT audit_logs_action_check CHECK ((action = ANY (ARRAY['created'::text, 'updated'::text, 'deleted'::text, 'restored'::text, 'assigned'::text, 'revoked'::text])))
 CONSTRAINT audit_logs_entity_id_check CHECK ((entity_id ~ '^([0-9]{1,19}|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})$'::text))
 CONSTRAINT audit_logs_entity_type_check CHECK ((entity_type = ANY (ARRAY['workspace'::text, 'project'::text, 'member'::text, 'role'::text, 'invitation'::text, 'milestone'::text, 'user'::text])))
+CONSTRAINT audit_logs_event_name_check CHECK ((event_name = ANY (ARRAY['workspace.created'::text, 'workspace.updated'::text, 'ownership.transferred'::text, 'invitation.created'::text, 'invitation.resent'::text, 'invitation.revoked'::text, 'invitation.accepted'::text, 'membership.updated'::text, 'membership.removed'::text, 'roles.assigned'::text])))
 CONSTRAINT audit_logs_metadata_check CHECK (((jsonb_typeof(metadata) = 'object'::text) AND ((metadata - 'status'::text) = '{}'::jsonb) AND ((NOT (metadata ? 'status'::text)) OR ((metadata ->> 'status'::text) = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text, 'suspended'::text, 'pending'::text, 'revoked'::text, 'accepted'::text, 'expired'::text, 'left'::text, 'in_progress'::text])))))
 CONSTRAINT audit_logs_new_values_check CHECK (((jsonb_typeof(new_values) = 'object'::text) AND ((new_values - 'status'::text) = '{}'::jsonb) AND ((NOT (new_values ? 'status'::text)) OR ((new_values ->> 'status'::text) = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text, 'suspended'::text, 'pending'::text, 'revoked'::text, 'accepted'::text, 'expired'::text, 'left'::text, 'in_progress'::text])))))
 CONSTRAINT audit_logs_pkey PRIMARY KEY (id)
@@ -256,6 +265,7 @@ CONSTRAINT user_profiles_user_id_key UNIQUE (user_id)
 ```sql
 CONSTRAINT users_email_unique UNIQUE (email)
 CONSTRAINT users_pkey PRIMARY KEY (id)
+CONSTRAINT users_status_check CHECK ((status = ANY (ARRAY['active'::text, 'disabled'::text, 'suspended'::text])))
 ```
 
 ### workspace_invitations
@@ -270,6 +280,7 @@ CONSTRAINT workspace_invitations_token_hash_check CHECK ((token_hash ~ '^[0-9a-f
 CONSTRAINT workspace_invitations_token_hash_key UNIQUE (token_hash)
 CONSTRAINT workspace_invitations_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
 CONSTRAINT workspace_invitations_workspace_id_invited_by_fkey FOREIGN KEY (workspace_id, invited_by) REFERENCES workspace_members(workspace_id, user_id)
+CONSTRAINT workspace_invitations_workspace_id_role_id_fkey FOREIGN KEY (workspace_id, role_id) REFERENCES roles(workspace_id, id)
 ```
 
 ### workspace_member_roles

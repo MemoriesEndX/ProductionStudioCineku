@@ -1,3 +1,15 @@
+# Implementasi Fase 3 — Autentikasi, RBAC & Multi-Tenancy
+
+Cabang `feat/phase-3-authentication-rbac` dibangun di atas `main` (`12f6b38`).
+
+- **Database**: Migrasi maju `2027_01_02_000001_secure_accounts` menambahkan indeks `users_normalized_email`, kolom `users.status` & `users.session_version`, `user_profiles.timezone`, `workspace_invitations.role_id`, tabel `account_events`, dan `audit_logs.event_name`. Katalog fisik (`33` tabel Studio, `3` tabel Engine) terverifikasi oleh `scripts/catalog.py --check`.
+- **Backend Laravel**: `AccountController`, `WorkspaceController`, `MemberController`, `InvitationController`, `TenantContext` (dengan cache Redis `studio:perms:{workspace}:{user}`), `WorkspaceProvisioning`, `MembershipService`, `SecurityAudit`, `WorkspacePolicy`, `ResolveWorkspace`, `Eligible`, dan `BrowserOrigin`.
+- **Frontend Vue 3**: `PortalLayout`, `StudioLayout`, `AccountPage`, `WorkspacePage`, `auth` & `workspace` Pinia stores, `usePermissions`, route guard, dan lokalisasi `id-ID`/`en-US`.
+- **Kontrak & Dokumentasi**: `packages/contracts/openapi/studio.yaml` diperbarui untuk seluruh endpoint Fase 3; dokumentasi di `docs/authentication/`, `docs/authorization/`, `docs/workspaces/`, `docs/security/`, dan `docs/database/` selesai.
+- **Status**: Menunggu verifikasi akhir, commit, push, dan pull request ke `main`. Merge dan Fase 4 belum disetujui.
+
+Gate Fase 2 lulus pada 12f6b38, termasuk CI 53090006909, katalog dan health. Fase 3 disetujui di cabang fitur tersendiri. Merge dan Fase 4 belum disetujui.
+
 # Fase 2.1 — Verifikasi setelah merge
 
 [PR #1](https://github.com/MemoriesEndX/ProductionStudioCineku/pull/1) masuk ke main melalui commit `fe5a37cfc6e85ea19c59e32625a0465aea731f13` setelah [empat job PR](https://github.com/MemoriesEndX/ProductionStudioCineku/actions/runs/53088849967) lulus. Isi commit sama dengan 5ba1c0e. Cabang fitur dan audit dipertahankan.

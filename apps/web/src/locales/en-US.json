@@ -10,5 +10,18 @@
   "retry": "Check again",
   "theme": "Toggle theme",
   "missing": "Page not found",
-  "home": "Back to status"
+  "home": "Back to status",
+  "spaces": "Workspaces",
+  "profile": "Profile",
+  "logout": "Sign out",
+  "login": "Sign in",
+  "register": "Create account",
+  "forgot-password": "Forgot password",
+  "reset-password": "Reset password",
+  "verify-email": "Verify email",
+  "accept": "Accept invitation",
+  "denied": "Access denied",
+  "password": "Password",
+  "name": "Full name",
+  "save": "Save"
 }

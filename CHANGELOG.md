@@ -1,5 +1,12 @@
 # Changelog
 
+## Fase 3 — belum dirilis
+
+- Menambahkan autentikasi stateful Sanctum SPA (registrasi, login, logout, verifikasi email, pemulihan dan ganti kata sandi, profil pengguna) dengan sesi Redis, `session_version`, dan validasi `BrowserOrigin`.
+- Menambahkan migrasi maju `2027_01_02_000001_secure_accounts` (indeks email ternormalisasi, `status`, `session_version`, `timezone` profil, `workspace_invitations.role_id`, `account_events`, dan `audit_logs.event_name`).
+- Menambahkan manajemen workspace transaksional (`WorkspaceProvisioning`), `TenantContext` + cache izin Redis, RBAC 11 peran/27 izin, undangan token hash SHA-256, manajemen anggota, dan transfer kepemilikan atomik.
+- Menambahkan halaman autentikasi, onboarding, dan pengaturan workspace Vue 3 + TypeScript + Pinia, 25 tes Pest baru (total 60 tes), 15 tes Vitest baru (total 16 tes), pengujian E2E Playwright `auth.spec.ts` dengan Mailpit, kontrak OpenAPI `studio.yaml`, serta dokumentasi autentikasi, otorisasi, workspace, dan keamanan.
+
 ## Fase 2.1 — belum dirilis
 
 - Menggabungkan fondasi database melalui PR #1 dan memverifikasi katalog, isolasi role, layanan serta 17 tes regresi pada main.

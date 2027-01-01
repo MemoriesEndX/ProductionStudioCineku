@@ -14,7 +14,7 @@ if (!names.length) throw Error('No files to audit')
 
 const paths = ['.env', 'apps/api/.env', 'apps/web/.env', 'services/production-engine/.env']
 const secrets = paths.flatMap(path => Object.entries(parseEnv(readFileSync(path, 'utf8')))
-  .filter(([key, value]) => /PASSWORD|_PASS$|_KEY$|SECRET|TOKEN/.test(key) && value)
+  .filter(([key, value]) => key !== 'PASSWORD_MIN_LENGTH' && /PASSWORD|_PASS$|_KEY$|SECRET|TOKEN/.test(key) && value)
   .map(([, value]) => value))
 const forbidden = /(^|\/)(node_modules|vendor|dist|coverage|\.env(?!\.example$)(?:\..*)?)(\/|$)|\.(pem|p12|key|dump|exe|log)$/i
 const sensitive = /-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----|gh[pousr]_[a-zA-Z0-9]{36,}|github_pat_[\w]{40,}|AKIA[A-Z0-9]{16}|[a-z]+:\/\/[^\s/:]+:[^\s/@]+@/i

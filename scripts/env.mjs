@@ -12,7 +12,7 @@ function create(dir, values) {
       values[k] ? k + '=' + values[k] : line), {flag:'wx',mode:0o600})
   }
   const env = parseEnv(readFileSync(path,'utf8'))
-  const optional = new Set(['AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY'])
+  const optional = new Set(['AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'TRUSTED_PROXIES'])
   for (const key of Object.keys(parseEnv(readFileSync(path+'.example','utf8')))) {
     if (!env[key] && !optional.has(key)) throw Error(path+' missing '+key)
   }

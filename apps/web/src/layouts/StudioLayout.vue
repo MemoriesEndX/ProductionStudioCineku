@@ -17,6 +17,7 @@ watchEffect(() => { document.documentElement.lang = locale.value })
       <strong class="text-xl tracking-tight">Cine<span class="text-accent">KU</span></strong>
       <span class="block text-xs sm:ml-3 sm:inline sm:text-sm">Production Studio</span>
     </div>
+    <RouterLink v-if="$route.path === '/'" to="/login" class="text-accent">Masuk</RouterLink>
     <StudioButton @click="locale = locale === 'id-ID' ? 'en-US' : 'id-ID'">
       {{ locale === 'id-ID' ? 'EN' : 'ID' }}
     </StudioButton>

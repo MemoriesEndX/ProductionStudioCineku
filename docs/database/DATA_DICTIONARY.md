@@ -6,6 +6,12 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 
 | Tabel | Kolom | Tipe | Wajib | Default atau ekspresi | Kelas |
 |---|---|---|---|---|---|
+| account_events | id | `uuid` | Ya | `—` | Rahasia |
+| account_events | user_id | `bigint` | Tidak | `—` | Pribadi |
+| account_events | action | `text` | Ya | `—` | Rahasia |
+| account_events | request_id | `uuid` | Ya | `—` | Rahasia |
+| account_events | correlation_id | `uuid` | Ya | `—` | Rahasia |
+| account_events | occurred_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | activity_logs | id | `uuid` | Ya | `—` | Rahasia |
 | activity_logs | workspace_id | `uuid` | Ya | `—` | Rahasia |
 | activity_logs | actor_id | `bigint` | Tidak | `—` | Pribadi |
@@ -34,6 +40,7 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | audit_logs | occurred_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | audit_logs | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | audit_logs | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| audit_logs | event_name | `text` | Tidak | `—` | Rahasia |
 | cache | key | `character varying(255)` | Ya | `—` | Terbatas |
 | cache | value | `text` | Ya | `—` | Terbatas |
 | cache | expiration | `integer` | Ya | `—` | Terbatas |
@@ -213,6 +220,7 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | user_profiles | locale | `text` | Ya | `'id-ID'::text` | Pribadi |
 | user_profiles | created_at | `timestamp with time zone` | Ya | `now()` | Pribadi |
 | user_profiles | updated_at | `timestamp with time zone` | Ya | `now()` | Pribadi |
+| user_profiles | timezone | `text` | Ya | `'Asia/Jakarta'::text` | Pribadi |
 | users | id | `bigint` | Ya | `nextval('users_id_seq'::regclass)` | Pribadi |
 | users | name | `character varying(255)` | Ya | `—` | Pribadi |
 | users | email | `character varying(255)` | Ya | `—` | Pribadi |
@@ -221,6 +229,8 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | users | remember_token | `character varying(100)` | Tidak | `—` | Terbatas |
 | users | created_at | `timestamp(0) without time zone` | Tidak | `—` | Pribadi |
 | users | updated_at | `timestamp(0) without time zone` | Tidak | `—` | Pribadi |
+| users | status | `text` | Ya | `'active'::text` | Pribadi |
+| users | session_version | `bigint` | Ya | `1` | Pribadi |
 | workspace_invitations | id | `uuid` | Ya | `—` | Pribadi |
 | workspace_invitations | workspace_id | `uuid` | Ya | `—` | Pribadi |
 | workspace_invitations | email | `text` | Ya | `—` | Pribadi |
@@ -231,6 +241,7 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | workspace_invitations | accepted_at | `timestamp with time zone` | Tidak | `—` | Pribadi |
 | workspace_invitations | created_at | `timestamp with time zone` | Ya | `now()` | Pribadi |
 | workspace_invitations | updated_at | `timestamp with time zone` | Ya | `now()` | Pribadi |
+| workspace_invitations | role_id | `uuid` | Tidak | `—` | Pribadi |
 | workspace_member_roles | id | `uuid` | Ya | `—` | Rahasia |
 | workspace_member_roles | workspace_id | `uuid` | Ya | `—` | Rahasia |
 | workspace_member_roles | workspace_member_id | `uuid` | Ya | `—` | Rahasia |

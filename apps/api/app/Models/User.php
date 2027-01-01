@@ -2,15 +2,18 @@
 
 namespace App\Models;
 
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-class User extends \Illuminate\Foundation\Auth\User
+class User extends \Illuminate\Foundation\Auth\User implements MustVerifyEmail
 {
     use HasApiTokens;
     use HasFactory;
+    use Notifiable;
 
     protected $fillable = ['name', 'email'];
 
@@ -34,5 +37,5 @@ class User extends \Illuminate\Foundation\Auth\User
         return $this->hasMany(Workspace::class, 'owner_id');
     }
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'session_version'];
 }

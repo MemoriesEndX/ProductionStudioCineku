@@ -5,6 +5,8 @@ Indeks parsial pending_events dan pending_processing mendukung antrean berdasark
 ## cineku_studio
 
 ```sql
+CREATE UNIQUE INDEX account_events_pkey ON public.account_events USING btree (id);
+CREATE INDEX account_events_user_id_occurred_at_idx ON public.account_events USING btree (user_id, occurred_at);
 CREATE INDEX activity_logs_correlation_id_idx ON public.activity_logs USING btree (correlation_id);
 CREATE UNIQUE INDEX activity_logs_pkey ON public.activity_logs USING btree (id);
 CREATE INDEX activity_logs_workspace_id_actor_id_idx ON public.activity_logs USING btree (workspace_id, actor_id);
@@ -81,10 +83,12 @@ CREATE UNIQUE INDEX system_role_code ON public.roles USING btree (code) WHERE is
 CREATE UNIQUE INDEX user_profiles_pkey ON public.user_profiles USING btree (id);
 CREATE UNIQUE INDEX user_profiles_user_id_key ON public.user_profiles USING btree (user_id);
 CREATE UNIQUE INDEX users_email_unique ON public.users USING btree (email);
+CREATE UNIQUE INDEX users_normalized_email ON public.users USING btree (lower(btrim((email)::text)));
 CREATE UNIQUE INDEX users_pkey ON public.users USING btree (id);
 CREATE UNIQUE INDEX workspace_invitations_pkey ON public.workspace_invitations USING btree (id);
 CREATE UNIQUE INDEX workspace_invitations_token_hash_key ON public.workspace_invitations USING btree (token_hash);
 CREATE INDEX workspace_invitations_workspace_id_invited_by_idx ON public.workspace_invitations USING btree (workspace_id, invited_by);
+CREATE INDEX workspace_invitations_workspace_id_role_id_idx ON public.workspace_invitations USING btree (workspace_id, role_id);
 CREATE INDEX workspace_invitations_workspace_id_status_expires_at_idx ON public.workspace_invitations USING btree (workspace_id, status, expires_at);
 CREATE UNIQUE INDEX workspace_member_roles_pkey ON public.workspace_member_roles USING btree (id);
 CREATE INDEX workspace_member_roles_workspace_id_role_id_idx ON public.workspace_member_roles USING btree (workspace_id, role_id);

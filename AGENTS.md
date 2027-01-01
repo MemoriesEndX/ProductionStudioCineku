@@ -1,6 +1,6 @@
 # Working on CineKU Production Studio
 
-CineKU is a film production SaaS for filmmakers and their teams. Inspect the current files, Git status, remotes and docs/development/PROGRESS.md before editing. Preserve working functionality and user files. Never overwrite unrelated changes. Work on one approved phase at a time. Never advance automatically. Phase 1 allows scaffolding, framework tables and diagnostics only. Wait for explicit approval before Phase 2.
+CineKU is a film production SaaS for filmmakers and their teams. Inspect the current files, Git status, remotes and docs/development/PROGRESS.md before editing. Preserve working functionality and user files. Never overwrite unrelated changes. Work on one approved phase at a time. Never advance automatically. Phase 3 covers authentication, workspace administration and RBAC. Wait for explicit approval before merging or starting Phase 4.
 
 ## Boundaries
 

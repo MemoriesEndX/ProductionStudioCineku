@@ -10,5 +10,18 @@
   "retry": "Periksa lagi",
   "theme": "Ganti tema",
   "missing": "Halaman tidak ditemukan",
-  "home": "Kembali ke status"
+  "home": "Kembali ke status",
+  "spaces": "Workspace",
+  "profile": "Profil",
+  "logout": "Keluar",
+  "login": "Masuk",
+  "register": "Buat akun",
+  "forgot-password": "Lupa kata sandi",
+  "reset-password": "Atur ulang kata sandi",
+  "verify-email": "Verifikasi email",
+  "accept": "Terima undangan",
+  "denied": "Akses ditolak",
+  "password": "Kata sandi",
+  "name": "Nama lengkap",
+  "save": "Simpan"
 }

@@ -4,6 +4,7 @@ Relasi tokenable Sanctum dan sessions.user_id bersifat logis. Identitas agregat 
 
 ## cineku_studio
 
+- `account_events` → `users` melalui `FOREIGN KEY (user_id) REFERENCES users(id)`
 - `activity_logs` → `workspace_members` melalui `FOREIGN KEY (workspace_id, actor_id) REFERENCES workspace_members(workspace_id, user_id)`
 - `activity_logs` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `audit_logs` → `workspace_members` melalui `FOREIGN KEY (workspace_id, actor_id) REFERENCES workspace_members(workspace_id, user_id)`
@@ -39,6 +40,7 @@ Relasi tokenable Sanctum dan sessions.user_id bersifat logis. Identitas agregat 
 - `user_profiles` → `users` melalui `FOREIGN KEY (user_id) REFERENCES users(id)`
 - `workspace_invitations` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `workspace_invitations` → `workspace_members` melalui `FOREIGN KEY (workspace_id, invited_by) REFERENCES workspace_members(workspace_id, user_id)`
+- `workspace_invitations` → `roles` melalui `FOREIGN KEY (workspace_id, role_id) REFERENCES roles(workspace_id, id)`
 - `workspace_member_roles` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `workspace_member_roles` → `roles` melalui `FOREIGN KEY (workspace_id, role_id) REFERENCES roles(workspace_id, id)`
 - `workspace_member_roles` → `workspace_members` melalui `FOREIGN KEY (workspace_id, workspace_member_id) REFERENCES workspace_members(workspace_id, id)`

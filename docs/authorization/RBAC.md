@@ -19,4 +19,4 @@ flowchart TD
 
 - Seorang `WorkspaceMember` dapat memiliki 1 hingga 11 peran (`workspace_member_roles`).
 - Izin efektif adalah gabungan unik (`unique`) dari seluruh izin peran anggota tersebut di workspace terkait.
-- Hasil izin efektif di-cache di Redis dengan kunci `studio:perms:{workspace_id}:{user_id}` (TTL 300 detik) dan **langsung dihapus (`TenantContext::forget()`)** saat perubahan peran, suspensi/reaktivasi anggota, penghapusan anggota, keluar workspace, atau transfer kepemilikan.
+- Hasil izin efektif di-cache di Redis dengan kunci `studio:perms:{workspace_id}:{user_id}` (TTL 300 detik) dan **langsung dihapus (`TenantContext::forget()`)** baik seketika maupun melalui `DB::afterCommit()` setelah transaksi selesai saat perubahan peran, suspensi/reaktivasi anggota, penghapusan anggota, keluar workspace, atau transfer kepemilikan.

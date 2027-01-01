@@ -6,6 +6,7 @@ use App\Models\Role;
 use App\Models\Workspace;
 use App\Models\WorkspaceMember;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class TenantContext
 {
@@ -20,7 +21,9 @@ class TenantContext
 
     public static function forget(string $workspaceId, int $userId): void
     {
-        Cache::forget(self::cacheKey($workspaceId, $userId));
+        $key = self::cacheKey($workspaceId, $userId);
+        Cache::forget($key);
+        DB::afterCommit(fn () => Cache::forget($key));
     }
 
     public function bind(Workspace $w, int $user): void

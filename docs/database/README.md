@@ -1,5 +1,7 @@
 # PostgreSQL
 
+[ERD fisik](ERD.md) · [Kamus data](DATA_DICTIONARY.md) · [Matriks implementasi](IMPLEMENTATION_MATRIX.md)
+
 Instance postgres:5432 menyimpan UTF-8 dalam volume pgdata. Zona waktu UTC. Skrip 01-init.sql hanya berjalan ketika cluster masih kosong. Role login cineku_app memiliki cineku_studio, cineku_engine_app memiliki cineku_engine. CONNECT publik dicabut. Aplikasi tidak memakai superuser. Laravel membuat tabel framework untuk pengguna, sesi, pemulihan sandi, cache, antrean dan token. Belum ada tabel bisnis.
 
 Jalankan `node scripts/dev.mjs health` untuk memeriksa kepemilikan dan hak lintas database. Uji identitas koneksi melalui Pest dan go test dengan PGHOST.

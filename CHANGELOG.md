@@ -2,6 +2,10 @@
 
 ## 0.1.0 — belum dirilis
 
+### Audit kesiapan Fase 2
+
+- Mencatat skema PostgreSQL aktual, hasil rollback terisolasi dan kekurangan artefak Fase 2 dalam dokumentasi database. Tidak ada perubahan skema aktif.
+
 ### Fase 1.3
 
 - Mengunci dependensi Laravel, memperbarui paket web dan Go serta menguji integritas tiga lockfile.

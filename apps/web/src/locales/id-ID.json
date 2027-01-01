@@ -791,5 +791,53 @@
       "applied": "Perubahan jadwal berhasil diterapkan.",
       "datesSaved": "Tanggal tugas diperbarui."
     }
+  },
+  "preprod": {
+    "tabs": {
+      "screenplays": "Naskah",
+      "scenes": "Adegan",
+      "breakdown": "Bedah",
+      "shots": "Daftar Shot"
+    },
+    "screenplays": {
+      "title": "Naskah Proyek",
+      "subtitle": "Kelola naskah, riwayat revisi, dan impor Fountain terstruktur.",
+      "titlePlaceholder": "Judul naskah...",
+      "authorPlaceholder": "Nama penulis (opsional)",
+      "empty": "Belum ada naskah pada proyek ini.",
+      "importButton": "Impor Fountain / Teks",
+      "importTitle": "Impor Naskah",
+      "importHint": "Pratinjau tidak menyimpan perubahan. Identitas adegan yang ada tetap dipertahankan.",
+      "revLabel": "Label revisi",
+      "pastePlaceholder": "Tempel teks Fountain di sini (mis. INT. KAFE - SIANG #1#)...",
+      "previewButton": "Pratinjau",
+      "applyButton": "Terapkan Impor"
+    },
+    "scenes": {
+      "title": "Stripboard Adegan",
+      "subtitle": "Urutan naratif adegan terhubung dengan karakter, bedah naskah, dan shot.",
+      "empty": "Belum ada adegan. Impor naskah untuk membuat adegan otomatis."
+    },
+    "breakdown": {
+      "title": "Bedah Naskah",
+      "subtitle": "Kelola elemen produksi, karakter, dan lokasi produksi.",
+      "elements": "Elemen Produksi",
+      "elementPlaceholder": "Nama elemen...",
+      "characters": "Karakter",
+      "characterPlaceholder": "Nama karakter...",
+      "locations": "Lokasi Produksi",
+      "locationPlaceholder": "Nama lokasi..."
+    },
+    "shots": {
+      "title": "Daftar Shot",
+      "desc": "Deskripsi",
+      "descPlaceholder": "Deskripsi shot...",
+      "approve": "Setujui",
+      "empty": "Belum ada shot. Tambahkan shot pada adegan yang tersedia."
+    },
+    "toasts": {
+      "screenplayCreated": "Naskah berhasil dibuat.",
+      "importApplied": "Impor naskah berhasil diterapkan."
+    }
   }
 }

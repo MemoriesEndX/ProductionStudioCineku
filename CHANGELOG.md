@@ -1,5 +1,14 @@
 # Changelog
 
+## Fase 9 — belum dirilis
+
+- Mengimplementasikan modul **Screenplay Management, Script Breakdown, Scene Management & Shot List** multi-tenant (`feat/phase-9-script-breakdown-shot-list`):
+  - Migrasi maju `2027_01_07_000001_phase9_preproduction` menambah 14 tabel dengan composite FK tenant/proyek (`screenplays`, `screenplay_revisions`, `production_locations`, `characters`, `scenes`, `scene_characters`, `breakdown_categories`, `breakdown_elements`, `scene_breakdown_elements`, `script_annotations`, `shots`, `shot_status_histories`, `scene_task_links`, `shot_task_links`) serta memperluas constraint `audit_logs`/`activity_logs`.
+  - Parser Fountain/plain-text deterministik (`FountainParserService`: batas 512 KB, 15.000 baris, 400 adegan, dukungan `#12A#` dan kata waktu bahasa Indonesia), provisioning kategori breakdown default idempoten (`BreakdownService`), impor preview/apply aman dengan SHA-256 `preview_fingerprint` (`409 Conflict` bila basi), identitas adegan stabil, dan invalidasi otomatis persetujuan shot saat diedit.
+  - Kerahasiaan naskah: `source_text` tidak pernah dicatat ke `audit_logs`, `activity_logs`, atau `outbox_events`.
+  - 46 kombinasi route-method API baru menggunakan izin `scripts.view`/`scripts.manage` yang sudah ada.
+  - Antarmuka Vue 3 lazy-loaded (`ScreenplaysPage`, `SceneStripboardPage`, `ScriptBreakdownPage`, `ShotListPage`), tab Naskah di `ProjectShellLayout`, paritas `id-ID`/`en-US`, serta `phase9-screenplay-breakdown.spec.ts` pada `scripts/auth-browser.sh`.
+
 ## Fase 8 — belum dirilis
 
 - Mengimplementasikan modul **Production Timeline, Gantt Chart, Calendar & Scheduling Engine** multi-tenant (`feat/phase-8-production-timeline-scheduling`):

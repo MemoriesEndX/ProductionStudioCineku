@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   CalendarRange,
   CheckSquare,
+  FileText,
   GitBranch,
   LayoutDashboard,
   Lock,
@@ -55,6 +56,9 @@ const tabs = computed(() => {
       : []),
     ...(studio.current?.permissions.includes('schedules.view')
       ? [{ id: 'gantt', to: `${base}/gantt`, label: t('scheduling.tabs.gantt'), icon: CalendarRange }]
+      : []),
+    ...(studio.current?.permissions.includes('scripts.view')
+      ? [{ id: 'screenplays', to: `${base}/screenplays`, label: t('preprod.tabs.screenplays'), icon: FileText }]
       : []),
     { id: 'members', to: `${base}/members`, label: t('projects.nav.members'), icon: Users },
     ...(studio.current?.permissions.includes('crew.view')

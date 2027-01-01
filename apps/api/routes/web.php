@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountController as Account;
+use App\Http\Controllers\BreakdownController as Breakdown;
 use App\Http\Controllers\CrewAssignmentController as CrewAssignment;
 use App\Http\Controllers\CrewAvailabilityController as CrewAvailability;
 use App\Http\Controllers\CrewController as Crew;
@@ -17,7 +18,10 @@ use App\Http\Controllers\ProjectMemberController as ProjectTeam;
 use App\Http\Controllers\ProjectMilestoneController as Milestone;
 use App\Http\Controllers\ProjectSettingsController as ProjectSettings;
 use App\Http\Controllers\ProjectTagController as ProjectTag;
+use App\Http\Controllers\SceneController as Scene;
 use App\Http\Controllers\ScheduleController as Schedule;
+use App\Http\Controllers\ScreenplayController as Screenplay;
+use App\Http\Controllers\ShotController as Shot;
 use App\Http\Controllers\TaskController as Task;
 use App\Http\Controllers\TaskDetailsController as TaskDetails;
 use App\Http\Controllers\TaskWorkflowController as TaskWorkflow;
@@ -210,6 +214,59 @@ Route::prefix('api/v1')->group(function () {
                 Route::get('projects/{project}/schedule/baselines/{baseline}', [Schedule::class, 'showBaseline']);
                 Route::post('projects/{project}/schedule/baselines/{baseline}/archive', [Schedule::class, 'archiveBaseline']);
                 Route::get('projects/{project}/schedule/variance', [Schedule::class, 'variance']);
+
+                // Phase 9: Screenplay Management, Script Breakdown, Scenes & Shot List
+                Route::get('projects/{project}/screenplays', [Screenplay::class, 'index']);
+                Route::post('projects/{project}/screenplays', [Screenplay::class, 'store']);
+                Route::get('projects/{project}/screenplays/{screenplay}', [Screenplay::class, 'show']);
+                Route::patch('projects/{project}/screenplays/{screenplay}', [Screenplay::class, 'update']);
+                Route::post('projects/{project}/screenplays/{screenplay}/archive', [Screenplay::class, 'archive']);
+                Route::get('projects/{project}/screenplays/{screenplay}/revisions', [Screenplay::class, 'revisions']);
+                Route::post('projects/{project}/screenplays/{screenplay}/revisions', [Screenplay::class, 'storeRevision']);
+                Route::get('projects/{project}/screenplays/{screenplay}/revisions/{revision}', [Screenplay::class, 'showRevision']);
+                Route::post('projects/{project}/screenplays/{screenplay}/import/preview', [Screenplay::class, 'importPreview']);
+                Route::post('projects/{project}/screenplays/{screenplay}/import/apply', [Screenplay::class, 'importApply']);
+
+                Route::get('projects/{project}/scenes', [Scene::class, 'index']);
+                Route::post('projects/{project}/scenes', [Scene::class, 'store']);
+                Route::put('projects/{project}/scenes/reorder', [Scene::class, 'reorder']);
+                Route::get('projects/{project}/scenes/{scene}', [Scene::class, 'show']);
+                Route::patch('projects/{project}/scenes/{scene}', [Scene::class, 'update']);
+                Route::post('projects/{project}/scenes/{scene}/archive', [Scene::class, 'archive']);
+                Route::post('projects/{project}/scenes/{scene}/characters/{character}', [Scene::class, 'attachCharacter']);
+                Route::delete('projects/{project}/scenes/{scene}/characters/{character}', [Scene::class, 'detachCharacter']);
+                Route::post('projects/{project}/scenes/{scene}/tasks/{task}', [Scene::class, 'linkTask']);
+                Route::delete('projects/{project}/scenes/{scene}/tasks/{task}', [Scene::class, 'unlinkTask']);
+
+                Route::get('projects/{project}/characters', [Scene::class, 'characters']);
+                Route::post('projects/{project}/characters', [Scene::class, 'storeCharacter']);
+                Route::patch('projects/{project}/characters/{character}', [Scene::class, 'updateCharacter']);
+
+                Route::get('projects/{project}/locations', [Scene::class, 'locations']);
+                Route::post('projects/{project}/locations', [Scene::class, 'storeLocation']);
+                Route::patch('projects/{project}/locations/{location}', [Scene::class, 'updateLocation']);
+
+                Route::get('projects/{project}/breakdown-categories', [Breakdown::class, 'categories']);
+                Route::post('projects/{project}/breakdown-categories', [Breakdown::class, 'storeCategory']);
+                Route::get('projects/{project}/breakdown-elements', [Breakdown::class, 'elements']);
+                Route::post('projects/{project}/breakdown-elements', [Breakdown::class, 'storeElement']);
+                Route::patch('projects/{project}/breakdown-elements/{element}', [Breakdown::class, 'updateElement']);
+                Route::get('projects/{project}/scenes/{scene}/breakdown', [Breakdown::class, 'sceneBreakdown']);
+                Route::post('projects/{project}/scenes/{scene}/breakdown', [Breakdown::class, 'attachToScene']);
+                Route::delete('projects/{project}/scenes/{scene}/breakdown/{association}', [Breakdown::class, 'detachFromScene']);
+                Route::post('projects/{project}/scenes/{scene}/annotations', [Breakdown::class, 'storeAnnotation']);
+                Route::delete('projects/{project}/scenes/{scene}/annotations/{annotation}', [Breakdown::class, 'deleteAnnotation']);
+                Route::get('projects/{project}/breakdown-reports', [Breakdown::class, 'reports']);
+
+                Route::get('projects/{project}/shots', [Shot::class, 'index']);
+                Route::get('projects/{project}/shot-reports', [Shot::class, 'reports']);
+                Route::get('projects/{project}/scenes/{scene}/shots', [Shot::class, 'sceneShots']);
+                Route::post('projects/{project}/scenes/{scene}/shots', [Shot::class, 'store']);
+                Route::put('projects/{project}/scenes/{scene}/shots/reorder', [Shot::class, 'reorder']);
+                Route::patch('projects/{project}/scenes/{scene}/shots/{shot}', [Shot::class, 'update']);
+                Route::post('projects/{project}/scenes/{scene}/shots/{shot}/transition', [Shot::class, 'transition']);
+                Route::post('projects/{project}/scenes/{scene}/shots/{shot}/archive', [Shot::class, 'archive']);
+                Route::post('projects/{project}/scenes/{scene}/shots/{shot}/tasks/{task}', [Shot::class, 'linkTask']);
             });
         });
     });

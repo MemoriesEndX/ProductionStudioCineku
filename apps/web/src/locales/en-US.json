@@ -791,5 +791,53 @@
       "applied": "Schedule changes applied.",
       "datesSaved": "Task dates updated."
     }
+  },
+  "preprod": {
+    "tabs": {
+      "screenplays": "Screenplay",
+      "scenes": "Scenes",
+      "breakdown": "Breakdown",
+      "shots": "Shot List"
+    },
+    "screenplays": {
+      "title": "Project Screenplays",
+      "subtitle": "Manage screenplays, revision history, and Fountain imports.",
+      "titlePlaceholder": "Screenplay title...",
+      "authorPlaceholder": "Author name (optional)",
+      "empty": "No screenplays yet for this project.",
+      "importButton": "Import Fountain / Text",
+      "importTitle": "Import Screenplay",
+      "importHint": "Preview does not persist changes. Existing scene identities are preserved.",
+      "revLabel": "Revision label",
+      "pastePlaceholder": "Paste Fountain text here (e.g. INT. CAFE - DAY #1#)...",
+      "previewButton": "Preview",
+      "applyButton": "Apply Import"
+    },
+    "scenes": {
+      "title": "Scene Stripboard",
+      "subtitle": "Narrative scene order linked to characters, breakdowns, and shots.",
+      "empty": "No scenes yet. Import a screenplay to extract scenes."
+    },
+    "breakdown": {
+      "title": "Script Breakdown",
+      "subtitle": "Manage reusable production elements, characters, and locations.",
+      "elements": "Production Elements",
+      "elementPlaceholder": "Element name...",
+      "characters": "Characters",
+      "characterPlaceholder": "Character name...",
+      "locations": "Production Locations",
+      "locationPlaceholder": "Location name..."
+    },
+    "shots": {
+      "title": "Shot List",
+      "desc": "Description",
+      "descPlaceholder": "Shot description...",
+      "approve": "Approve",
+      "empty": "No shots yet. Add shots to an existing scene."
+    },
+    "toasts": {
+      "screenplayCreated": "Screenplay created.",
+      "importApplied": "Screenplay import applied."
+    }
   }
 }

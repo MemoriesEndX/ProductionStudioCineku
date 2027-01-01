@@ -1,3 +1,12 @@
+# Phase 9 — Screenplay Management, Script Breakdown, Scene Management & Shot List
+
+Cabang `feat/phase-9-script-breakdown-shot-list` dibangun di atas `main` (`8fc4f13`, PR #8 merged):
+
+- **Skema Database (`2027_01_07_000001_phase9_preproduction`)**: 14 tabel baru; katalog fisik `cineku_studio`: `68` tabel, `783` kolom, `208` indeks, `198` FK, `67` UNIQUE, `175` CHECK.
+- **Backend Laravel 13**: 11 model, `FountainParserService`, `BreakdownService`, 4 controller (`ScreenplayController`, `SceneController`, `BreakdownController`, `ShotController`), 46 route API baru memakai izin `scripts.view`/`scripts.manage`.
+- **Frontend Vue 3**: `features/preproduction/`, 4 halaman lazy-loaded (`ScreenplaysPage`, `SceneStripboardPage`, `ScriptBreakdownPage`, `ShotListPage`), tab `Naskah` di `ProjectShellLayout`, lokalisasi `id-ID`/`en-US`.
+- **Pengujian & CI**: `PreproductionTest` (Pest), `preproductionHelpers.test.ts` (Vitest), `phase9-screenplay-breakdown.spec.ts` (ditambahkan ke `scripts/auth-browser.sh`).
+
 # Phase 8 — Production Timeline, Gantt Chart, Calendar & Scheduling Engine
 
 Cabang `feat/phase-8-production-timeline-scheduling` dibangun di atas `main` (`a6ffb70`, PR #7 merged):

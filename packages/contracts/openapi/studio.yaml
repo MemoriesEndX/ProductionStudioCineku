@@ -1157,6 +1157,397 @@ paths:
           description: Sanitized project activity feed
         '403': { $ref: '#/components/responses/Error' }
 
+  /workspaces/{workspace}/crew:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    get:
+      operationId: listCrew
+      description: Paginated workspace crew directory (`crew.view`). Private contact fields (`professional_email`, `phone`, `internal_notes`) are returned only when caller has `crew.contacts.view`.
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string, maxLength: 100 }
+        - name: department_id
+          in: query
+          schema: { type: string, format: uuid }
+        - name: position_id
+          in: query
+          schema: { type: string, format: uuid }
+        - name: classification
+          in: query
+          schema: { $ref: '#/components/schemas/CrewClassification' }
+        - name: archived
+          in: query
+          schema: { type: boolean }
+        - name: sort
+          in: query
+          schema: { type: string, enum: [display_name, created_at, updated_at] }
+        - name: direction
+          in: query
+          schema: { type: string, enum: [asc, desc] }
+        - name: per_page
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 15 }
+      responses:
+        '200':
+          description: Paginated crew directory
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/CrewProfile' }
+                  meta: { $ref: '#/components/schemas/PaginationMeta' }
+        '403': { $ref: '#/components/responses/Error' }
+    post:
+      operationId: createCrew
+      description: Create internal or external crew profile (`crew.manage`). Supports `Idempotency-Key`. Contact fields require `crew.contacts.view` to persist.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema: { type: string, maxLength: 128 }
+      responses:
+        '201':
+          description: Crew profile created
+        '200':
+          description: Idempotent replay of existing crew profile
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /workspaces/{workspace}/crew/summary:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    get:
+      operationId: crewSummary
+      description: Workspace crew summary counts (`crew.view`).
+      responses:
+        '200':
+          description: Crew summary
+
+  /workspaces/{workspace}/crew/candidates:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    get:
+      operationId: crewMemberCandidates
+      description: Eligible active workspace members not yet linked to an active crew profile (`crew.manage`).
+      responses:
+        '200':
+          description: Eligible candidates
+
+  /workspaces/{workspace}/crew/{crew}:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/CrewId'
+    get:
+      operationId: showCrew
+      description: Crew profile detail (`crew.view`). Hides restricted projects unless authorized, hides private contacts without `crew.contacts.view`.
+      responses:
+        '200':
+          description: Crew profile detail
+        '404': { $ref: '#/components/responses/Error' }
+    patch:
+      operationId: updateCrew
+      description: Update crew profile (`crew.manage`). Archived profiles return `409`.
+      responses:
+        '200':
+          description: Crew profile updated
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /workspaces/{workspace}/crew/{crew}/archive:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/CrewId'
+    post:
+      operationId: archiveCrew
+      responses:
+        '200': { description: Crew profile archived }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/crew/{crew}/restore:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/CrewId'
+    post:
+      operationId: restoreCrew
+      responses:
+        '200': { description: Crew profile restored }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/crew/{crew}/availability:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/CrewId'
+    get:
+      operationId: listCrewAvailability
+      responses:
+        '200': { description: Paginated crew availability records }
+    post:
+      operationId: createCrewAvailability
+      responses:
+        '201': { description: Crew availability created }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /workspaces/{workspace}/crew/{crew}/availability/{availability}:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/CrewId'
+      - name: availability
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    patch:
+      operationId: updateCrewAvailability
+      responses:
+        '200': { description: Crew availability updated }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    delete:
+      operationId: deleteCrewAvailability
+      responses:
+        '204': { description: Crew availability deleted }
+
+  /workspaces/{workspace}/crew/{crew}/assignment-conflicts:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/CrewId'
+    get:
+      operationId: checkCrewAssignmentConflicts
+      responses:
+        '200': { description: Availability and assignment conflict evaluation }
+
+  /workspaces/{workspace}/crew/{crew}/rates:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/CrewId'
+    get:
+      operationId: listCrewRates
+      description: Requires `crew.rates.view`.
+      responses:
+        '200': { description: Crew reference rates (decimal string amounts) }
+        '403': { $ref: '#/components/responses/Error' }
+    post:
+      operationId: createCrewRate
+      description: Requires `crew.rates.manage`.
+      responses:
+        '201': { description: Crew reference rate created }
+        '403': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /workspaces/{workspace}/crew/{crew}/rates/{rate}:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/CrewId'
+      - name: rate
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    patch:
+      operationId: updateCrewRate
+      description: Requires `crew.rates.manage`. Supports retiring via `archive: true`.
+      responses:
+        '200': { description: Crew reference rate updated }
+        '403': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/departments:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    get:
+      operationId: listDepartments
+      responses:
+        '200': { description: Workspace departments }
+    post:
+      operationId: createDepartment
+      responses:
+        '201': { description: Department created }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/departments/{department}:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - name: department
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    patch:
+      operationId: updateDepartment
+      responses:
+        '200': { description: Department updated }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/departments/{department}/archive:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - name: department
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: archiveDepartment
+      responses:
+        '200': { description: Department archived }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/departments/{department}/restore:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - name: department
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: restoreDepartment
+      responses:
+        '200': { description: Department restored }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/crew-positions:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    get:
+      operationId: listCrewPositions
+      responses:
+        '200': { description: Production positions }
+    post:
+      operationId: createCrewPosition
+      responses:
+        '201': { description: Production position created }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/crew-positions/{position}:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - name: position
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    patch:
+      operationId: updateCrewPosition
+      responses:
+        '200': { description: Production position updated }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/crew-positions/{position}/archive:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - name: position
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: archiveCrewPosition
+      responses:
+        '200': { description: Production position archived }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/crew-positions/{position}/restore:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - name: position
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: restoreCrewPosition
+      responses:
+        '200': { description: Production position restored }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/projects/{project}/crew:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+    get:
+      operationId: listProjectCrew
+      description: Paginated project crew roster (`projects.view` + `crew.view`). Negotiated rates returned only with `crew.rates.view`.
+      responses:
+        '200': { description: Project crew assignments }
+    post:
+      operationId: assignProjectCrew
+      description: Assign crew to project (`crew.manage`). Supports `Idempotency-Key`, conflict detection (`409` without `override_reason`), and transactional department head replacement.
+      responses:
+        '201': { description: Crew assigned }
+        '200': { description: Idempotent replay }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /workspaces/{workspace}/projects/{project}/crew/{assignment}:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/AssignmentId'
+    get:
+      operationId: showProjectCrewAssignment
+      responses:
+        '200': { description: Assignment detail }
+        '404': { $ref: '#/components/responses/Error' }
+    patch:
+      operationId: updateProjectCrewAssignment
+      responses:
+        '200': { description: Assignment updated }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/projects/{project}/crew/{assignment}/transition:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/AssignmentId'
+    post:
+      operationId: transitionProjectCrewAssignment
+      responses:
+        '200': { description: Assignment status transitioned }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/projects/{project}/crew/{assignment}/cancel:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/AssignmentId'
+    post:
+      operationId: cancelProjectCrewAssignment
+      responses:
+        '200': { description: Assignment cancelled }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/projects/{project}/crew/{assignment}/contracts:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/AssignmentId'
+    get:
+      operationId: listCrewContracts
+      description: Administrative contract metadata (`crew.contracts.view`). Monetary fields require `crew.rates.view`.
+      responses:
+        '200': { description: Assignment contract metadata }
+        '403': { $ref: '#/components/responses/Error' }
+    post:
+      operationId: createCrewContract
+      description: Requires `crew.contracts.manage`. Monetary fields require `crew.rates.manage`.
+      responses:
+        '201': { description: Contract metadata created }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/projects/{project}/crew/{assignment}/contracts/{contract}:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/AssignmentId'
+      - name: contract
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    patch:
+      operationId: updateCrewContract
+      description: Requires `crew.contracts.manage`. Monetary fields require `crew.rates.manage`.
+      responses:
+        '200': { description: Contract metadata updated }
+        '403': { $ref: '#/components/responses/Error' }
+
 components:
   securitySchemes:
     cookieAuth:
@@ -1185,6 +1576,16 @@ components:
       schema: { type: string, format: uuid }
     ProjectId:
       name: project
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    CrewId:
+      name: crew
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    AssignmentId:
+      name: assignment
       in: path
       required: true
       schema: { type: string, format: uuid }
@@ -1436,3 +1837,35 @@ components:
         name: { type: string }
         normalized_name: { type: string }
         color: { $ref: '#/components/schemas/TagColor' }
+    CrewClassification:
+      type: string
+      enum: [internal, external]
+    AssignmentStatus:
+      type: string
+      enum: [proposed, contacted, pending_confirmation, confirmed, declined, in_progress, completed, cancelled]
+    AvailabilityStatus:
+      type: string
+      enum: [available, tentative, unavailable]
+    RateUnit:
+      type: string
+      enum: [hour, day, week, project]
+    ContractStatus:
+      type: string
+      enum: [draft, sent, under_review, signed, expired, terminated, cancelled]
+    CrewProfile:
+      type: object
+      required: [id, classification, display_name, skills, can_view_contacts]
+      properties:
+        id: { type: string, format: uuid }
+        classification: { $ref: '#/components/schemas/CrewClassification' }
+        workspace_member_id: { type: string, format: uuid, nullable: true }
+        display_name: { type: string }
+        professional_name: { type: string, nullable: true }
+        location: { type: string, nullable: true }
+        skills:
+          type: array
+          items: { type: string }
+        can_view_contacts: { type: boolean }
+        professional_email: { type: string, nullable: true }
+        phone: { type: string, nullable: true }
+        archived_at: { type: string, format: date-time, nullable: true }

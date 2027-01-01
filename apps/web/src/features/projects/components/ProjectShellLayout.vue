@@ -50,6 +50,9 @@ const tabs = computed(() => {
     { id: 'phases', to: `${base}/phases`, label: t('projects.nav.phases'), icon: GitBranch },
     { id: 'milestones', to: `${base}/milestones`, label: t('projects.nav.milestones'), icon: CheckSquare },
     { id: 'members', to: `${base}/members`, label: t('projects.nav.members'), icon: Users },
+    ...(studio.current?.permissions.includes('crew.view')
+      ? [{ id: 'crew', to: `${base}/crew`, label: t('nav.crew'), icon: Users }]
+      : []),
     { id: 'activity', to: `${base}/activity`, label: t('projects.nav.activity'), icon: Activity },
     { id: 'settings', to: `${base}/settings`, label: t('projects.nav.settings'), icon: Settings },
   ]

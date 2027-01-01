@@ -9,8 +9,35 @@ Relasi tokenable Sanctum dan sessions.user_id bersifat logis. Identitas agregat 
 - `activity_logs` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `audit_logs` → `workspace_members` melalui `FOREIGN KEY (workspace_id, actor_id) REFERENCES workspace_members(workspace_id, user_id)`
 - `audit_logs` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `crew_assignments` → `users` melalui `FOREIGN KEY (cancelled_by) REFERENCES users(id)`
+- `crew_assignments` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
+- `crew_assignments` → `crew_profiles` melalui `FOREIGN KEY (workspace_id, crew_profile_id) REFERENCES crew_profiles(workspace_id, id)`
+- `crew_assignments` → `crew_positions` melalui `FOREIGN KEY (workspace_id, department_id, crew_position_id) REFERENCES crew_positions(workspace_id, department_id, id)`
+- `crew_assignments` → `departments` melalui `FOREIGN KEY (workspace_id, department_id) REFERENCES departments(workspace_id, id)`
+- `crew_assignments` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `crew_assignments` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
+- `crew_availability` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
+- `crew_availability` → `crew_profiles` melalui `FOREIGN KEY (workspace_id, crew_profile_id) REFERENCES crew_profiles(workspace_id, id)`
+- `crew_availability` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `crew_availability` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
+- `crew_contracts` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
+- `crew_contracts` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `crew_contracts` → `crew_assignments` melalui `FOREIGN KEY (workspace_id, project_id, crew_assignment_id) REFERENCES crew_assignments(workspace_id, project_id, id)`
+- `crew_contracts` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
+- `crew_positions` → `users` melalui `FOREIGN KEY (archived_by) REFERENCES users(id)`
 - `crew_positions` → `departments` melalui `FOREIGN KEY (workspace_id, department_id) REFERENCES departments(workspace_id, id)`
 - `crew_positions` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `crew_profiles` → `users` melalui `FOREIGN KEY (archived_by) REFERENCES users(id)`
+- `crew_profiles` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
+- `crew_profiles` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `crew_profiles` → `departments` melalui `FOREIGN KEY (workspace_id, primary_department_id) REFERENCES departments(workspace_id, id)`
+- `crew_profiles` → `crew_positions` melalui `FOREIGN KEY (workspace_id, primary_position_id) REFERENCES crew_positions(workspace_id, id)`
+- `crew_profiles` → `workspace_members` melalui `FOREIGN KEY (workspace_id, workspace_member_id) REFERENCES workspace_members(workspace_id, id)`
+- `crew_rates` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
+- `crew_rates` → `crew_positions` melalui `FOREIGN KEY (workspace_id, crew_position_id) REFERENCES crew_positions(workspace_id, id)`
+- `crew_rates` → `crew_profiles` melalui `FOREIGN KEY (workspace_id, crew_profile_id) REFERENCES crew_profiles(workspace_id, id)`
+- `crew_rates` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `departments` → `users` melalui `FOREIGN KEY (archived_by) REFERENCES users(id)`
 - `departments` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `outbox_events` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `outbox_events` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`

@@ -21,6 +21,11 @@ const projectMilestonesPage = () => import('@/pages/projects/ProjectMilestonesPa
 const projectMembersPage = () => import('@/pages/projects/ProjectMembersPage.vue')
 const projectActivityPage = () => import('@/pages/projects/ProjectActivityPage.vue')
 const projectSettingsPage = () => import('@/pages/projects/ProjectSettingsPage.vue')
+const crewDirectoryPage = () => import('@/pages/crew/CrewDirectoryPage.vue')
+const crewCreatePage = () => import('@/pages/crew/CrewCreatePage.vue')
+const crewProfilePage = () => import('@/pages/crew/CrewProfilePage.vue')
+const departmentsPage = () => import('@/pages/crew/DepartmentsPage.vue')
+const projectCrewPage = () => import('@/pages/crew/ProjectCrewPage.vue')
 
 const devRoutes = import.meta.env.DEV
   ? [
@@ -67,6 +72,12 @@ const router = createRouter({
     { path: '/w/:workspace/projects/:project/members', component: projectMembersPage },
     { path: '/w/:workspace/projects/:project/activity', component: projectActivityPage },
     { path: '/w/:workspace/projects/:project/settings', component: projectSettingsPage },
+    { path: '/w/:workspace/projects/:project/crew', component: projectCrewPage },
+    { path: '/w/:workspace/crew', component: crewDirectoryPage },
+    { path: '/w/:workspace/crew/new', component: crewCreatePage },
+    { path: '/w/:workspace/crew/archived', component: crewDirectoryPage },
+    { path: '/w/:workspace/crew/:crew', component: crewProfilePage },
+    { path: '/w/:workspace/settings/departments', component: departmentsPage },
     ...devRoutes,
     {
       path: '/:pathMatch(.*)*',
@@ -116,8 +127,14 @@ router.beforeEach(async (to) => {
       return '/403'
     } else if (to.path.endsWith('/projects/new')) {
       if (!studio.current?.permissions.includes('projects.create')) return '/403'
+    } else if (to.path.includes('/projects/') && to.path.endsWith('/crew')) {
+      if (!studio.current?.permissions.includes('projects.view') || !studio.current?.permissions.includes('crew.view')) return '/403'
     } else if (to.path.includes('/projects')) {
       if (!studio.current?.permissions.includes('projects.view')) return '/403'
+    } else if (to.path.endsWith('/crew/new')) {
+      if (!studio.current?.permissions.includes('crew.manage')) return '/403'
+    } else if (to.path.includes('/crew') || to.path.endsWith('/settings/departments')) {
+      if (!studio.current?.permissions.includes('crew.view')) return '/403'
     }
     return true
   } catch (e) {

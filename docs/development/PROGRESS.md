@@ -1,3 +1,22 @@
+# Phase 6.1 — Final Review, Security, Privacy, CI & Merge
+
+- **Perbaikan Privasi & Keamanan**: Menambahkan guard izin `crew.contacts.view` pada `CrewController::store` & `update` agar peran tanpa izin kontak tidak dapat menimpa `professional_email`, `phone`, atau `internal_notes`; memperbarui `CrewController::show` agar proyek `restricted` tetap terlihat bagi anggota proyek non-owner yang sah.
+- **OpenAPI Lengkap**: Mendokumentasikan seluruh `21` path (`35` kombinasi method+route) modul Kru & Departemen di `packages/contracts/openapi/studio.yaml` termasuk enum, parameter, `Idempotency-Key`, masking field pribadi/kompensasi, serta kode `403`/`404`/`409`/`422`.
+- **Dokumentasi `docs/crew/`**: Menambahkan `AUTHORIZATION.md`, `PRIVACY.md`, `API.md`, dan `SECURITY.md` melengkapi `README.md`.
+- **Ekspansi Pengujian (`CrewTest.php`)**: Menambahkan uji isolasi lintas proyek (`404`), transisi status tidak valid (`409`), imutabilitas `negotiated_rate` saat referensi tarif berubah, penolakan penugasan departemen/posisi terarsip (`422`), dan sanitasi payload mentah `audit_logs`/`outbox_events` (total Pest: `80 passed`, `450 assertions`).
+
+# Phase 6 — Crew & Department Management
+
+Cabang `feat/phase-6-crew-department-management` dibangun di atas `main` (`948a04d`, PR #5 merged):
+
+- **Perbaikan Cakupan CI Playwright**: Memperluas `.github/workflows/ci.yml` agar `scripts/auth-browser.sh` secara eksplisit menjalankan `auth.spec.ts`, `phase4-shell.spec.ts`, `a11y-responsive.spec.ts`, `phase5-projects.spec.ts`, dan `phase6-crew.spec.ts` pada lingkungan Mailpit/DB terisolasi.
+- **Migrasi Maju (`2027_01_04_000001_phase6_crew_management`)**: Memperluas `departments` dan `crew_positions`, menambah 5 tabel baru (`crew_profiles`, `crew_assignments`, `crew_availability`, `crew_rates`, `crew_contracts`) dengan composite FK tenant/proyek, partial unique index untuk kepala departemen dan link anggota aktif, `NUMERIC(20,2)` untuk nilai uang, dan memperluas constraint `audit_logs`/`activity_logs` (termasuk `phase.deleted`). Katalog fisik: `cineku_studio` `38` tabel, `396` kolom, `129` indeks, `75` FK, `34` UNIQUE, `92` CHECK.
+- **RBAC & Privasi (`PermissionSeeder`, `RoleTemplateSeeder`)**: Menambahkan 5 izin baru (`crew.contacts.view`, `crew.rates.view`, `crew.rates.manage`, `crew.contracts.view`, `crew.contracts.manage`, total `32` izin). API Resource menyembunyikan kontak pribadi dan nilai kompensasi pada level server tanpa izin eksplisit.
+- **Backend Laravel 13**: 5 enum, 5 model baru + 2 diperluas, `CrewPolicy`, `CrewService`, 7 API Resource, 6 controller (`CrewController`, `DepartmentController`, `CrewPositionController`, `CrewAssignmentController`, `CrewAvailabilityController`, `CrewRateContractController`), dan 35 route API baru.
+- **Frontend Vue 3**: `features/crew/` (`types`, `services/crewApi`, `stores/crew`, `utils/crewHelpers`) dan 5 halaman lazy-loaded (`CrewDirectoryPage`, `CrewCreatePage`, `CrewProfilePage`, `DepartmentsPage`, `ProjectCrewPage`), aktivasi navigasi Kru & Departemen, tab Kru pada `ProjectShellLayout`, serta terjemahan `id-ID` dan `en-US`.
+- **Performa Build Produksi**: JS utama `488.13 kB` (`163.09 kB` gzip) vs Fase 5 `478.35 kB` (`160.47 kB` gzip); CSS `65.86 kB` (`11.53 kB` gzip); chunk lazy kru `4.47–9.81 kB`.
+- **Dokumentasi**: Membuat `docs/crew/README.md` dan memperbarui `CHANGELOG.md`.
+
 # Phase 5.1 — Final Review, Security, CI & Merge
 
 Cabang `feat/phase-5-film-project-management` ditinjau ulang sebelum merge ke `main` (`32ca313`):

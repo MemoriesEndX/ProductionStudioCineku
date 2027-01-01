@@ -48,6 +48,7 @@ class SecurityAudit
             'removed', 'deleted' => 'deleted',
             'member_assigned' => 'assigned',
             'member_removed' => 'deleted',
+            'archived', 'cancelled' => 'updated',
             default => 'updated',
         };
 

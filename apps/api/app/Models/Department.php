@@ -14,10 +14,21 @@ class Department extends Model
     use HasUuids;
     use InWorkspace;
 
-    protected $fillable = ['name'];
+    protected $fillable = ['name', 'code', 'description', 'color', 'sort_order'];
+
+    protected $casts = [
+        'sort_order' => 'integer',
+        'is_template' => 'boolean',
+        'archived_at' => 'datetime',
+    ];
 
     public function positions(): HasMany
     {
         return $this->hasMany(CrewPosition::class);
+    }
+
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(CrewAssignment::class);
     }
 }

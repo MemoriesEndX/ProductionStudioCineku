@@ -331,3 +331,88 @@ it('archives and restores crew profiles and rejects mutations on archived projec
         'crew_position_id' => $pos->id,
     ])->assertConflict();
 });
+
+it('enforces cross-project isolation, invalid transitions, rate immutability, and sanitized audit/outbox payloads', function () {
+    $projectA2 = asCrewUser($this->ownerA)->postJson("/api/v1/workspaces/{$this->workspaceA->id}/projects", [
+        'title' => 'Film Crew Beta',
+        'project_type' => 'short_film',
+    ])->assertCreated()->json('data.id');
+
+    $dept = Department::forWorkspace($this->workspaceA->id)->where('name', 'Lighting')->sole();
+    $pos = CrewPosition::forWorkspace($this->workspaceA->id)->where('department_id', $dept->id)->where('name', 'Gaffer')->sole();
+
+    $crewId = asCrewUser($this->ownerA)->postJson("/api/v1/workspaces/{$this->workspaceA->id}/crew", [
+        'classification' => 'external',
+        'display_name' => 'Tono Gaffer',
+        'professional_email' => 'tono-secret@example.invalid',
+        'phone' => '+62812345678',
+    ])->assertCreated()->json('data.id');
+
+    $assignmentId = asCrewUser($this->ownerA)->postJson("/api/v1/workspaces/{$this->workspaceA->id}/projects/{$this->projectA}/crew", [
+        'crew_profile_id' => $crewId,
+        'department_id' => $dept->id,
+        'crew_position_id' => $pos->id,
+        'status' => 'proposed',
+        'negotiated_rate' => 1500000.00,
+        'rate_currency' => 'IDR',
+        'rate_unit' => 'day',
+    ])->assertCreated()->json('data.id');
+
+    // Cross-project assignment & contract isolation -> 404
+    asCrewUser($this->ownerA)
+        ->getJson("/api/v1/workspaces/{$this->workspaceA->id}/projects/{$projectA2}/crew/{$assignmentId}")
+        ->assertNotFound();
+
+    asCrewUser($this->ownerA)
+        ->getJson("/api/v1/workspaces/{$this->workspaceA->id}/projects/{$projectA2}/crew/{$assignmentId}/contracts")
+        ->assertNotFound();
+
+    // Valid transition to completed, then invalid transition completed -> confirmed returns 409
+    asCrewUser($this->ownerA)
+        ->postJson("/api/v1/workspaces/{$this->workspaceA->id}/projects/{$this->projectA}/crew/{$assignmentId}/transition", [
+            'status' => 'confirmed',
+        ])->assertOk();
+
+    asCrewUser($this->ownerA)
+        ->postJson("/api/v1/workspaces/{$this->workspaceA->id}/projects/{$this->projectA}/crew/{$assignmentId}/transition", [
+            'status' => 'completed',
+        ])->assertOk();
+
+    asCrewUser($this->ownerA)
+        ->postJson("/api/v1/workspaces/{$this->workspaceA->id}/projects/{$this->projectA}/crew/{$assignmentId}/transition", [
+            'status' => 'confirmed',
+        ])->assertConflict();
+
+    // Adding a new reference rate does NOT alter the historical negotiated_rate on the assignment
+    asCrewUser($this->ownerA)->postJson("/api/v1/workspaces/{$this->workspaceA->id}/crew/{$crewId}/rates", [
+        'amount' => 3000000.00,
+        'currency' => 'IDR',
+        'rate_unit' => 'day',
+        'effective_from' => '2027-06-01',
+    ])->assertCreated();
+
+    expect(
+        asCrewUser($this->ownerA)
+            ->getJson("/api/v1/workspaces/{$this->workspaceA->id}/projects/{$this->projectA}/crew/{$assignmentId}")
+            ->assertOk()
+            ->json('data.negotiated_rate')
+    )->toBe('1500000.00');
+
+    // Verify no private email/phone or raw monetary rate leaks into audit logs or outbox events
+    $auditsJson = DB::table('audit_logs')->where('workspace_id', $this->workspaceA->id)->get()->toJson();
+    expect($auditsJson)->not->toContain('tono-secret@example.invalid')
+        ->and($auditsJson)->not->toContain('+62812345678')
+        ->and($auditsJson)->not->toContain('3000000');
+
+    $outboxJson = DB::table('outbox_events')->where('workspace_id', $this->workspaceA->id)->get()->toJson();
+    expect($outboxJson)->not->toContain('tono-secret@example.invalid')
+        ->and($outboxJson)->not->toContain('1500000');
+
+    // Archive department & position -> assigning archived dept/pos fails with 422
+    asCrewUser($this->ownerA)->postJson("/api/v1/workspaces/{$this->workspaceA->id}/departments/{$dept->id}/archive")->assertOk();
+    asCrewUser($this->ownerA)->postJson("/api/v1/workspaces/{$this->workspaceA->id}/projects/{$projectA2}/crew", [
+        'crew_profile_id' => $crewId,
+        'department_id' => $dept->id,
+        'crew_position_id' => $pos->id,
+    ])->assertUnprocessable();
+});

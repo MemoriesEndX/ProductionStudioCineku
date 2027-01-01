@@ -1,3 +1,10 @@
+# Phase 6.1 — Final Review, Security, Privacy, CI & Merge
+
+- **Perbaikan Privasi & Keamanan**: Menambahkan guard izin `crew.contacts.view` pada `CrewController::store` & `update` agar peran tanpa izin kontak tidak dapat menimpa `professional_email`, `phone`, atau `internal_notes`; memperbarui `CrewController::show` agar proyek `restricted` tetap terlihat bagi anggota proyek non-owner yang sah.
+- **OpenAPI Lengkap**: Mendokumentasikan seluruh `21` path (`35` kombinasi method+route) modul Kru & Departemen di `packages/contracts/openapi/studio.yaml` termasuk enum, parameter, `Idempotency-Key`, masking field pribadi/kompensasi, serta kode `403`/`404`/`409`/`422`.
+- **Dokumentasi `docs/crew/`**: Menambahkan `AUTHORIZATION.md`, `PRIVACY.md`, `API.md`, dan `SECURITY.md` melengkapi `README.md`.
+- **Ekspansi Pengujian (`CrewTest.php`)**: Menambahkan uji isolasi lintas proyek (`404`), transisi status tidak valid (`409`), imutabilitas `negotiated_rate` saat referensi tarif berubah, penolakan penugasan departemen/posisi terarsip (`422`), dan sanitasi payload mentah `audit_logs`/`outbox_events` (total Pest: `80 passed`, `450 assertions`).
+
 # Phase 6 — Crew & Department Management
 
 Cabang `feat/phase-6-crew-department-management` dibangun di atas `main` (`948a04d`, PR #5 merged):

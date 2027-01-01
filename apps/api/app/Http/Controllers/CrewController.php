@@ -168,6 +168,10 @@ class CrewController
             'internal_notes' => ['nullable', 'string', 'max:2000'],
         ]);
 
+        if (! in_array('crew.contacts.view', $this->c->permissions($this->c->member), true)) {
+            unset($data['professional_email'], $data['phone'], $data['internal_notes']);
+        }
+
         $idempotencyKey = $r->header('Idempotency-Key');
         if ($idempotencyKey !== null) {
             $idempotencyKey = trim($idempotencyKey);
@@ -192,12 +196,19 @@ class CrewController
             ->load(['primaryDepartment', 'primaryPosition', 'workspaceMember.user:id,name'])
             ->loadCount('assignments');
 
+        $memberId = $this->c->member->id;
+        $isOwner = $this->c->workspace->owner_id === auth()->id();
+
         $assignments = $crew->assignments()
-            ->with(['project:id,title,project_code,visibility', 'department', 'position'])
+            ->with(['project:id,title,project_code,visibility', 'project.members:id,project_id,workspace_member_id', 'department', 'position'])
             ->orderByDesc('created_at')
             ->limit(25)
             ->get()
-            ->filter(fn ($a) => $a->project && ($a->project->visibility?->value !== 'restricted' || $this->c->workspace->owner_id === auth()->id()))
+            ->filter(fn ($a) => $a->project && (
+                $isOwner
+                || $a->project->visibility?->value !== 'restricted'
+                || $a->project->members->contains('workspace_member_id', $memberId)
+            ))
             ->values();
 
         return [
@@ -238,6 +249,9 @@ class CrewController
 
             if (array_key_exists('skills', $data)) {
                 $data['skills'] = array_values(array_unique(array_filter(array_map('trim', $data['skills'] ?? []))));
+            }
+            if (! in_array('crew.contacts.view', $this->c->permissions($this->c->member), true)) {
+                unset($data['professional_email'], $data['phone'], $data['internal_notes']);
             }
 
             $crew->fill($data);

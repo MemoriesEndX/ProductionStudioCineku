@@ -16,7 +16,7 @@ withDefaults(
 <template>
   <span class="inline-flex items-center gap-2.5 select-none">
     <span
-      class="inline-flex shrink-0 items-center justify-center rounded-md border border-border bg-surface-elevated text-primary shadow-sm"
+      class="inline-flex shrink-0 items-center justify-center rounded-md border border-border bg-surface-elevated text-primary-text shadow-sm"
       :class="{
         'h-7 w-7': size === 'sm',
         'h-8 w-8': size === 'md',
@@ -50,7 +50,7 @@ withDefaults(
           'text-xl': size === 'lg',
         }"
       >
-        Cine<span class="text-primary">KU</span>
+        Cine<span class="text-primary-text">KU</span>
       </span>
       <span
         v-if="subtitle"

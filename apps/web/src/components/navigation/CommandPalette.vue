@@ -177,6 +177,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
           autofocus
           :placeholder="t('commandPalette.placeholder')"
           :aria-label="t('commandPalette.placeholder')"
+          :aria-activedescendant="items[activeIndex] ? 'cmd-opt-' + items[activeIndex].id : undefined"
           class="w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
           @keydown="handleListKeydown"
         />
@@ -196,6 +197,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
       </p>
       <button
         v-for="(item, idx) in items"
+        :id="'cmd-opt-' + item.id"
         :key="item.id"
         type="button"
         role="option"

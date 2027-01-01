@@ -12,6 +12,7 @@
   --primary: #6d4bd8;
   --primary-hover: #5e3cc8;
   --primary-fg: #ffffff;
+  --primary-text: #5b38c9;
   --primary-subtle: rgba(109, 75, 216, 0.1);
 
   --secondary: #f1f2f6;
@@ -20,7 +21,7 @@
   --accent-fg: #4c2fc2;
   --ring: #6d4bd8;
 
-  --success: #16a34a;
+  --success: #166534;
   --success-fg: #ffffff;
   --success-subtle: rgba(22, 163, 74, 0.12);
 
@@ -80,6 +81,7 @@
   --primary: #7656e8;
   --primary-hover: #8568ec;
   --primary-fg: #ffffff;
+  --primary-text: #a78bfa;
   --primary-subtle: rgba(118, 86, 232, 0.16);
 
   --secondary: #23242b;

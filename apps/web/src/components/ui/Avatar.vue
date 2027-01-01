@@ -25,7 +25,7 @@ const initials = computed(() => getInitials(props.name))
     :aria-label="name || initials"
     :class="
       cn(
-        'inline-flex shrink-0 items-center justify-center rounded-md border border-border bg-primary-subtle font-semibold text-primary select-none',
+        'inline-flex shrink-0 items-center justify-center rounded-md border border-border bg-primary-subtle font-semibold text-primary-text select-none',
         size === 'sm' && 'h-7 w-7 text-xs',
         size === 'md' && 'h-8 w-8 text-xs',
         size === 'lg' && 'h-10 w-10 text-sm',

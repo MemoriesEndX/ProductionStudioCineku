@@ -16,6 +16,7 @@
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-fg);
+  --color-primary-text: var(--primary-text);
   --color-primary-subtle: var(--primary-subtle);
 
   --color-secondary: var(--secondary);

@@ -1,3 +1,17 @@
+# Implementasi Fase 4.1 — Final Frontend Review, Keamanan Redis, Aksesibilitas & Merge
+
+Cabang `feat/phase-4-frontend-design-system` ditinjau ulang sebelum merge ke `main` (`a1c4176`):
+
+- **Keamanan Cache Izin Redis (`TenantContext`)**: Memperkuat `apps/api/app/Services/TenantContext.php` dengan token versi heksadesimal acak 64-bit (`bin2hex(random_bytes(8))`) + `Cache::add()` / `Cache::forever()` sehingga penghapusan/eviksi kunci versi Redis tidak dapat mengaktifkan kembali generasi cache lama. Menambahkan uji regresi eviksi Redis dan rollback transaksi DB di `TenantTest.php` (total Pest: **63 tes, 263 asersi**). Batasan tersisa: tidak ada lock terdistribusi di luar kunci baris `ResolveWorkspace`, sehingga satu request pembaca yang sudah berjalan bersamaan sebelum mutasi tetap memakai izin saat itu hingga selesai.
+- **Tinjauan Frontend & Perbaikan Aksesibilitas (`@axe-core/playwright`)**:
+  - Memperbaiki kontras WCAG 2.2 AA mode gelap (`--primary-text: #a78bfa`) dan mode terang (`--success: #166534`, `--primary-text: #5b38c9`) pada `tokens.css`, `main.css`, `CinekuLogo`, `Avatar`, `Badge`, `AuthLayout`, `AuthPage`, `AppShellLayout`, dan `WorkspaceSwitcher`.
+  - Memperbaiki WCAG 2.5.3 (*Label in Name*) pada `AppShellLayout`, `WorkspaceSwitcher`, dan `UserMenu`.
+  - Menambahkan penutupan `Escape`, restorasi fokus, serta indikator `focus-visible` pada mobile navigation drawer `AppShellLayout`, dan `aria-activedescendant` pada `CommandPalette`.
+  - Batasan: verifikasi otomatis `axe-core` WCAG 2.2 AA + uji keyboard Playwright tidak menggantikan audit pembaca layar penuh (NVDA/VoiceOver).
+- **Responsif & Visual QA**: Menguji 6 viewport (`360px`, `390px`, `768px`, `1024px`, `1440px`, `1920px`) pada mode gelap & terang dengan `0` horizontal overflow; memperbarui 16 screenshot QA di direktori artefak sesi.
+- **Performa Build Produksi**: JS utama `453.12 kB` (`153.12 kB` gzip) vs Fase 3 `272.09 kB` (`98.37 kB` gzip); CSS `46.28 kB` (`8.77 kB` gzip) vs Fase 3 `11.06 kB` (`3.46 kB` gzip); chunk lazy `1.50–8.49 kB`; `/dev/design-system` terkonfirmasi tidak masuk artefak produksi `apps/web/dist/`.
+- **Regresi Penuh**: Pest `63/63`, Pint `94` berkas, Composer validate & audit `0` temuan, Vitest `26/26` (9 berkas), ESLint & `vue-tsc` lulus, `npm audit` `0` kerentanan, Playwright `9/9` (`status.spec.ts` 4, `auth.spec.ts` 1, `phase4-shell.spec.ts` 2, `a11y-responsive.spec.ts` 2), `foundation.test.mjs` `8/8`, `catalog.py --check` (`33` Studio / `3` Engine), `verify-database.sh` lulus, Go tests lulus, `audit.mjs` (`308` berkas, `0` temuan), `audit.mjs --runtime` (`0` temuan).
+
 # Implementasi Fase 4 — Frontend Foundation, Cinematic Design System & Application Shell
 
 Cabang `feat/phase-4-frontend-design-system` dibangun di atas `main` (`a1c4176`, PR #3 merged).

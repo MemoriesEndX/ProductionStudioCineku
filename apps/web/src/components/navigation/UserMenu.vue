@@ -56,7 +56,7 @@ async function handleLogout() {
     <template #trigger>
       <button
         type="button"
-        :aria-label="t('userMenu.label')"
+        :aria-label="collapsed ? t('userMenu.label') : undefined"
         class="flex w-full items-center gap-2.5 rounded-lg border border-transparent px-2 py-2 text-left text-sm transition-colors hover:border-border hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         :class="collapsed && 'justify-center px-1.5'"
       >

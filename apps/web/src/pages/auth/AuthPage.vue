@@ -243,7 +243,7 @@ async function handleSubmit(event: Event) {
 
       <div class="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
         <template v-if="mode === 'login'">
-          <RouterLink to="/register" class="font-medium text-primary hover:underline">
+          <RouterLink to="/register" class="font-medium text-primary-text hover:underline">
             {{ t('register') }}
           </RouterLink>
           <RouterLink to="/forgot-password" class="hover:text-foreground hover:underline">
@@ -251,7 +251,7 @@ async function handleSubmit(event: Event) {
           </RouterLink>
         </template>
         <template v-else-if="mode === 'register' || mode === 'forgot-password' || mode === 'reset-password'">
-          <RouterLink to="/login" class="font-medium text-primary hover:underline">
+          <RouterLink to="/login" class="font-medium text-primary-text hover:underline">
             {{ t('auth.backToLogin') }}
           </RouterLink>
         </template>

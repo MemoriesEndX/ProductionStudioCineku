@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watchEffect } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch, watchEffect } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
@@ -48,6 +48,27 @@ const collapsed = ref(
 )
 const mobileOpen = ref(false)
 const commandOpen = ref(false)
+const mobileMenuButtonRef = ref<HTMLButtonElement | null>(null)
+const mobileCloseButtonRef = ref<HTMLButtonElement | null>(null)
+
+watch(mobileOpen, async (open, prev) => {
+  await nextTick()
+  if (open) {
+    mobileCloseButtonRef.value?.focus()
+  } else if (prev) {
+    mobileMenuButtonRef.value?.focus()
+  }
+})
+
+function onWindowKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape' && mobileOpen.value) {
+    e.preventDefault()
+    mobileOpen.value = false
+  }
+}
+
+onMounted(() => window.addEventListener('keydown', onWindowKeydown))
+onUnmounted(() => window.removeEventListener('keydown', onWindowKeydown))
 
 function toggleCollapse() {
   collapsed.value = !collapsed.value
@@ -125,7 +146,7 @@ async function quickLogout() {
         <RouterLink
           to="/workspaces"
           class="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          :aria-label="t('spaces')"
+          :aria-label="collapsed ? t('spaces') : undefined"
         >
           <CinekuLogo :compact="collapsed" size="sm" />
         </RouterLink>
@@ -167,7 +188,7 @@ async function quickLogout() {
                 :class="[
                   collapsed && 'justify-center px-0',
                   isActive(item.to(studio.current?.id))
-                    ? 'bg-primary-subtle text-primary'
+                    ? 'bg-primary-subtle text-primary-text'
                     : 'text-muted-foreground hover:bg-accent hover:text-foreground',
                 ]"
                 :aria-current="isActive(item.to(studio.current?.id)) ? 'page' : undefined"
@@ -206,7 +227,7 @@ async function quickLogout() {
         <button
           type="button"
           :aria-label="t('shell.expandSidebar')"
-          class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           @click="toggleCollapse"
         >
           <PanelLeftOpen class="h-4 w-4" aria-hidden="true" />
@@ -246,9 +267,10 @@ async function quickLogout() {
             <CinekuLogo size="sm" />
           </RouterLink>
           <button
+            ref="mobileCloseButtonRef"
             type="button"
             :aria-label="t('common.close')"
-            class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+            class="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             @click="mobileOpen = false"
           >
             <X class="h-4 w-4" aria-hidden="true" />
@@ -271,7 +293,7 @@ async function quickLogout() {
                 class="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors"
                 :class="
                   isActive(item.to(studio.current?.id))
-                    ? 'bg-primary-subtle text-primary'
+                    ? 'bg-primary-subtle text-primary-text'
                     : 'text-muted-foreground hover:bg-accent hover:text-foreground'
                 "
                 @click="mobileOpen = false"
@@ -308,9 +330,11 @@ async function quickLogout() {
       <header class="sticky top-0 z-[20] flex h-14 items-center justify-between gap-3 border-b border-border bg-background/95 px-4 backdrop-blur sm:px-6">
         <div class="flex min-w-0 items-center gap-2.5">
           <button
+            ref="mobileMenuButtonRef"
             type="button"
             :aria-label="t('a11y.openMenu')"
-            class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-surface text-foreground hover:bg-accent lg:hidden"
+            :aria-expanded="mobileOpen"
+            class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-surface text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
             @click="mobileOpen = true"
           >
             <Menu class="h-4 w-4" aria-hidden="true" />
@@ -340,12 +364,12 @@ async function quickLogout() {
         <div class="flex shrink-0 items-center gap-2">
           <button
             type="button"
-            :aria-label="t('commandPalette.trigger')"
+            :title="t('commandPalette.trigger')"
             class="inline-flex h-8 items-center gap-2 rounded-md border border-border bg-surface px-2.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             @click="commandOpen = true"
           >
             <Search class="h-3.5 w-3.5" aria-hidden="true" />
-            <span class="hidden sm:inline">{{ t('commandPalette.searchShort') }}</span>
+            <span class="sr-only sm:not-sr-only">{{ t('commandPalette.searchShort') }}</span>
             <kbd class="hidden rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] sm:inline">
               Ctrl K
             </kbd>

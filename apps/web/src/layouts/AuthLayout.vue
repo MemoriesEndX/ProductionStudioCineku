@@ -35,7 +35,7 @@ watchEffect(() => {
     <main id="main-content" class="flex flex-1 items-center justify-center px-4 py-10 sm:px-6">
       <div class="w-full max-w-md space-y-6">
         <div class="text-center">
-          <p class="text-xs font-medium tracking-widest text-primary uppercase">
+          <p class="text-xs font-medium tracking-widest text-primary-text uppercase">
             {{ t('brand.tagline') }}
           </p>
         </div>

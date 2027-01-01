@@ -77,7 +77,7 @@ function goCreate() {
     <template #trigger>
       <button
         type="button"
-        :aria-label="t('switcher.label')"
+        :aria-label="collapsed ? t('switcher.label') : undefined"
         class="flex w-full items-center gap-2.5 rounded-lg border border-border bg-surface px-2.5 py-2 text-left text-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         :class="collapsed && 'justify-center px-1.5'"
         @click="ensureLoaded"
@@ -156,7 +156,7 @@ function goCreate() {
     <DropdownMenuSeparator class="my-1.5 h-px bg-border" />
 
     <DropdownMenuItem
-      class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-xs font-medium text-primary outline-none select-none data-[highlighted]:bg-accent"
+      class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-xs font-medium text-primary-text outline-none select-none data-[highlighted]:bg-accent"
       @select="goCreate"
     >
       <Plus class="h-3.5 w-3.5" aria-hidden="true" />

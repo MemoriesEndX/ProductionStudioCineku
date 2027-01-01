@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   CalendarRange,
   CheckSquare,
+  Clapperboard,
   FileText,
   GitBranch,
   LayoutDashboard,
@@ -59,6 +60,9 @@ const tabs = computed(() => {
       : []),
     ...(studio.current?.permissions.includes('scripts.view')
       ? [{ id: 'screenplays', to: `${base}/screenplays`, label: t('preprod.tabs.screenplays'), icon: FileText }]
+      : []),
+    ...(studio.current?.permissions.includes('shooting.view')
+      ? [{ id: 'shooting', to: `${base}/shooting`, label: t('shooting.tab'), icon: Clapperboard }]
       : []),
     { id: 'members', to: `${base}/members`, label: t('projects.nav.members'), icon: Users },
     ...(studio.current?.permissions.includes('crew.view')

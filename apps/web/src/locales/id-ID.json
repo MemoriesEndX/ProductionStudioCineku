@@ -839,5 +839,38 @@
       "screenplayCreated": "Naskah berhasil dibuat.",
       "importApplied": "Impor naskah berhasil diterapkan."
     }
+  },
+  "shooting": {
+    "tab": "Syuting",
+    "overview": {
+      "title": "Manajemen Syuting",
+      "subtitle": "Kelola unit syuting, hari syuting, call sheet, pencatatan take, dan laporan harian.",
+      "addDay": "Tambah Hari",
+      "empty": "Belum ada hari syuting terjadwal."
+    },
+    "kpi": {
+      "days": "Hari Selesai",
+      "shots": "Progres Shot Unik",
+      "takes": "Take OK / Total",
+      "footage": "Durasi Rekaman"
+    },
+    "detail": {
+      "print": "Cetak",
+      "finalizeDpr": "Finalisasi DPR",
+      "callSheet": "Call Sheet",
+      "callSheetTitle": "Judul call sheet",
+      "publish": "Terbitkan",
+      "noCallSheet": "Belum ada revisi call sheet yang diterbitkan.",
+      "executions": "Eksekusi Shot & Take",
+      "noExecutions": "Belum ada eksekusi shot untuk hari ini.",
+      "continuity": "Catatan Kontinuitas",
+      "continuityPlaceholder": "Tambah catatan kontinuitas...",
+      "issues": "Masalah Produksi",
+      "issuePlaceholder": "Laporkan kendala produksi..."
+    },
+    "toasts": {
+      "callSheetPublished": "Revisi call sheet berhasil diterbitkan.",
+      "dprFinalized": "Laporan produksi harian difinalisasi."
+    }
   }
 }

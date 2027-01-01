@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController as Account;
 use App\Http\Controllers\BreakdownController as Breakdown;
+use App\Http\Controllers\CallSheetController as CallSheet;
 use App\Http\Controllers\CrewAssignmentController as CrewAssignment;
 use App\Http\Controllers\CrewAvailabilityController as CrewAvailability;
 use App\Http\Controllers\CrewController as Crew;
@@ -21,6 +22,8 @@ use App\Http\Controllers\ProjectTagController as ProjectTag;
 use App\Http\Controllers\SceneController as Scene;
 use App\Http\Controllers\ScheduleController as Schedule;
 use App\Http\Controllers\ScreenplayController as Screenplay;
+use App\Http\Controllers\ShootingController as Shooting;
+use App\Http\Controllers\ShootingExecutionController as ShootingExec;
 use App\Http\Controllers\ShotController as Shot;
 use App\Http\Controllers\TaskController as Task;
 use App\Http\Controllers\TaskDetailsController as TaskDetails;
@@ -267,6 +270,32 @@ Route::prefix('api/v1')->group(function () {
                 Route::post('projects/{project}/scenes/{scene}/shots/{shot}/transition', [Shot::class, 'transition']);
                 Route::post('projects/{project}/scenes/{scene}/shots/{shot}/archive', [Shot::class, 'archive']);
                 Route::post('projects/{project}/scenes/{scene}/shots/{shot}/tasks/{task}', [Shot::class, 'linkTask']);
+
+                // Phase 10: Shooting Management, Call Sheets, Take Logging & DPR
+                Route::get('projects/{project}/shooting-progress', [ShootingExec::class, 'progress']);
+                Route::get('projects/{project}/shooting-units', [Shooting::class, 'units']);
+                Route::post('projects/{project}/shooting-units', [Shooting::class, 'storeUnit']);
+                Route::get('projects/{project}/shooting-days', [Shooting::class, 'days']);
+                Route::post('projects/{project}/shooting-days', [Shooting::class, 'storeDay']);
+                Route::get('projects/{project}/shooting-days/{day}', [Shooting::class, 'showDay']);
+                Route::post('projects/{project}/shooting-days/{day}/transition', [Shooting::class, 'transitionDay']);
+                Route::post('projects/{project}/shooting-days/{day}/strips', [Shooting::class, 'storeStrip']);
+                Route::put('projects/{project}/shooting-days/{day}/strips/reorder', [Shooting::class, 'reorderStrips']);
+                Route::post('projects/{project}/shooting-days/{day}/call-assignments', [Shooting::class, 'storeCallAssignment']);
+                Route::get('projects/{project}/shooting-days/{day}/conflicts', [Shooting::class, 'conflicts']);
+
+                Route::get('projects/{project}/shooting-days/{day}/call-sheet', [CallSheet::class, 'showOrCreate']);
+                Route::put('projects/{project}/shooting-days/{day}/call-sheet', [CallSheet::class, 'upsert']);
+                Route::post('projects/{project}/shooting-days/{day}/call-sheet/publish', [CallSheet::class, 'publish']);
+                Route::get('projects/{project}/shooting-days/{day}/call-sheet/revisions', [CallSheet::class, 'revisions']);
+
+                Route::post('projects/{project}/shooting-days/{day}/executions', [ShootingExec::class, 'storeExecution']);
+                Route::patch('projects/{project}/shot-executions/{execution}', [ShootingExec::class, 'updateExecution']);
+                Route::post('projects/{project}/shot-executions/{execution}/takes', [ShootingExec::class, 'storeTake']);
+                Route::post('projects/{project}/shot-executions/{execution}/takes/{take}/select', [ShootingExec::class, 'selectPreferredTake']);
+                Route::post('projects/{project}/shooting-days/{day}/continuity-notes', [ShootingExec::class, 'storeContinuityNote']);
+                Route::post('projects/{project}/shooting-days/{day}/issues', [ShootingExec::class, 'storeIssue']);
+                Route::post('projects/{project}/shooting-days/{day}/reports/finalize', [ShootingExec::class, 'finalizeReport']);
             });
         });
     });

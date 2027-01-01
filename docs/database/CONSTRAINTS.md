@@ -17,11 +17,12 @@ CONSTRAINT account_events_user_id_fkey FOREIGN KEY (user_id) REFERENCES users(id
 ```sql
 CONSTRAINT activity_logs_action_check CHECK ((action = ANY (ARRAY['created'::text, 'updated'::text, 'deleted'::text, 'restored'::text, 'assigned'::text, 'revoked'::text])))
 CONSTRAINT activity_logs_entity_id_check CHECK ((entity_id ~ '^([0-9]{1,19}|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})$'::text))
-CONSTRAINT activity_logs_entity_type_check CHECK ((entity_type = ANY (ARRAY['workspace'::text, 'project'::text, 'member'::text, 'role'::text, 'invitation'::text, 'milestone'::text, 'user'::text])))
-CONSTRAINT activity_logs_metadata_check CHECK (((jsonb_typeof(metadata) = 'object'::text) AND ((metadata - 'status'::text) = '{}'::jsonb) AND ((NOT (metadata ? 'status'::text)) OR ((metadata ->> 'status'::text) = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text, 'suspended'::text, 'pending'::text, 'revoked'::text, 'accepted'::text, 'expired'::text, 'left'::text, 'in_progress'::text])))))
-CONSTRAINT activity_logs_new_values_check CHECK (((jsonb_typeof(new_values) = 'object'::text) AND ((new_values - 'status'::text) = '{}'::jsonb) AND ((NOT (new_values ? 'status'::text)) OR ((new_values ->> 'status'::text) = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text, 'suspended'::text, 'pending'::text, 'revoked'::text, 'accepted'::text, 'expired'::text, 'left'::text, 'in_progress'::text])))))
+CONSTRAINT activity_logs_entity_type_check CHECK ((entity_type = ANY (ARRAY['workspace'::text, 'project'::text, 'member'::text, 'role'::text, 'invitation'::text, 'milestone'::text, 'user'::text, 'phase'::text, 'tag'::text])))
+CONSTRAINT activity_logs_event_name_check CHECK ((event_name = ANY (ARRAY['workspace.created'::text, 'workspace.updated'::text, 'ownership.transferred'::text, 'invitation.created'::text, 'invitation.resent'::text, 'invitation.revoked'::text, 'invitation.accepted'::text, 'membership.updated'::text, 'membership.removed'::text, 'roles.assigned'::text, 'project.created'::text, 'project.updated'::text, 'project.status_changed'::text, 'project.lifecycle_changed'::text, 'project.archived'::text, 'project.restored'::text, 'project.settings_updated'::text, 'project.member_assigned'::text, 'project.member_updated'::text, 'project.member_removed'::text, 'phase.created'::text, 'phase.updated'::text, 'phase.reordered'::text, 'milestone.created'::text, 'milestone.updated'::text, 'milestone.completed'::text, 'milestone.reopened'::text, 'milestone.deleted'::text, 'project.tags_updated'::text])))
+CONSTRAINT activity_logs_metadata_check CHECK (((jsonb_typeof(metadata) = 'object'::text) AND ((metadata - ARRAY['status'::text, 'lifecycle_stage'::text, 'reason'::text, 'count'::text, 'entity_title'::text]) = '{}'::jsonb) AND ((NOT (metadata ? 'status'::text)) OR ((metadata ->> 'status'::text) = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text, 'suspended'::text, 'pending'::text, 'revoked'::text, 'accepted'::text, 'expired'::text, 'left'::text, 'in_progress'::text, 'skipped'::text])))))
+CONSTRAINT activity_logs_new_values_check CHECK (((jsonb_typeof(new_values) = 'object'::text) AND ((new_values - ARRAY['status'::text, 'lifecycle_stage'::text, 'title'::text, 'visibility'::text, 'responsibility'::text]) = '{}'::jsonb) AND ((NOT (new_values ? 'status'::text)) OR ((new_values ->> 'status'::text) = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text, 'suspended'::text, 'pending'::text, 'revoked'::text, 'accepted'::text, 'expired'::text, 'left'::text, 'in_progress'::text, 'skipped'::text])))))
 CONSTRAINT activity_logs_pkey PRIMARY KEY (id)
-CONSTRAINT activity_logs_previous_values_check CHECK (((jsonb_typeof(previous_values) = 'object'::text) AND ((previous_values - 'status'::text) = '{}'::jsonb) AND ((NOT (previous_values ? 'status'::text)) OR ((previous_values ->> 'status'::text) = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text, 'suspended'::text, 'pending'::text, 'revoked'::text, 'accepted'::text, 'expired'::text, 'left'::text, 'in_progress'::text])))))
+CONSTRAINT activity_logs_previous_values_check CHECK (((jsonb_typeof(previous_values) = 'object'::text) AND ((previous_values - ARRAY['status'::text, 'lifecycle_stage'::text, 'title'::text, 'visibility'::text, 'responsibility'::text]) = '{}'::jsonb) AND ((NOT (previous_values ? 'status'::text)) OR ((previous_values ->> 'status'::text) = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text, 'suspended'::text, 'pending'::text, 'revoked'::text, 'accepted'::text, 'expired'::text, 'left'::text, 'in_progress'::text, 'skipped'::text])))))
 CONSTRAINT activity_logs_workspace_id_actor_id_fkey FOREIGN KEY (workspace_id, actor_id) REFERENCES workspace_members(workspace_id, user_id)
 CONSTRAINT activity_logs_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
 ```
@@ -31,12 +32,12 @@ CONSTRAINT activity_logs_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES
 ```sql
 CONSTRAINT audit_logs_action_check CHECK ((action = ANY (ARRAY['created'::text, 'updated'::text, 'deleted'::text, 'restored'::text, 'assigned'::text, 'revoked'::text])))
 CONSTRAINT audit_logs_entity_id_check CHECK ((entity_id ~ '^([0-9]{1,19}|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})$'::text))
-CONSTRAINT audit_logs_entity_type_check CHECK ((entity_type = ANY (ARRAY['workspace'::text, 'project'::text, 'member'::text, 'role'::text, 'invitation'::text, 'milestone'::text, 'user'::text])))
-CONSTRAINT audit_logs_event_name_check CHECK ((event_name = ANY (ARRAY['workspace.created'::text, 'workspace.updated'::text, 'ownership.transferred'::text, 'invitation.created'::text, 'invitation.resent'::text, 'invitation.revoked'::text, 'invitation.accepted'::text, 'membership.updated'::text, 'membership.removed'::text, 'roles.assigned'::text])))
-CONSTRAINT audit_logs_metadata_check CHECK (((jsonb_typeof(metadata) = 'object'::text) AND ((metadata - 'status'::text) = '{}'::jsonb) AND ((NOT (metadata ? 'status'::text)) OR ((metadata ->> 'status'::text) = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text, 'suspended'::text, 'pending'::text, 'revoked'::text, 'accepted'::text, 'expired'::text, 'left'::text, 'in_progress'::text])))))
-CONSTRAINT audit_logs_new_values_check CHECK (((jsonb_typeof(new_values) = 'object'::text) AND ((new_values - 'status'::text) = '{}'::jsonb) AND ((NOT (new_values ? 'status'::text)) OR ((new_values ->> 'status'::text) = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text, 'suspended'::text, 'pending'::text, 'revoked'::text, 'accepted'::text, 'expired'::text, 'left'::text, 'in_progress'::text])))))
+CONSTRAINT audit_logs_entity_type_check CHECK ((entity_type = ANY (ARRAY['workspace'::text, 'project'::text, 'member'::text, 'role'::text, 'invitation'::text, 'milestone'::text, 'user'::text, 'phase'::text, 'tag'::text])))
+CONSTRAINT audit_logs_event_name_check CHECK ((event_name = ANY (ARRAY['workspace.created'::text, 'workspace.updated'::text, 'ownership.transferred'::text, 'invitation.created'::text, 'invitation.resent'::text, 'invitation.revoked'::text, 'invitation.accepted'::text, 'membership.updated'::text, 'membership.removed'::text, 'roles.assigned'::text, 'project.created'::text, 'project.updated'::text, 'project.status_changed'::text, 'project.lifecycle_changed'::text, 'project.archived'::text, 'project.restored'::text, 'project.settings_updated'::text, 'project.member_assigned'::text, 'project.member_updated'::text, 'project.member_removed'::text, 'phase.created'::text, 'phase.updated'::text, 'phase.reordered'::text, 'milestone.created'::text, 'milestone.updated'::text, 'milestone.completed'::text, 'milestone.reopened'::text, 'milestone.deleted'::text, 'project.tags_updated'::text])))
+CONSTRAINT audit_logs_metadata_check CHECK (((jsonb_typeof(metadata) = 'object'::text) AND ((metadata - ARRAY['status'::text, 'lifecycle_stage'::text, 'reason'::text, 'count'::text, 'entity_title'::text]) = '{}'::jsonb) AND ((NOT (metadata ? 'status'::text)) OR ((metadata ->> 'status'::text) = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text, 'suspended'::text, 'pending'::text, 'revoked'::text, 'accepted'::text, 'expired'::text, 'left'::text, 'in_progress'::text, 'skipped'::text])))))
+CONSTRAINT audit_logs_new_values_check CHECK (((jsonb_typeof(new_values) = 'object'::text) AND ((new_values - ARRAY['status'::text, 'lifecycle_stage'::text, 'title'::text, 'visibility'::text, 'responsibility'::text]) = '{}'::jsonb) AND ((NOT (new_values ? 'status'::text)) OR ((new_values ->> 'status'::text) = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text, 'suspended'::text, 'pending'::text, 'revoked'::text, 'accepted'::text, 'expired'::text, 'left'::text, 'in_progress'::text, 'skipped'::text])))))
 CONSTRAINT audit_logs_pkey PRIMARY KEY (id)
-CONSTRAINT audit_logs_previous_values_check CHECK (((jsonb_typeof(previous_values) = 'object'::text) AND ((previous_values - 'status'::text) = '{}'::jsonb) AND ((NOT (previous_values ? 'status'::text)) OR ((previous_values ->> 'status'::text) = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text, 'suspended'::text, 'pending'::text, 'revoked'::text, 'accepted'::text, 'expired'::text, 'left'::text, 'in_progress'::text])))))
+CONSTRAINT audit_logs_previous_values_check CHECK (((jsonb_typeof(previous_values) = 'object'::text) AND ((previous_values - ARRAY['status'::text, 'lifecycle_stage'::text, 'title'::text, 'visibility'::text, 'responsibility'::text]) = '{}'::jsonb) AND ((NOT (previous_values ? 'status'::text)) OR ((previous_values ->> 'status'::text) = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text, 'suspended'::text, 'pending'::text, 'revoked'::text, 'accepted'::text, 'expired'::text, 'left'::text, 'in_progress'::text, 'skipped'::text])))))
 CONSTRAINT audit_logs_workspace_id_actor_id_fkey FOREIGN KEY (workspace_id, actor_id) REFERENCES workspace_members(workspace_id, user_id)
 CONSTRAINT audit_logs_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
 ```
@@ -133,11 +134,13 @@ CONSTRAINT personal_access_tokens_token_unique UNIQUE (token)
 ### production_phases
 
 ```sql
+CONSTRAINT production_phases_actual_dates_check CHECK (((actual_end_date IS NULL) OR (actual_start_date IS NULL) OR (actual_end_date >= actual_start_date)))
 CONSTRAINT production_phases_check CHECK ((end_date >= start_date))
-CONSTRAINT production_phases_code_check CHECK ((code = ANY (ARRAY['development'::text, 'pre_production'::text, 'production'::text, 'post_production'::text, 'distribution'::text, 'completed'::text])))
+CONSTRAINT production_phases_code_check CHECK ((((phase_type = 'standard'::text) AND (code = ANY (ARRAY['development'::text, 'pre_production'::text, 'production'::text, 'post_production'::text, 'distribution'::text, 'completed'::text]))) OR ((phase_type = 'custom'::text) AND (btrim(code) <> ''::text))))
+CONSTRAINT production_phases_phase_type_check CHECK ((phase_type = ANY (ARRAY['standard'::text, 'custom'::text])))
 CONSTRAINT production_phases_pkey PRIMARY KEY (id)
-CONSTRAINT production_phases_project_id_code_key UNIQUE (project_id, code)
 CONSTRAINT production_phases_sort_order_check CHECK ((sort_order >= 0))
+CONSTRAINT production_phases_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'in_progress'::text, 'completed'::text, 'skipped'::text])))
 CONSTRAINT production_phases_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
 CONSTRAINT production_phases_workspace_id_project_id_fkey FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)
 CONSTRAINT production_phases_workspace_id_project_id_id_key UNIQUE (workspace_id, project_id, id)
@@ -148,15 +151,19 @@ CONSTRAINT production_phases_workspace_id_project_id_id_key UNIQUE (workspace_id
 ```sql
 CONSTRAINT project_members_pkey PRIMARY KEY (id)
 CONSTRAINT project_members_project_id_workspace_member_id_key UNIQUE (project_id, workspace_member_id)
+CONSTRAINT project_members_responsibility_check CHECK ((responsibility = ANY (ARRAY['lead'::text, 'manager'::text, 'coordinator'::text, 'member'::text, 'observer'::text])))
 CONSTRAINT project_members_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
 CONSTRAINT project_members_workspace_id_project_id_fkey FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)
+CONSTRAINT project_members_workspace_id_unique UNIQUE (workspace_id, id)
 CONSTRAINT project_members_workspace_id_workspace_member_id_fkey FOREIGN KEY (workspace_id, workspace_member_id) REFERENCES workspace_members(workspace_id, id)
 ```
 
 ### project_milestones
 
 ```sql
+CONSTRAINT project_milestones_assigned_member_fkey FOREIGN KEY (workspace_id, assigned_project_member_id) REFERENCES project_members(workspace_id, id) ON DELETE SET NULL
 CONSTRAINT project_milestones_check CHECK (((status = 'completed'::text) = (completed_at IS NOT NULL)))
+CONSTRAINT project_milestones_completed_by_fkey FOREIGN KEY (workspace_id, completed_by) REFERENCES workspace_members(workspace_id, user_id)
 CONSTRAINT project_milestones_pkey PRIMARY KEY (id)
 CONSTRAINT project_milestones_sort_order_check CHECK ((sort_order >= 0))
 CONSTRAINT project_milestones_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'in_progress'::text, 'completed'::text, 'cancelled'::text])))
@@ -178,10 +185,12 @@ CONSTRAINT project_settings_workspace_id_project_id_fkey FOREIGN KEY (workspace_
 ### project_status_histories
 
 ```sql
-CONSTRAINT project_status_histories_check CHECK ((from_status <> to_status))
+CONSTRAINT project_status_histories_from_lifecycle_stage_check CHECK ((from_lifecycle_stage = ANY (ARRAY['development'::text, 'pre_production'::text, 'production'::text, 'post_production'::text, 'distribution'::text, 'completed'::text])))
 CONSTRAINT project_status_histories_from_status_check CHECK ((from_status = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text])))
 CONSTRAINT project_status_histories_pkey PRIMARY KEY (id)
+CONSTRAINT project_status_histories_to_lifecycle_stage_check CHECK ((to_lifecycle_stage = ANY (ARRAY['development'::text, 'pre_production'::text, 'production'::text, 'post_production'::text, 'distribution'::text, 'completed'::text])))
 CONSTRAINT project_status_histories_to_status_check CHECK ((to_status = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text])))
+CONSTRAINT project_status_histories_transition_check CHECK (((from_status <> to_status) OR (from_lifecycle_stage IS DISTINCT FROM to_lifecycle_stage)))
 CONSTRAINT project_status_histories_workspace_id_changed_by_fkey FOREIGN KEY (workspace_id, changed_by) REFERENCES workspace_members(workspace_id, user_id)
 CONSTRAINT project_status_histories_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
 CONSTRAINT project_status_histories_workspace_id_project_id_fkey FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)
@@ -200,6 +209,7 @@ CONSTRAINT project_tag_assignments_workspace_id_project_tag_id_fkey FOREIGN KEY 
 ### project_tags
 
 ```sql
+CONSTRAINT project_tags_color_check CHECK ((color = ANY (ARRAY['slate'::text, 'violet'::text, 'indigo'::text, 'blue'::text, 'emerald'::text, 'amber'::text, 'rose'::text, 'cyan'::text])))
 CONSTRAINT project_tags_pkey PRIMARY KEY (id)
 CONSTRAINT project_tags_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
 CONSTRAINT project_tags_workspace_id_id_key UNIQUE (workspace_id, id)
@@ -209,9 +219,12 @@ CONSTRAINT project_tags_workspace_id_name_key UNIQUE (workspace_id, name)
 ### projects
 
 ```sql
+CONSTRAINT projects_actual_dates_check CHECK (((actual_completion_date IS NULL) OR (actual_start_date IS NULL) OR (actual_completion_date >= actual_start_date)))
+CONSTRAINT projects_archived_by_fkey FOREIGN KEY (workspace_id, archived_by) REFERENCES workspace_members(workspace_id, user_id)
 CONSTRAINT projects_check CHECK ((target_completion_date >= start_date))
 CONSTRAINT projects_currency_check CHECK ((currency ~ '^[A-Z]{3}$'::text))
 CONSTRAINT projects_estimated_budget_check CHECK (((estimated_budget >= (0)::numeric) AND (estimated_budget <> 'NaN'::numeric)))
+CONSTRAINT projects_lifecycle_stage_check CHECK ((lifecycle_stage = ANY (ARRAY['development'::text, 'pre_production'::text, 'production'::text, 'post_production'::text, 'distribution'::text, 'completed'::text])))
 CONSTRAINT projects_metadata_check CHECK ((jsonb_typeof(metadata) = 'object'::text))
 CONSTRAINT projects_pkey PRIMARY KEY (id)
 CONSTRAINT projects_priority_check CHECK ((priority = ANY (ARRAY['normal'::text, 'low'::text, 'high'::text, 'urgent'::text])))
@@ -219,6 +232,7 @@ CONSTRAINT projects_project_code_check CHECK ((btrim(project_code) <> ''::text))
 CONSTRAINT projects_slug_check CHECK ((slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text))
 CONSTRAINT projects_status_check CHECK ((status = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text])))
 CONSTRAINT projects_title_check CHECK ((btrim(title) <> ''::text))
+CONSTRAINT projects_visibility_check CHECK ((visibility = ANY (ARRAY['workspace'::text, 'restricted'::text])))
 CONSTRAINT projects_workspace_id_created_by_fkey FOREIGN KEY (workspace_id, created_by) REFERENCES workspace_members(workspace_id, user_id)
 CONSTRAINT projects_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
 CONSTRAINT projects_workspace_id_id_key UNIQUE (workspace_id, id)

@@ -20,4 +20,4 @@ Matriks berikut mendefinisikan 11 template peran dan cakupan delegasi terhadap 2
 
 - `TenantContext::canDelegate(Role $role)` menolak penetapan peran `owner` oleh siapa pun melalui endpoint peran biasa.
 - Pengguna non-owner (seperti `administrator`) tidak dapat menetapkan peran `administrator` atau peran yang memiliki izin di luar izin efektif miliknya sendiri (pencegahan privilege escalation).
-- Modul bisnis seperti `budgets.*`, `scripts.*`, dan `projects.*` belum memiliki endpoint CRUD di Fase 3 dan hanya dipakai untuk validasi RBAC serta persiapan Fase 5+.
+- Modul bisnis seperti `budgets.*` dan `scripts.*` belum memiliki endpoint CRUD di Fase 5; modul `projects.*` telah aktif penuh melalui `ProjectPolicy` (lihat [matriks izin proyek](../projects/PROJECT_PERMISSIONS.md)).

@@ -1,6 +1,14 @@
 # Changelog
 
-## Fase 4 — belum dirilis
+## Fase 5 — belum dirilis
+
+- Mengimplementasikan modul penuh **Film Project Management** multi-tenant (`feat/phase-5-film-project-management`):
+  - Migrasi maju `2027_01_03_000001_phase5_project_management` (`lifecycle_stage`, `visibility`, `actual_start_date`, `actual_completion_date`, `archived_by`, `idempotency_key` pada `projects`; `responsibility` pada `project_members`; `name`, `phase_type`, `status`, tanggal aktual, dan `notes` pada `production_phases`; `assigned_project_member_id` dan `completed_by` pada `project_milestones`; `normalized_name` & `color` pada `project_tags`; `from_lifecycle_stage`, `to_lifecycle_stage`, `reason` pada `project_status_histories`; serta perluasan event/entity/jsonb aman pada `audit_logs` dan `activity_logs`).
+  - API Laravel 13 lengkap di bawah `/api/v1/workspaces/{workspace}/projects*` dengan `ProjectPolicy`, `ProjectService`, `OutboxService`, `SecurityAudit`, `Idempotency-Key`, penguncian baris (`lockForUpdate`), dan kontrak OpenAPI `packages/contracts/openapi/studio.yaml`.
+  - Antarmuka Vue 3 + TypeScript + Pinia (`features/projects/`, `pages/projects/`): portofolio grid/list, pembuatan proyek, shell proyek, ringkasan, fase produksi dengan pengurutan ulang aksesibel, milestone dengan deteksi terlambat berbasis zona waktu workspace, anggota proyek, riwayat status & aktivitas, pengaturan, arsip/pulihkan, serta integrasi ringkasan di `WorkspaceOverviewPage` & `CommandPalette`.
+  - Menambahkan 10 tes Pest PostgreSQL (`ProjectTest`), 7 tes Vitest baru (total 33 tes), dan pengujian E2E Playwright + `axe-core` (`phase5-projects.spec.ts`) serta dokumentasi `docs/projects/`.
+
+## Fase 4 — dirilis (PR #4)
 
 - Memperbaiki potensi race condition *in-flight cache population* pada invalidasi cache izin Redis `TenantContext` menggunakan *versioned cache key* (`studio:perms:ver:{workspace}:{user}`) + regresi Pest `TenantTest`.
 - Menambahkan sistem token desain semantik (`tokens.css` & Tailwind v4 `@theme inline`), tema gelap sinematik default (`#101114` / `#7656E8`), tema terang, mode sistem, skrip anti-FOIT, serta logo dan favicon orisinal CineKU.

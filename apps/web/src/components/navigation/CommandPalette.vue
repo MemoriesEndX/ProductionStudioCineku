@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Search, ArrowRight, Sun, Moon, Monitor, Languages, Building2 } from 'lucide-vue-next'
+import { Search, ArrowRight, Sun, Moon, Monitor, Languages, Building2, Plus } from 'lucide-vue-next'
 import Dialog from '@/components/ui/Dialog.vue'
 import { NAVIGATION_ITEMS } from '@/config/navigation'
 import { useWorkspace } from '@/stores/workspace'
@@ -47,6 +47,20 @@ const items = computed<PaletteItem[]>(() => {
       action: () => {
         open.value = false
         void router.push(target)
+      },
+    })
+  }
+
+  if (wid && can('projects.create')) {
+    list.push({
+      id: 'action-new-project',
+      group: t('commandPalette.actions'),
+      label: t('projects.createAction'),
+      hint: `/w/${wid}/projects/new`,
+      icon: Plus,
+      action: () => {
+        open.value = false
+        void router.push(`/w/${wid}/projects/new`)
       },
     })
   }

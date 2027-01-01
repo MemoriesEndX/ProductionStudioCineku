@@ -15,11 +15,22 @@ class ProjectMilestone extends Model
     use HasUuids;
     use InWorkspace;
 
-    protected $fillable = ['title', 'description', 'due_date', 'sort_order'];
+    protected $fillable = [
+        'production_phase_id',
+        'assigned_project_member_id',
+        'title',
+        'description',
+        'due_date',
+        'sort_order',
+    ];
 
     protected function casts(): array
     {
-        return ['due_date' => 'date', 'completed_at' => 'datetime', 'status' => MilestoneStatus::class];
+        return [
+            'due_date' => 'date',
+            'completed_at' => 'datetime',
+            'status' => MilestoneStatus::class,
+        ];
     }
 
     public function project(): BelongsTo
@@ -30,5 +41,15 @@ class ProjectMilestone extends Model
     public function phase(): BelongsTo
     {
         return $this->belongsTo(ProductionPhase::class, 'production_phase_id');
+    }
+
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(ProjectMember::class, 'assigned_project_member_id');
+    }
+
+    public function completedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'completed_by');
     }
 }

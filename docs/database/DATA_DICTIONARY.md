@@ -26,6 +26,7 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | activity_logs | occurred_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | activity_logs | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | activity_logs | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| activity_logs | event_name | `text` | Tidak | `—` | Rahasia |
 | audit_logs | id | `uuid` | Ya | `—` | Rahasia |
 | audit_logs | workspace_id | `uuid` | Ya | `—` | Rahasia |
 | audit_logs | actor_id | `bigint` | Tidak | `—` | Pribadi |
@@ -127,6 +128,12 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | production_phases | end_date | `date` | Tidak | `—` | Rahasia |
 | production_phases | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | production_phases | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| production_phases | name | `text` | Tidak | `—` | Rahasia |
+| production_phases | phase_type | `text` | Ya | `'standard'::text` | Rahasia |
+| production_phases | status | `text` | Ya | `'pending'::text` | Rahasia |
+| production_phases | actual_start_date | `date` | Tidak | `—` | Rahasia |
+| production_phases | actual_end_date | `date` | Tidak | `—` | Rahasia |
+| production_phases | notes | `text` | Tidak | `—` | Rahasia |
 | project_members | id | `uuid` | Ya | `—` | Rahasia |
 | project_members | workspace_id | `uuid` | Ya | `—` | Rahasia |
 | project_members | project_id | `uuid` | Ya | `—` | Rahasia |
@@ -134,6 +141,7 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | project_members | joined_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | project_members | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | project_members | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| project_members | responsibility | `text` | Ya | `'member'::text` | Rahasia |
 | project_milestones | id | `uuid` | Ya | `—` | Rahasia |
 | project_milestones | workspace_id | `uuid` | Ya | `—` | Rahasia |
 | project_milestones | project_id | `uuid` | Ya | `—` | Rahasia |
@@ -146,6 +154,8 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | project_milestones | sort_order | `integer` | Ya | `0` | Rahasia |
 | project_milestones | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | project_milestones | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| project_milestones | assigned_project_member_id | `uuid` | Tidak | `—` | Rahasia |
+| project_milestones | completed_by | `bigint` | Tidak | `—` | Rahasia |
 | project_settings | id | `uuid` | Ya | `—` | Rahasia |
 | project_settings | workspace_id | `uuid` | Ya | `—` | Rahasia |
 | project_settings | project_id | `uuid` | Ya | `—` | Rahasia |
@@ -162,6 +172,9 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | project_status_histories | changed_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | project_status_histories | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | project_status_histories | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| project_status_histories | from_lifecycle_stage | `text` | Tidak | `—` | Rahasia |
+| project_status_histories | to_lifecycle_stage | `text` | Tidak | `—` | Rahasia |
+| project_status_histories | reason | `text` | Tidak | `—` | Rahasia |
 | project_tag_assignments | id | `uuid` | Ya | `—` | Rahasia |
 | project_tag_assignments | workspace_id | `uuid` | Ya | `—` | Rahasia |
 | project_tag_assignments | project_id | `uuid` | Ya | `—` | Rahasia |
@@ -173,6 +186,8 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | project_tags | name | `text` | Ya | `—` | Rahasia |
 | project_tags | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | project_tags | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| project_tags | normalized_name | `text` | Tidak | `GENERATED lower(btrim(name))` | Rahasia |
+| project_tags | color | `text` | Ya | `'slate'::text` | Rahasia |
 | projects | id | `uuid` | Ya | `—` | Rahasia |
 | projects | workspace_id | `uuid` | Ya | `—` | Rahasia |
 | projects | created_by | `bigint` | Ya | `—` | Pribadi |
@@ -194,6 +209,12 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | projects | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | projects | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | projects | deleted_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| projects | lifecycle_stage | `text` | Ya | `'development'::text` | Rahasia |
+| projects | visibility | `text` | Ya | `'workspace'::text` | Rahasia |
+| projects | actual_start_date | `date` | Tidak | `—` | Rahasia |
+| projects | actual_completion_date | `date` | Tidak | `—` | Rahasia |
+| projects | archived_by | `bigint` | Tidak | `—` | Rahasia |
+| projects | idempotency_key | `text` | Tidak | `—` | Rahasia |
 | role_permissions | id | `uuid` | Ya | `—` | Rahasia |
 | role_permissions | workspace_id | `uuid` | Ya | `—` | Rahasia |
 | role_permissions | role_id | `uuid` | Ya | `—` | Rahasia |

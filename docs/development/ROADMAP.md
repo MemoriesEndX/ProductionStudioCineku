@@ -1,6 +1,6 @@
 # Roadmap
 
-Fase 2 masuk ke main melalui [PR #1](https://github.com/MemoriesEndX/ProductionStudioCineku/pull/1). Fase 3 masuk ke main melalui [PR #3](https://github.com/MemoriesEndX/ProductionStudioCineku/pull/3). Fase 4 diimplementasikan pada cabang `feat/phase-4-frontend-design-system` dan menunggu review/merge sebelum Fase 5.
+Fase 2 masuk ke main melalui [PR #1](https://github.com/MemoriesEndX/ProductionStudioCineku/pull/1). Fase 3 masuk ke main melalui [PR #3](https://github.com/MemoriesEndX/ProductionStudioCineku/pull/3). Fase 4 masuk ke main melalui [PR #4](https://github.com/MemoriesEndX/ProductionStudioCineku/pull/4). Fase 5 diimplementasikan pada cabang `feat/phase-5-film-project-management` dan menunggu review/merge sebelum Fase 6.
 
 - Phase 1 — Initial setup and infrastructure
 - Phase 2 — PostgreSQL database architecture and ERD

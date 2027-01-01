@@ -13,6 +13,14 @@ const invitationsPage = () => import('@/pages/workspace/InvitationsPage.vue')
 const profileSettingsPage = () => import('@/pages/settings/ProfileSettingsPage.vue')
 const appearanceSettingsPage = () => import('@/pages/settings/AppearanceSettingsPage.vue')
 const forbiddenPage = () => import('@/pages/errors/ForbiddenPage.vue')
+const projectsPortfolioPage = () => import('@/pages/projects/ProjectsPortfolioPage.vue')
+const projectCreatePage = () => import('@/pages/projects/ProjectCreatePage.vue')
+const projectOverviewPage = () => import('@/pages/projects/ProjectOverviewPage.vue')
+const projectPhasesPage = () => import('@/pages/projects/ProjectPhasesPage.vue')
+const projectMilestonesPage = () => import('@/pages/projects/ProjectMilestonesPage.vue')
+const projectMembersPage = () => import('@/pages/projects/ProjectMembersPage.vue')
+const projectActivityPage = () => import('@/pages/projects/ProjectActivityPage.vue')
+const projectSettingsPage = () => import('@/pages/projects/ProjectSettingsPage.vue')
 
 const devRoutes = import.meta.env.DEV
   ? [
@@ -50,6 +58,15 @@ const router = createRouter({
     { path: '/w/:workspace/settings', component: workspaceSettingsPage },
     { path: '/w/:workspace/settings/members', component: membersPage },
     { path: '/w/:workspace/settings/invitations', component: invitationsPage },
+    { path: '/w/:workspace/projects', component: projectsPortfolioPage },
+    { path: '/w/:workspace/projects/new', component: projectCreatePage },
+    { path: '/w/:workspace/projects/archived', component: projectsPortfolioPage },
+    { path: '/w/:workspace/projects/:project', component: projectOverviewPage },
+    { path: '/w/:workspace/projects/:project/phases', component: projectPhasesPage },
+    { path: '/w/:workspace/projects/:project/milestones', component: projectMilestonesPage },
+    { path: '/w/:workspace/projects/:project/members', component: projectMembersPage },
+    { path: '/w/:workspace/projects/:project/activity', component: projectActivityPage },
+    { path: '/w/:workspace/projects/:project/settings', component: projectSettingsPage },
     ...devRoutes,
     {
       path: '/:pathMatch(.*)*',
@@ -87,13 +104,20 @@ router.beforeEach(async (to) => {
 
   try {
     await studio.select(String(to.params.workspace))
-    if (to.path.endsWith('/members') || to.path.endsWith('/invitations')) {
+    if (to.path.endsWith('/members') && to.path.includes('/settings/')) {
+      if (!studio.current?.permissions.includes('workspace.members.manage')) return '/403'
+    } else if (to.path.endsWith('/invitations')) {
       if (!studio.current?.permissions.includes('workspace.members.manage')) return '/403'
     } else if (
       to.path.endsWith('/settings') &&
+      !to.path.includes('/projects/') &&
       !studio.current?.permissions.includes('workspace.update')
     ) {
       return '/403'
+    } else if (to.path.endsWith('/projects/new')) {
+      if (!studio.current?.permissions.includes('projects.create')) return '/403'
+    } else if (to.path.includes('/projects')) {
+      if (!studio.current?.permissions.includes('projects.view')) return '/403'
     }
     return true
   } catch (e) {

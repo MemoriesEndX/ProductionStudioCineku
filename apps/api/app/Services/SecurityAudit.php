@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\ActivityLog;
+use App\Models\AuditLog;
 use App\Models\Workspace;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -23,15 +25,48 @@ class SecurityAudit
         DB::table('account_events')->insert(self::ids() + ['action' => $action, 'user_id' => $id]);
     }
 
-    public static function record(Workspace $w, string $event, string $id): void
-    {
-        [$entity,$verb] = explode('.', $event);
-        $row = ['workspace_id' => $w->id, 'actor_id' => auth()->id(), 'entity_type' => match ($entity) {
-            'membership','roles' => 'member','ownership' => 'workspace',default => $entity
-        }, 'entity_id' => $id, 'action' => match ($verb) {
-            'created','revoked','assigned' => $verb,'removed' => 'deleted',default => 'updated'
-        }];
-        DB::table('audit_logs')->insert(self::ids() + $row + ['event_name' => $event]);
-        DB::table('activity_logs')->insert(self::ids() + $row);
+    public static function record(
+        Workspace $w,
+        string $event,
+        string $id,
+        array $previous = [],
+        array $new = [],
+        array $metadata = [],
+    ): void {
+        [$entity, $verb] = explode('.', $event);
+        $entityType = match ($entity) {
+            'membership', 'roles' => 'member',
+            'ownership' => 'workspace',
+            default => match (true) {
+                str_starts_with($verb, 'member_') => 'member',
+                str_starts_with($verb, 'tags_') => 'tag',
+                default => $entity,
+            },
+        };
+        $action = match ($verb) {
+            'created', 'revoked', 'assigned', 'restored' => $verb,
+            'removed', 'deleted' => 'deleted',
+            'member_assigned' => 'assigned',
+            'member_removed' => 'deleted',
+            default => 'updated',
+        };
+
+        $base = [
+            'workspace_id' => $w->id,
+            'actor_id' => auth()->id(),
+            'entity_type' => $entityType,
+            'entity_id' => $id,
+            'action' => $action,
+            'event_name' => $event,
+            'previous_values' => $previous,
+            'new_values' => $new,
+            'metadata' => $metadata,
+        ];
+
+        $audit = new AuditLog;
+        $audit->forceFill(self::ids() + $base)->save();
+
+        $activity = new ActivityLog;
+        $activity->forceFill(self::ids() + $base)->save();
     }
 }

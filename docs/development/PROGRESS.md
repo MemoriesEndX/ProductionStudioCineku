@@ -1,3 +1,11 @@
+# Phase 7.1 — Final Review, Security, Concurrency, CI & Merge
+
+- **Perbaikan Keamanan & Integritas Domain**:
+  - `TaskService::wouldCreateCycle()`: mengubah batas traversal BFS agar **fail-closed** (`abort(422)`) jika antrean belum selesai, bukan mengembalikan `false`.
+  - `TaskWorkflowController::archiveStatus()`: mengganti bulk `update()` menjadi iterasi terkunci per tugas dalam transaksi yang menaikkan `version`, memperbarui `completed_at` bila berpindah ke/dari kategori `completed`, dan mencatat `task_status_histories`.
+  - `TaskController::archive()` & `restore()`: menambahkan guard `409 Conflict` jika proyek induk telah diarsipkan.
+- **Ekspansi Pengujian (`TaskTest.php`)**: Memverifikasi pencatatan `task_status_histories` & kenaikan `version` saat migrasi status arsip, sanitasi komentar di `audit_logs`/`outbox_events`, dan penolakan mutasi/arsip tugas pada proyek terarsip.
+
 # Phase 7 — Task Management & Kanban Board
 
 Cabang `feat/phase-7-task-management-kanban` dibangun di atas `main` (`1087305`, PR #6 merged):

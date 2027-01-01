@@ -334,6 +334,10 @@ class TaskService
             }
         }
 
+        if ($queue !== []) {
+            abort(422, 'Dependency graph exceeds safe traversal limit.');
+        }
+
         return false;
     }
 

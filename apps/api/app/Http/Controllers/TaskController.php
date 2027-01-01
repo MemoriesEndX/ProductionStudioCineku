@@ -432,6 +432,7 @@ class TaskController
             $project = $this->resolveProject($this->c, $projectId, true);
             Gate::authorize('view', $project);
             Gate::authorize('perform', [$this->c->workspace, 'tasks.manage']);
+            abort_if($project->archived_at !== null, 409, 'Archived projects cannot modify tasks.');
 
             $task = Task::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->lockForUpdate()->findOrFail($taskId);
             abort_if($task->archived_at !== null, 409, 'Task is already archived.');
@@ -460,6 +461,7 @@ class TaskController
             $project = $this->resolveProject($this->c, $projectId, true);
             Gate::authorize('view', $project);
             Gate::authorize('perform', [$this->c->workspace, 'tasks.manage']);
+            abort_if($project->archived_at !== null, 409, 'Archived projects cannot restore tasks.');
 
             $task = Task::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->lockForUpdate()->findOrFail($taskId);
             abort_if($task->archived_at === null, 409, 'Task is not archived.');

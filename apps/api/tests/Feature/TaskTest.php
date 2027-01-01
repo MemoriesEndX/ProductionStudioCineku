@@ -280,8 +280,22 @@ it('enforces cross-project, cross-workspace isolation, workflow archival migrati
     ])->assertOk();
 
     expect(Task::find($moved['id'])->status_id)->toBe($fallbackId);
+    expect(Task::find($moved['id'])->version)->toBe($moved['version'] + 1);
+    expect(DB::table('task_status_histories')->where('task_id', $moved['id'])->where('from_status_id', $customStatusId)->where('to_status_id', $fallbackId)->exists())->toBeTrue();
 
     // Archive & restore task
     asTaskUser($this->ownerA)->postJson("/api/v1/workspaces/{$this->workspaceA->id}/projects/{$this->projectA}/tasks/{$taskA['id']}/archive")->assertOk();
     asTaskUser($this->ownerA)->postJson("/api/v1/workspaces/{$this->workspaceA->id}/projects/{$this->projectA}/tasks/{$taskA['id']}/restore")->assertOk();
+
+    // Comment body never leaks into audit_logs or outbox_events
+    asTaskUser($this->ownerA)->postJson("/api/v1/workspaces/{$this->workspaceA->id}/projects/{$this->projectA}/tasks/{$taskA['id']}/comments", [
+        'body' => 'Sensitive internal director remark XYZ-999',
+    ])->assertCreated();
+    expect(DB::table('audit_logs')->where('workspace_id', $this->workspaceA->id)->get()->toJson())->not->toContain('XYZ-999');
+    expect(DB::table('outbox_events')->where('workspace_id', $this->workspaceA->id)->get()->toJson())->not->toContain('XYZ-999');
+
+    // Archived project blocks task mutations (create, move, archive, restore)
+    asTaskUser($this->ownerA)->postJson("/api/v1/workspaces/{$this->workspaceA->id}/projects/{$this->projectA}/archive")->assertOk();
+    asTaskUser($this->ownerA)->postJson("/api/v1/workspaces/{$this->workspaceA->id}/projects/{$this->projectA}/tasks", ['title' => 'Blocked Task'])->assertConflict();
+    asTaskUser($this->ownerA)->postJson("/api/v1/workspaces/{$this->workspaceA->id}/projects/{$this->projectA}/tasks/{$taskA['id']}/archive")->assertConflict();
 });

@@ -7,6 +7,7 @@ use App\Enums\TaskStatusCategory;
 use App\Http\Controllers\Concerns\ResolvesProject;
 use App\Models\Task;
 use App\Models\TaskStatus;
+use App\Models\TaskStatusHistory;
 use App\Services\SecurityAudit;
 use App\Services\Tasks\TaskService;
 use App\Services\TenantContext;
@@ -197,10 +198,40 @@ class TaskWorkflowController
                     ->whereNull('archived_at')
                     ->findOrFail($replacementId);
 
-                Task::forWorkspace($this->c->workspace->id)
+                $affectedTasks = Task::forWorkspace($this->c->workspace->id)
                     ->where('status_id', $status->id)
                     ->whereNull('archived_at')
-                    ->update(['status_id' => $replacement->id, 'updated_at' => now()]);
+                    ->lockForUpdate()
+                    ->get();
+
+                $enteringCompleted = $replacement->category === TaskStatusCategory::COMPLETED;
+                $leavingCompleted = $status->category === TaskStatusCategory::COMPLETED && ! $enteringCompleted;
+
+                foreach ($affectedTasks as $affected) {
+                    $updates = [
+                        'status_id' => $replacement->id,
+                        'version' => $affected->version + 1,
+                        'updated_by' => auth()->id(),
+                    ];
+                    if ($enteringCompleted && $affected->completed_at === null) {
+                        $updates['completed_at'] = now();
+                    } elseif ($leavingCompleted) {
+                        $updates['completed_at'] = null;
+                    }
+                    $affected->forceFill($updates)->save();
+
+                    $history = new TaskStatusHistory;
+                    $history->forceFill([
+                        'workspace_id' => $this->c->workspace->id,
+                        'project_id' => $project->id,
+                        'task_id' => $affected->id,
+                        'from_status_id' => $status->id,
+                        'to_status_id' => $replacement->id,
+                        'changed_by' => auth()->id(),
+                        'reason' => 'Migrated from archived workflow status',
+                        'changed_at' => now(),
+                    ])->save();
+                }
             }
 
             $status->forceFill(['archived_at' => now(), 'archived_by' => auth()->id()])->save();

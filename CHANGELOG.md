@@ -1,5 +1,13 @@
 # Changelog
 
+## Fase 7 — belum dirilis
+
+- Mengimplementasikan modul **Task Management & Kanban Board** multi-tenant (`feat/phase-7-task-management-kanban`):
+  - Migrasi maju `2027_01_05_000001_phase7_task_management` menambah 10 tabel (`task_workflows`, `task_statuses`, `tasks`, `task_assignees`, `task_checklist_items`, `task_dependencies`, `task_labels`, `task_label_assignments`, `task_comments`, `task_status_histories`).
+  - API Laravel 13 (27 route baru): papan Kanban per kolom, kode tugas atomik `<PROJECT_CODE>-TNNN`, optimistic concurrency `version`, `Idempotency-Key`, deteksi siklus dependensi terarah, subtugas 1 tingkat, checklist, komentar teks biasa, label proyek, alur kerja kustom, dan `my-tasks`.
+  - Antarmuka Vue 3 lazy-loaded tanpa dependensi drag-and-drop eksternal (HTML5 DnD + kontrol pemindahan aksesibel): `ProjectTasksBoardPage`, `TaskDetailPage`, `TaskWorkflowSettingsPage`, `MyTasksPage`.
+  - OpenAPI `packages/contracts/openapi/studio.yaml` diperbarui untuk seluruh 27 route Fase 7, `scripts/auth-browser.sh` mencakup `phase7-tasks.spec.ts`, dan dokumentasi `docs/tasks/README.md` ditambahkan.
+
 ## Fase 6 — belum dirilis
 
 - Mengimplementasikan modul penuh **Crew & Department Management** multi-tenant (`feat/phase-6-crew-department-management`):

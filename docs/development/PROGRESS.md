@@ -1,3 +1,12 @@
+# Phase 7 — Task Management & Kanban Board
+
+Cabang `feat/phase-7-task-management-kanban` dibangun di atas `main` (`1087305`, PR #6 merged):
+
+- **Skema Database (`2027_01_05_000001_phase7_task_management`)**: 10 tabel baru (`task_workflows`, `task_statuses`, `tasks`, `task_assignees`, `task_checklist_items`, `task_dependencies`, `task_labels`, `task_label_assignments`, `task_comments`, `task_status_histories`); katalog fisik `cineku_studio`: `48` tabel, `513` kolom, `162` indeks, `118` FK, `46` UNIQUE, `116` CHECK.
+- **Backend Laravel 13**: 2 enum, 11 model, `TaskService` (penghitung kode atomik `next_task_number`, `Idempotency-Key` SHA-256, sparse ordering `gap = 1000` + rebalancing, deteksi siklus BFS terbatas, optimistic concurrency `version`), `TaskResource`, 3 controller, dan 27 route API.
+- **Frontend Vue 3**: `features/tasks/` tanpa dependensi DnD tambahan (native HTML5 DnD + kontrol aksesibel `<select>`), 4 halaman lazy-loaded (`ProjectTasksBoardPage`, `TaskDetailPage`, `TaskWorkflowSettingsPage`, `MyTasksPage`), aktivasi navigasi `Tugas Saya` & tab `Tugas` di `ProjectShellLayout`, serta paritas lokalisasi `id-ID` dan `en-US`.
+- **CI & Dokumentasi**: `scripts/auth-browser.sh` diperluas untuk menjalankan `phase7-tasks.spec.ts`; seluruh 27 route didokumentasikan di `packages/contracts/openapi/studio.yaml`; `docs/tasks/README.md` ditambahkan.
+
 # Phase 6.1 — Final Review, Security, Privacy, CI & Merge
 
 - **Perbaikan Privasi & Keamanan**: Menambahkan guard izin `crew.contacts.view` pada `CrewController::store` & `update` agar peran tanpa izin kontak tidak dapat menimpa `professional_email`, `phone`, atau `internal_notes`; memperbarui `CrewController::show` agar proyek `restricted` tetap terlihat bagi anggota proyek non-owner yang sah.

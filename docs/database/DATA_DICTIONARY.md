@@ -339,6 +339,123 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | sessions | user_agent | `text` | Tidak | `—` | Terbatas |
 | sessions | payload | `text` | Ya | `—` | Terbatas |
 | sessions | last_activity | `integer` | Ya | `—` | Terbatas |
+| task_assignees | id | `uuid` | Ya | `—` | Rahasia |
+| task_assignees | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| task_assignees | project_id | `uuid` | Ya | `—` | Rahasia |
+| task_assignees | task_id | `uuid` | Ya | `—` | Rahasia |
+| task_assignees | project_member_id | `uuid` | Tidak | `—` | Rahasia |
+| task_assignees | crew_assignment_id | `uuid` | Tidak | `—` | Rahasia |
+| task_assignees | assigned_by | `bigint` | Ya | `—` | Rahasia |
+| task_assignees | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| task_assignees | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| task_checklist_items | id | `uuid` | Ya | `—` | Rahasia |
+| task_checklist_items | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| task_checklist_items | project_id | `uuid` | Ya | `—` | Rahasia |
+| task_checklist_items | task_id | `uuid` | Ya | `—` | Rahasia |
+| task_checklist_items | title | `text` | Ya | `—` | Rahasia |
+| task_checklist_items | is_completed | `boolean` | Ya | `false` | Rahasia |
+| task_checklist_items | sort_order | `integer` | Ya | `0` | Rahasia |
+| task_checklist_items | completed_by | `bigint` | Tidak | `—` | Rahasia |
+| task_checklist_items | completed_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| task_checklist_items | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| task_checklist_items | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| task_comments | id | `uuid` | Ya | `—` | Rahasia |
+| task_comments | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| task_comments | project_id | `uuid` | Ya | `—` | Rahasia |
+| task_comments | task_id | `uuid` | Ya | `—` | Rahasia |
+| task_comments | author_id | `bigint` | Ya | `—` | Rahasia |
+| task_comments | body | `text` | Ya | `—` | Rahasia |
+| task_comments | edited_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| task_comments | moderated_by | `bigint` | Tidak | `—` | Rahasia |
+| task_comments | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| task_comments | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| task_comments | deleted_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| task_dependencies | id | `uuid` | Ya | `—` | Rahasia |
+| task_dependencies | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| task_dependencies | project_id | `uuid` | Ya | `—` | Rahasia |
+| task_dependencies | task_id | `uuid` | Ya | `—` | Rahasia |
+| task_dependencies | depends_on_task_id | `uuid` | Ya | `—` | Rahasia |
+| task_dependencies | created_by | `bigint` | Ya | `—` | Pribadi |
+| task_dependencies | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| task_dependencies | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| task_label_assignments | id | `uuid` | Ya | `—` | Rahasia |
+| task_label_assignments | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| task_label_assignments | project_id | `uuid` | Ya | `—` | Rahasia |
+| task_label_assignments | task_id | `uuid` | Ya | `—` | Rahasia |
+| task_label_assignments | task_label_id | `uuid` | Ya | `—` | Rahasia |
+| task_label_assignments | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| task_label_assignments | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| task_labels | id | `uuid` | Ya | `—` | Rahasia |
+| task_labels | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| task_labels | project_id | `uuid` | Ya | `—` | Rahasia |
+| task_labels | name | `text` | Ya | `—` | Rahasia |
+| task_labels | normalized_name | `text` | Tidak | `GENERATED lower(btrim(name))` | Rahasia |
+| task_labels | color | `text` | Ya | `'slate'::text` | Rahasia |
+| task_labels | description | `text` | Tidak | `—` | Rahasia |
+| task_labels | archived_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| task_labels | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| task_labels | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| task_status_histories | id | `uuid` | Ya | `—` | Rahasia |
+| task_status_histories | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| task_status_histories | project_id | `uuid` | Ya | `—` | Rahasia |
+| task_status_histories | task_id | `uuid` | Ya | `—` | Rahasia |
+| task_status_histories | from_status_id | `uuid` | Tidak | `—` | Rahasia |
+| task_status_histories | to_status_id | `uuid` | Ya | `—` | Rahasia |
+| task_status_histories | changed_by | `bigint` | Ya | `—` | Pribadi |
+| task_status_histories | reason | `text` | Tidak | `—` | Rahasia |
+| task_status_histories | changed_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| task_status_histories | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| task_status_histories | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| task_statuses | id | `uuid` | Ya | `—` | Rahasia |
+| task_statuses | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| task_statuses | project_id | `uuid` | Ya | `—` | Rahasia |
+| task_statuses | workflow_id | `uuid` | Ya | `—` | Rahasia |
+| task_statuses | name | `text` | Ya | `—` | Rahasia |
+| task_statuses | code | `text` | Ya | `—` | Rahasia |
+| task_statuses | description | `text` | Tidak | `—` | Rahasia |
+| task_statuses | color | `text` | Ya | `'slate'::text` | Rahasia |
+| task_statuses | category | `text` | Ya | `'not_started'::text` | Rahasia |
+| task_statuses | sort_order | `integer` | Ya | `0` | Rahasia |
+| task_statuses | is_default | `boolean` | Ya | `false` | Rahasia |
+| task_statuses | archived_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| task_statuses | archived_by | `bigint` | Tidak | `—` | Rahasia |
+| task_statuses | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| task_statuses | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| task_workflows | id | `uuid` | Ya | `—` | Rahasia |
+| task_workflows | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| task_workflows | project_id | `uuid` | Ya | `—` | Rahasia |
+| task_workflows | name | `text` | Ya | `'Default Production Workflow'::text` | Rahasia |
+| task_workflows | next_task_number | `integer` | Ya | `1` | Rahasia |
+| task_workflows | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| task_workflows | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| tasks | id | `uuid` | Ya | `—` | Rahasia |
+| tasks | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| tasks | project_id | `uuid` | Ya | `—` | Rahasia |
+| tasks | workflow_id | `uuid` | Ya | `—` | Rahasia |
+| tasks | status_id | `uuid` | Ya | `—` | Rahasia |
+| tasks | task_number | `integer` | Ya | `—` | Rahasia |
+| tasks | task_code | `text` | Ya | `—` | Rahasia |
+| tasks | title | `text` | Ya | `—` | Rahasia |
+| tasks | description | `text` | Tidak | `—` | Rahasia |
+| tasks | priority | `text` | Ya | `'none'::text` | Rahasia |
+| tasks | production_phase_id | `uuid` | Tidak | `—` | Rahasia |
+| tasks | department_id | `uuid` | Tidak | `—` | Rahasia |
+| tasks | milestone_id | `uuid` | Tidak | `—` | Rahasia |
+| tasks | parent_task_id | `uuid` | Tidak | `—` | Rahasia |
+| tasks | start_date | `date` | Tidak | `—` | Rahasia |
+| tasks | due_date | `date` | Tidak | `—` | Rahasia |
+| tasks | completed_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| tasks | position | `integer` | Ya | `1000` | Rahasia |
+| tasks | version | `integer` | Ya | `1` | Rahasia |
+| tasks | idempotency_key | `text` | Tidak | `—` | Rahasia |
+| tasks | metadata | `jsonb` | Ya | `'{}'::jsonb` | Rahasia |
+| tasks | created_by | `bigint` | Ya | `—` | Pribadi |
+| tasks | updated_by | `bigint` | Tidak | `—` | Rahasia |
+| tasks | archived_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| tasks | archived_by | `bigint` | Tidak | `—` | Rahasia |
+| tasks | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| tasks | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| tasks | deleted_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
 | user_profiles | id | `uuid` | Ya | `—` | Pribadi |
 | user_profiles | user_id | `bigint` | Ya | `—` | Pribadi |
 | user_profiles | display_name | `character varying(120)` | Ya | `—` | Pribadi |

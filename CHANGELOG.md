@@ -1,5 +1,9 @@
 # Changelog
 
+## Fase 2.1 — belum dirilis
+
+- Menggabungkan fondasi database melalui PR #1 dan memverifikasi katalog, isolasi role, layanan serta 17 tes regresi pada main.
+
 ## Fase 2 — belum dirilis
 
 - Menambah 22 tabel Studio, 22 model baru, 15 factory, tujuh seeder termasuk pengatur dan demo, serta pemeriksaan integritas tenant di PostgreSQL.

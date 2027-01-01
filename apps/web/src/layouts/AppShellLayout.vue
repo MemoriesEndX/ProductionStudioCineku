@@ -23,6 +23,7 @@ import ToastContainer from '@/components/ui/ToastContainer.vue'
 import { getVisibleNavigation } from '@/config/navigation'
 import { useAuth } from '@/stores/auth'
 import { useWorkspace } from '@/stores/workspace'
+import { useProjects } from '@/features/projects/stores/projects'
 import { usePermissions } from '@/composables/usePermissions'
 import { useToast } from '@/composables/useToast'
 import { problem } from '@/services/api'
@@ -33,6 +34,7 @@ const route = useRoute()
 const router = useRouter()
 const auth = useAuth()
 const studio = useWorkspace()
+const projectsStore = useProjects()
 const { can } = usePermissions()
 const { t, locale } = useI18n()
 const toast = useToast()
@@ -85,11 +87,29 @@ const navGroups = computed(() =>
   }),
 )
 
+watch(
+  () => studio.current?.id,
+  (nextId, prevId) => {
+    if (nextId !== prevId) {
+      projectsStore.clear()
+    }
+  },
+)
+
 const breadcrumbs = computed(() => {
   const crumbs: { label: string; to?: string }[] = []
   if (studio.current) {
     crumbs.push({ label: studio.current.name, to: `/w/${studio.current.id}` })
-    if (route.path.endsWith('/settings')) {
+    if (route.path.includes('/projects')) {
+      crumbs.push({ label: t('nav.projects'), to: `/w/${studio.current.id}/projects` })
+      if (route.path.endsWith('/projects/new')) {
+        crumbs.push({ label: t('projects.createTitle') })
+      } else if (route.path.endsWith('/projects/archived')) {
+        crumbs.push({ label: t('projects.archivedTitle') })
+      } else if (route.params.project) {
+        crumbs.push({ label: projectsStore.current?.title ?? t('projects.nav.overview') })
+      }
+    } else if (route.path.endsWith('/settings')) {
       crumbs.push({ label: t('nav.workspaceSettings') })
     } else if (route.path.endsWith('/members')) {
       crumbs.push({ label: t('nav.members') })
@@ -114,6 +134,9 @@ const breadcrumbs = computed(() => {
 })
 
 function isActive(target: string) {
+  if (target.endsWith('/projects')) {
+    return route.path.includes('/projects')
+  }
   return route.path === target
 }
 

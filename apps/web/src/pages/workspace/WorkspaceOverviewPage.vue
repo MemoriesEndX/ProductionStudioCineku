@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Settings, Users, Mail, Film, ShieldCheck, Globe } from 'lucide-vue-next'
+import { Settings, Users, Mail, Film, ShieldCheck, Globe, Plus, ArrowRight, CheckSquare, AlertTriangle } from 'lucide-vue-next'
 import PageContainer from '@/components/common/PageContainer.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
@@ -14,12 +14,49 @@ import CardTitle from '@/components/ui/CardTitle.vue'
 import CardDescription from '@/components/ui/CardDescription.vue'
 import CardContent from '@/components/ui/CardContent.vue'
 import Button from '@/components/ui/Button.vue'
+import Badge from '@/components/ui/Badge.vue'
+import Skeleton from '@/components/ui/Skeleton.vue'
+import ProjectCard from '@/features/projects/components/ProjectCard.vue'
+import { projectApi } from '@/features/projects/services/projectApi'
+import type { ProjectSummary } from '@/features/projects/types'
 import { useWorkspace } from '@/stores/workspace'
+import { usePermissions } from '@/composables/usePermissions'
 
 const studio = useWorkspace()
+const { can } = usePermissions()
 const { t } = useI18n()
 
 const w = computed(() => studio.current)
+const summary = ref<ProjectSummary | null>(null)
+const loadingSummary = ref(false)
+let generation = 0
+
+async function loadSummary() {
+  if (!w.value || !can('projects.view')) {
+    summary.value = null
+    return
+  }
+  generation++
+  const ticket = generation
+  loadingSummary.value = true
+  try {
+    const data = await projectApi.summary(w.value.id)
+    if (ticket === generation) {
+      summary.value = data
+    }
+  } catch {
+    if (ticket === generation) {
+      summary.value = null
+    }
+  } finally {
+    if (ticket === generation) {
+      loadingSummary.value = false
+    }
+  }
+}
+
+onMounted(loadSummary)
+watch(() => w.value?.id, loadSummary)
 </script>
 
 <template>
@@ -75,27 +112,107 @@ const w = computed(() => studio.current)
 
         <Card class="sm:col-span-2 lg:col-span-1">
           <CardHeader class="pb-2">
-            <CardDescription class="text-xs uppercase tracking-wider">
-              {{ t('overview.invitationsPolicy') }}
+            <CardDescription class="flex items-center gap-1.5 text-xs uppercase tracking-wider">
+              <Film class="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              <span>{{ t('overview.productionsTitle') }}</span>
             </CardDescription>
             <CardTitle class="text-lg">
-              {{ w.settings?.allow_invitations ? t('overview.invitationsAllowed') : t('overview.invitationsDisabled') }}
+              <template v-if="summary">
+                {{ t('overview.projectCounts', { total: summary.accessible_count, active: summary.active_count }) }}
+              </template>
+              <template v-else>—</template>
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p class="text-xs text-muted-foreground">
-              {{ t('overview.weekStart', { day: w.settings?.week_start ?? 1 }) }}
-            </p>
+            <RouterLink :to="`/w/${w.id}/projects`" class="inline-flex items-center gap-1 text-xs text-[var(--primary-text)] hover:underline">
+              <span>{{ t('overview.viewAllProjects') }}</span>
+              <ArrowRight class="h-3 w-3" aria-hidden="true" />
+            </RouterLink>
           </CardContent>
         </Card>
       </div>
 
-      <!-- Film Projects Empty State (Phase 5) -->
-      <EmptyState
-        :icon="Film"
-        :title="t('overview.productionsTitle')"
-        :description="t('overview.productionsEmptyDesc')"
-      />
+      <!-- Recent Projects (Phase 5) -->
+      <PermissionGate permission="projects.view">
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-semibold text-foreground">{{ t('overview.recentProjects') }}</h2>
+            <div class="flex items-center gap-2">
+              <RouterLink :to="`/w/${w.id}/projects`">
+                <Button variant="outline" size="sm">
+                  <span>{{ t('overview.viewAllProjects') }}</span>
+                </Button>
+              </RouterLink>
+              <PermissionGate permission="projects.create">
+                <RouterLink :to="`/w/${w.id}/projects/new`">
+                  <Button size="sm">
+                    <Plus class="h-4 w-4" aria-hidden="true" />
+                    <span>{{ t('projects.createAction') }}</span>
+                  </Button>
+                </RouterLink>
+              </PermissionGate>
+            </div>
+          </div>
+
+          <div v-if="loadingSummary" class="grid gap-4 sm:grid-cols-2">
+            <Skeleton v-for="i in 2" :key="i" class="h-44 w-full rounded-[var(--radius-lg)]" />
+          </div>
+
+          <EmptyState
+            v-else-if="!summary || summary.recent_projects.length === 0"
+            :icon="Film"
+            :title="t('projects.emptyTitle')"
+            :description="t('projects.emptyDesc')"
+          >
+            <template #action>
+              <PermissionGate permission="projects.create">
+                <RouterLink :to="`/w/${w.id}/projects/new`">
+                  <Button size="sm">
+                    <Plus class="h-4 w-4" aria-hidden="true" />
+                    <span>{{ t('projects.createAction') }}</span>
+                  </Button>
+                </RouterLink>
+              </PermissionGate>
+            </template>
+          </EmptyState>
+
+          <div v-else class="grid gap-4 sm:grid-cols-2">
+            <ProjectCard
+              v-for="project in summary.recent_projects"
+              :key="project.id"
+              :project="project"
+              :workspace-id="w.id"
+            />
+          </div>
+
+          <!-- Upcoming Milestones -->
+          <Card v-if="summary && summary.upcoming_milestones.length > 0">
+            <CardHeader>
+              <CardTitle class="flex items-center gap-2 text-base">
+                <CheckSquare class="h-4 w-4 text-primary" aria-hidden="true" />
+                <span>{{ t('overview.upcomingMilestones') }}</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent class="divide-y divide-border p-0">
+              <RouterLink
+                v-for="m in summary.upcoming_milestones"
+                :key="m.id"
+                :to="`/w/${w.id}/projects/${m.project_id}/milestones`"
+                class="flex items-center justify-between gap-3 px-6 py-3 text-sm transition-colors hover:bg-muted/30"
+              >
+                <div class="flex items-center gap-2">
+                  <span class="font-medium text-foreground">{{ m.title }}</span>
+                  <Badge v-if="m.is_overdue" variant="destructive" class="gap-1 text-[10px]">
+                    <AlertTriangle class="h-3 w-3" aria-hidden="true" />
+                    <span>{{ t('projects.milestones.overdue') }}</span>
+                  </Badge>
+                </div>
+                <span class="font-mono text-xs text-muted-foreground">{{ m.due_date }}</span>
+              </RouterLink>
+            </CardContent>
+          </Card>
+        </div>
+      </PermissionGate>
 
       <!-- Quick Actions (Permission-aware) -->
       <Card>

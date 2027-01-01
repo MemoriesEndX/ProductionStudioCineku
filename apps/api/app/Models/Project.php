@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Enums\PhaseCode;
 use App\Enums\ProjectStatus;
+use App\Enums\ProjectVisibility;
 use App\Models\Concerns\InWorkspace;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -20,16 +22,50 @@ class Project extends Model
     use InWorkspace;
     use SoftDeletes;
 
-    protected $fillable = ['title', 'slug', 'project_code', 'logline', 'synopsis', 'project_type', 'genre', 'priority', 'start_date', 'target_completion_date', 'estimated_budget', 'currency', 'metadata'];
+    protected $fillable = [
+        'title',
+        'slug',
+        'project_code',
+        'logline',
+        'synopsis',
+        'project_type',
+        'genre',
+        'priority',
+        'lifecycle_stage',
+        'visibility',
+        'start_date',
+        'target_completion_date',
+        'actual_start_date',
+        'actual_completion_date',
+        'estimated_budget',
+        'currency',
+        'metadata',
+    ];
 
     protected function casts(): array
     {
-        return ['start_date' => 'date', 'target_completion_date' => 'date', 'estimated_budget' => 'decimal:2', 'archived_at' => 'datetime', 'metadata' => 'array', 'status' => ProjectStatus::class];
+        return [
+            'start_date' => 'date',
+            'target_completion_date' => 'date',
+            'actual_start_date' => 'date',
+            'actual_completion_date' => 'date',
+            'estimated_budget' => 'decimal:2',
+            'archived_at' => 'datetime',
+            'metadata' => 'array',
+            'status' => ProjectStatus::class,
+            'lifecycle_stage' => PhaseCode::class,
+            'visibility' => ProjectVisibility::class,
+        ];
     }
 
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function archiver(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'archived_by');
     }
 
     public function settings(): HasOne
@@ -44,17 +80,17 @@ class Project extends Model
 
     public function phases(): HasMany
     {
-        return $this->hasMany(ProductionPhase::class);
+        return $this->hasMany(ProductionPhase::class)->orderBy('sort_order')->orderBy('id');
     }
 
     public function milestones(): HasMany
     {
-        return $this->hasMany(ProjectMilestone::class);
+        return $this->hasMany(ProjectMilestone::class)->orderBy('due_date')->orderBy('sort_order')->orderBy('id');
     }
 
     public function histories(): HasMany
     {
-        return $this->hasMany(ProjectStatusHistory::class);
+        return $this->hasMany(ProjectStatusHistory::class)->orderByDesc('changed_at')->orderByDesc('id');
     }
 
     public function tagAssignments(): HasMany
@@ -69,6 +105,8 @@ class Project extends Model
 
     public function tags(): BelongsToMany
     {
-        return $this->belongsToMany(ProjectTag::class, 'project_tag_assignments');
+        return $this->belongsToMany(ProjectTag::class, 'project_tag_assignments')
+            ->withPivot(['id', 'workspace_id'])
+            ->withTimestamps();
     }
 }

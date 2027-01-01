@@ -58,8 +58,8 @@ export const NAVIGATION_ITEMS: NavItem[] = [
     icon: FolderKanban,
     group: 'workspace',
     requiresWorkspace: true,
-    planned: true,
-    plannedPhase: 'Phase 5',
+    permission: 'projects.view',
+    to: (workspaceId) => `/w/${workspaceId}/projects`,
   },
   {
     id: 'my-tasks',

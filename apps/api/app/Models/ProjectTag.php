@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\TagColor;
 use App\Models\Concerns\InWorkspace;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,7 +15,14 @@ class ProjectTag extends Model
     use HasUuids;
     use InWorkspace;
 
-    protected $fillable = ['name'];
+    protected $fillable = ['name', 'normalized_name', 'color'];
+
+    protected function casts(): array
+    {
+        return [
+            'color' => TagColor::class,
+        ];
+    }
 
     public function assignments(): HasMany
     {

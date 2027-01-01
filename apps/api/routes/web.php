@@ -3,6 +3,13 @@
 use App\Http\Controllers\AccountController as Account;
 use App\Http\Controllers\InvitationController as Invite;
 use App\Http\Controllers\MemberController as Team;
+use App\Http\Controllers\ProductionPhaseController as Phase;
+use App\Http\Controllers\ProjectActivityController as ProjectActivity;
+use App\Http\Controllers\ProjectController as Project;
+use App\Http\Controllers\ProjectMemberController as ProjectTeam;
+use App\Http\Controllers\ProjectMilestoneController as Milestone;
+use App\Http\Controllers\ProjectSettingsController as ProjectSettings;
+use App\Http\Controllers\ProjectTagController as ProjectTag;
 use App\Http\Controllers\WorkspaceController as Studio;
 use App\Http\Middleware\Eligible;
 use App\Http\Middleware\ResolveWorkspace;
@@ -45,6 +52,46 @@ Route::prefix('api/v1')->group(function () {
                 Route::post('invitations', [Invite::class, 'create'])->middleware('throttle:mail');
                 Route::post('invitations/{invitation}/resend', [Invite::class, 'resend'])->middleware('throttle:mail');
                 Route::delete('invitations/{invitation}', [Invite::class, 'revoke']);
+
+                // Phase 5 — Film Project Management
+                Route::get('project-tags', [ProjectTag::class, 'index']);
+                Route::post('project-tags', [ProjectTag::class, 'store']);
+                Route::patch('project-tags/{tag}', [ProjectTag::class, 'update']);
+                Route::delete('project-tags/{tag}', [ProjectTag::class, 'destroy']);
+
+                Route::get('projects', [Project::class, 'index']);
+                Route::get('projects/summary', [Project::class, 'summary']);
+                Route::post('projects', [Project::class, 'store']);
+                Route::get('projects/{project}', [Project::class, 'show']);
+                Route::patch('projects/{project}', [Project::class, 'update']);
+                Route::post('projects/{project}/transition', [Project::class, 'transition']);
+                Route::post('projects/{project}/archive', [Project::class, 'archive']);
+                Route::post('projects/{project}/restore', [Project::class, 'restore']);
+
+                Route::get('projects/{project}/settings', [ProjectSettings::class, 'show']);
+                Route::patch('projects/{project}/settings', [ProjectSettings::class, 'update']);
+
+                Route::get('projects/{project}/members', [ProjectTeam::class, 'index']);
+                Route::get('projects/{project}/members/candidates', [ProjectTeam::class, 'candidates']);
+                Route::post('projects/{project}/members', [ProjectTeam::class, 'store']);
+                Route::patch('projects/{project}/members/{member}', [ProjectTeam::class, 'update']);
+                Route::delete('projects/{project}/members/{member}', [ProjectTeam::class, 'destroy']);
+
+                Route::get('projects/{project}/phases', [Phase::class, 'index']);
+                Route::post('projects/{project}/phases', [Phase::class, 'store']);
+                Route::put('projects/{project}/phases/reorder', [Phase::class, 'reorder']);
+                Route::patch('projects/{project}/phases/{phase}', [Phase::class, 'update']);
+                Route::delete('projects/{project}/phases/{phase}', [Phase::class, 'destroy']);
+
+                Route::get('projects/{project}/milestones', [Milestone::class, 'index']);
+                Route::post('projects/{project}/milestones', [Milestone::class, 'store']);
+                Route::get('projects/{project}/milestones/{milestone}', [Milestone::class, 'show']);
+                Route::patch('projects/{project}/milestones/{milestone}', [Milestone::class, 'update']);
+                Route::delete('projects/{project}/milestones/{milestone}', [Milestone::class, 'destroy']);
+
+                Route::put('projects/{project}/tags', [ProjectTag::class, 'syncProjectTags']);
+                Route::get('projects/{project}/status-history', [ProjectActivity::class, 'history']);
+                Route::get('projects/{project}/activity', [ProjectActivity::class, 'activity']);
             });
         });
     });

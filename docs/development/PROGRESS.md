@@ -1,3 +1,15 @@
+# Implementasi Fase 5 — Film Project Management
+
+Cabang `feat/phase-5-film-project-management` dibangun di atas `main` (`32ca313`, PR #4 merged):
+
+- **Phase 4 Acceptance Gate**: Memverifikasi `main` (`32ca313`), PR #4 merged, CI `main` hijau, 11 layanan Docker aktif, 5 migrasi Laravel, katalog `33` tabel Studio / `3` tabel Engine, Pest `63/63` (263 asersi), dan Vitest `26/26`.
+- **Skema & Migrasi Maju (`2027_01_03_000001_phase5_project_management`)**: Menambahkan `lifecycle_stage`, `visibility`, `actual_start_date`, `actual_completion_date`, `archived_by`, `idempotency_key` pada `projects`; `responsibility` pada `project_members`; `name`, `phase_type`, `status`, tanggal aktual, `notes` pada `production_phases`; `assigned_project_member_id`, `completed_by` pada `project_milestones`; `normalized_name` (generated) & `color` pada `project_tags`; `from_lifecycle_stage`, `to_lifecycle_stage`, `reason` pada `project_status_histories`; serta memperluas `audit_logs` & `activity_logs` dengan tetap menjaga batasan JSONB aman. Katalog fisik terverifikasi: `33` tabel, `291` kolom, `105` indeks pada `cineku_studio`.
+- **Backend Laravel 13**: `ProjectPolicy`, `ProjectService`, `OutboxService`, `SecurityAudit`, `ProjectController`, `ProjectSettingsController`, `ProjectMemberController`, `ProductionPhaseController`, `ProjectMilestoneController`, `ProjectTagController`, `ProjectActivityController`, 8 `FormRequest`, dan 8 `JsonResource`.
+- **Frontend Vue 3**: `features/projects/` (`types`, `services`, `stores/projects`, `utils/projectHelpers`, `ProjectCard`, `ProjectStatusBadge`, `ProjectShellLayout`) dan 8 halaman lazy-loaded di `pages/projects/`, integrasi `WorkspaceOverviewPage`, `CommandPalette`, navigasi, serta terjemahan `id-ID` dan `en-US`.
+- **Performa Build Produksi**: JS utama `478.35 kB` (`160.47 kB` gzip) vs Fase 4.1 `453.12 kB` (`153.12 kB` gzip); CSS `64.55 kB` (`11.39 kB` gzip); seluruh 8 halaman proyek berada pada chunk lazy `3.81–12.83 kB`.
+- **Perbaikan QA & Regresi Penuh**: Menemukan dan menggabungkan kunci duplikat `common` pada `id-ID.json` dan `en-US.json` (sehingga `common.close` dkk. tampil tepat). Terverifikasi: Pest `73/73` (`358` asersi), Pint `128` berkas, Composer validate & audit `0` temuan, Vitest `33/33` (`11` berkas), ESLint & `vue-tsc` lulus, `npm audit` `0` kerentanan, Playwright terisolasi `10/10` (`status.spec.ts` 4, `auth.spec.ts` 1, `phase4-shell.spec.ts` 2, `a11y-responsive.spec.ts` 2, `phase5-projects.spec.ts` 1), `foundation.test.mjs` `8/8`, `catalog.py --check`, `verify-database.sh` (termasuk 30 `FoundationTest` dan 3 tes migrasi Go), `audit.mjs` (`375` berkas, `0` temuan), serta `audit.mjs --runtime` (`0` temuan).
+- **Dokumentasi & Kontrak**: `packages/contracts/openapi/studio.yaml` diperbarui untuk seluruh endpoint Fase 5; 15 berkas dokumentasi dibuat di `docs/projects/`; `README.md`, `CHANGELOG.md`, `ROADMAP.md`, dan `PERMISSION_MATRIX.md` diperbarui.
+
 # Implementasi Fase 4.1 — Final Frontend Review, Keamanan Redis, Aksesibilitas & Merge
 
 Cabang `feat/phase-4-frontend-design-system` ditinjau ulang sebelum merge ke `main` (`a1c4176`):

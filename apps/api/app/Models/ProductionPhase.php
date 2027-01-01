@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Enums\PhaseCode;
+use App\Enums\PhaseStatus;
 use App\Models\Concerns\InWorkspace;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,11 +16,28 @@ class ProductionPhase extends Model
     use HasUuids;
     use InWorkspace;
 
-    protected $fillable = ['code', 'start_date', 'end_date', 'sort_order'];
+    protected $fillable = [
+        'code',
+        'name',
+        'phase_type',
+        'status',
+        'start_date',
+        'end_date',
+        'actual_start_date',
+        'actual_end_date',
+        'notes',
+        'sort_order',
+    ];
 
     protected function casts(): array
     {
-        return ['code' => PhaseCode::class, 'start_date' => 'date', 'end_date' => 'date'];
+        return [
+            'status' => PhaseStatus::class,
+            'start_date' => 'date',
+            'end_date' => 'date',
+            'actual_start_date' => 'date',
+            'actual_end_date' => 'date',
+        ];
     }
 
     public function project(): BelongsTo

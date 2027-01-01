@@ -19,6 +19,8 @@ Relasi tokenable Sanctum dan sessions.user_id bersifat logis. Identitas agregat 
 - `project_members` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `project_members` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
 - `project_members` → `workspace_members` melalui `FOREIGN KEY (workspace_id, workspace_member_id) REFERENCES workspace_members(workspace_id, id)`
+- `project_milestones` → `project_members` melalui `FOREIGN KEY (workspace_id, assigned_project_member_id) REFERENCES project_members(workspace_id, id) ON DELETE SET NULL`
+- `project_milestones` → `workspace_members` melalui `FOREIGN KEY (workspace_id, completed_by) REFERENCES workspace_members(workspace_id, user_id)`
 - `project_milestones` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `project_milestones` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
 - `project_milestones` → `production_phases` melalui `FOREIGN KEY (workspace_id, project_id, production_phase_id) REFERENCES production_phases(workspace_id, project_id, id)`
@@ -31,6 +33,7 @@ Relasi tokenable Sanctum dan sessions.user_id bersifat logis. Identitas agregat 
 - `project_tag_assignments` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
 - `project_tag_assignments` → `project_tags` melalui `FOREIGN KEY (workspace_id, project_tag_id) REFERENCES project_tags(workspace_id, id)`
 - `project_tags` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `projects` → `workspace_members` melalui `FOREIGN KEY (workspace_id, archived_by) REFERENCES workspace_members(workspace_id, user_id)`
 - `projects` → `workspace_members` melalui `FOREIGN KEY (workspace_id, created_by) REFERENCES workspace_members(workspace_id, user_id)`
 - `projects` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `role_permissions` → `permissions` melalui `FOREIGN KEY (permission_id) REFERENCES permissions(id)`

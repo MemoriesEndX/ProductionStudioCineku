@@ -668,6 +668,495 @@ paths:
         '404': { $ref: '#/components/responses/Error' }
         '409': { $ref: '#/components/responses/Error' }
 
+  /workspaces/{workspace}/project-tags:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    get:
+      operationId: listProjectTags
+      description: List workspace project tags (`projects.view`).
+      responses:
+        '200':
+          description: Project tags
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/ProjectTag' }
+        '403': { $ref: '#/components/responses/Error' }
+    post:
+      operationId: createProjectTag
+      description: Create a workspace project tag (`projects.create` or `projects.update`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 40 }
+                color: { $ref: '#/components/schemas/TagColor' }
+      responses:
+        '201':
+          description: Tag created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/ProjectTag' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /workspaces/{workspace}/project-tags/{tag}:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - name: tag
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    patch:
+      operationId: updateProjectTag
+      responses:
+        '200':
+          description: Tag updated
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/ProjectTag' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    delete:
+      operationId: deleteProjectTag
+      responses:
+        '204': { description: Tag deleted }
+
+  /workspaces/{workspace}/projects:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    get:
+      operationId: listProjects
+      description: Paginated, filtered, and sorted workspace project portfolio (`projects.view`). Excludes unauthorized restricted projects before pagination.
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string, maxLength: 100 }
+        - name: project_type
+          in: query
+          schema: { $ref: '#/components/schemas/ProjectType' }
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/ProjectStatus' }
+        - name: lifecycle_stage
+          in: query
+          schema: { $ref: '#/components/schemas/LifecycleStage' }
+        - name: tag_id
+          in: query
+          schema: { type: string, format: uuid }
+        - name: archived
+          in: query
+          schema: { type: boolean }
+        - name: member_only
+          in: query
+          schema: { type: boolean }
+        - name: sort
+          in: query
+          schema: { type: string, enum: [title, created_at, updated_at, start_date, target_completion_date] }
+        - name: direction
+          in: query
+          schema: { type: string, enum: [asc, desc] }
+        - name: per_page
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 12 }
+      responses:
+        '200':
+          description: Paginated project portfolio
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Project' }
+                  meta: { $ref: '#/components/schemas/PaginationMeta' }
+                  links: { type: object }
+        '403': { $ref: '#/components/responses/Error' }
+    post:
+      operationId: createProject
+      description: Transactionally create a project with settings, lead member, 6 standard phases, optional tags, audit, and outbox event (`projects.create`). Supports `Idempotency-Key` header.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema: { type: string, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateProjectInput' }
+      responses:
+        '201':
+          description: Project created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Project' }
+        '200':
+          description: Idempotent replay of existing project
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Project' }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /workspaces/{workspace}/projects/summary:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    get:
+      operationId: projectSummary
+      description: Authorized workspace overview summary (accessible/active counts, recent projects, upcoming milestones).
+      responses:
+        '200':
+          description: Project summary
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [accessible_count, active_count, recent_projects, upcoming_milestones]
+                    properties:
+                      accessible_count: { type: integer }
+                      active_count: { type: integer }
+                      recent_projects:
+                        type: array
+                        items: { $ref: '#/components/schemas/Project' }
+                      upcoming_milestones:
+                        type: array
+                        items: { $ref: '#/components/schemas/ProjectMilestone' }
+
+  /workspaces/{workspace}/projects/{project}:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+    get:
+      operationId: showProject
+      responses:
+        '200':
+          description: Project details
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Project' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+    patch:
+      operationId: updateProject
+      responses:
+        '200':
+          description: Project updated
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Project' }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /workspaces/{workspace}/projects/{project}/transition:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+    post:
+      operationId: transitionProject
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status: { $ref: '#/components/schemas/ProjectStatus' }
+                lifecycle_stage: { $ref: '#/components/schemas/LifecycleStage' }
+                reason: { type: string, maxLength: 500 }
+      responses:
+        '200':
+          description: Project transitioned
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Project' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /workspaces/{workspace}/projects/{project}/archive:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+    post:
+      operationId: archiveProject
+      responses:
+        '200':
+          description: Project archived
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Project' }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/projects/{project}/restore:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+    post:
+      operationId: restoreProject
+      responses:
+        '200':
+          description: Project restored
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Project' }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/projects/{project}/settings:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+    get:
+      operationId: showProjectSettings
+      responses:
+        '200':
+          description: Project technical settings
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/ProjectSetting' }
+    patch:
+      operationId: updateProjectSettings
+      responses:
+        '200':
+          description: Project technical settings updated
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/ProjectSetting' }
+
+  /workspaces/{workspace}/projects/{project}/members:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+    get:
+      operationId: listProjectMembers
+      responses:
+        '200':
+          description: Paginated project members
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/ProjectMember' }
+                  meta: { $ref: '#/components/schemas/PaginationMeta' }
+    post:
+      operationId: assignProjectMember
+      responses:
+        '201':
+          description: Member assigned
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/ProjectMember' }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /workspaces/{workspace}/projects/{project}/members/candidates:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+    get:
+      operationId: listProjectMemberCandidates
+      responses:
+        '200':
+          description: Eligible workspace members not yet assigned to this project
+
+  /workspaces/{workspace}/projects/{project}/members/{member}:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/MemberId'
+    patch:
+      operationId: updateProjectMember
+      responses:
+        '200':
+          description: Responsibility updated
+    delete:
+      operationId: removeProjectMember
+      responses:
+        '204': { description: Member removed }
+
+  /workspaces/{workspace}/projects/{project}/phases:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+    get:
+      operationId: listProductionPhases
+      responses:
+        '200':
+          description: Ordered production phases
+    post:
+      operationId: createProductionPhase
+      responses:
+        '201':
+          description: Custom production phase created
+
+  /workspaces/{workspace}/projects/{project}/phases/reorder:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+    put:
+      operationId: reorderProductionPhases
+      responses:
+        '200':
+          description: Production phases reordered
+
+  /workspaces/{workspace}/projects/{project}/phases/{phase}:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+      - name: phase
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    patch:
+      operationId: updateProductionPhase
+      responses:
+        '200':
+          description: Production phase updated
+    delete:
+      operationId: deleteProductionPhase
+      responses:
+        '204': { description: Custom production phase deleted }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/projects/{project}/milestones:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+    get:
+      operationId: listProjectMilestones
+      responses:
+        '200':
+          description: Paginated project milestones
+    post:
+      operationId: createProjectMilestone
+      responses:
+        '201':
+          description: Milestone created
+
+  /workspaces/{workspace}/projects/{project}/milestones/{milestone}:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+      - name: milestone
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: showProjectMilestone
+      responses:
+        '200':
+          description: Milestone detail
+    patch:
+      operationId: updateProjectMilestone
+      responses:
+        '200':
+          description: Milestone updated
+    delete:
+      operationId: deleteProjectMilestone
+      responses:
+        '204': { description: Milestone deleted }
+
+  /workspaces/{workspace}/projects/{project}/tags:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+    put:
+      operationId: syncProjectTags
+      responses:
+        '200':
+          description: Project tags synchronized
+
+  /workspaces/{workspace}/projects/{project}/status-history:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+    get:
+      operationId: listProjectStatusHistory
+      responses:
+        '200':
+          description: Paginated status history
+
+  /workspaces/{workspace}/projects/{project}/activity:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+    get:
+      operationId: listProjectActivity
+      responses:
+        '200':
+          description: Sanitized project activity feed
+        '403': { $ref: '#/components/responses/Error' }
+
 components:
   securitySchemes:
     cookieAuth:
@@ -691,6 +1180,11 @@ components:
       schema: { type: string, format: uuid }
     InvitationId:
       name: invitation
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    ProjectId:
+      name: project
       in: path
       required: true
       schema: { type: string, format: uuid }
@@ -863,3 +1357,82 @@ components:
         last_page: { type: integer }
         per_page: { type: integer }
         total: { type: integer }
+    ProjectType:
+      type: string
+      enum: [short_film, feature_film, documentary, commercial, music_video, web_series, student_film, other]
+    ProjectStatus:
+      type: string
+      enum: [draft, active, on_hold, completed, cancelled, archived]
+    LifecycleStage:
+      type: string
+      enum: [development, pre_production, production, post_production, distribution, completed]
+    TagColor:
+      type: string
+      enum: [slate, violet, indigo, blue, emerald, amber, rose, cyan]
+    CreateProjectInput:
+      type: object
+      required: [title, project_type]
+      properties:
+        title: { type: string, minLength: 2, maxLength: 160 }
+        project_type: { $ref: '#/components/schemas/ProjectType' }
+        logline: { type: string, nullable: true, maxLength: 500 }
+        synopsis: { type: string, nullable: true, maxLength: 5000 }
+        lifecycle_stage: { $ref: '#/components/schemas/LifecycleStage' }
+        visibility: { type: string, enum: [workspace, restricted] }
+        start_date: { type: string, format: date, nullable: true }
+        target_completion_date: { type: string, format: date, nullable: true }
+        tag_ids:
+          type: array
+          items: { type: string, format: uuid }
+    Project:
+      type: object
+      required: [id, workspace_id, title, slug, project_code, project_type, status, lifecycle_stage, visibility]
+      properties:
+        id: { type: string, format: uuid }
+        workspace_id: { type: string, format: uuid }
+        title: { type: string }
+        slug: { type: string }
+        project_code: { type: string }
+        logline: { type: string, nullable: true }
+        synopsis: { type: string, nullable: true }
+        project_type: { $ref: '#/components/schemas/ProjectType' }
+        status: { $ref: '#/components/schemas/ProjectStatus' }
+        lifecycle_stage: { $ref: '#/components/schemas/LifecycleStage' }
+        visibility: { type: string, enum: [workspace, restricted] }
+        start_date: { type: string, format: date, nullable: true }
+        target_completion_date: { type: string, format: date, nullable: true }
+        archived_at: { type: string, format: date-time, nullable: true }
+    ProjectSetting:
+      type: object
+      required: [id, project_id, frame_rate, aspect_ratio]
+      properties:
+        id: { type: string, format: uuid }
+        project_id: { type: string, format: uuid }
+        frame_rate: { type: number }
+        aspect_ratio: { type: string }
+    ProjectMember:
+      type: object
+      required: [id, project_id, workspace_member_id, responsibility]
+      properties:
+        id: { type: string, format: uuid }
+        project_id: { type: string, format: uuid }
+        workspace_member_id: { type: string, format: uuid }
+        responsibility: { type: string, enum: [lead, manager, coordinator, member, observer] }
+    ProjectMilestone:
+      type: object
+      required: [id, project_id, title, due_date, status, is_overdue]
+      properties:
+        id: { type: string, format: uuid }
+        project_id: { type: string, format: uuid }
+        title: { type: string }
+        due_date: { type: string, format: date }
+        status: { type: string, enum: [pending, in_progress, completed, cancelled] }
+        is_overdue: { type: boolean }
+    ProjectTag:
+      type: object
+      required: [id, name, normalized_name, color]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        normalized_name: { type: string }
+        color: { $ref: '#/components/schemas/TagColor' }

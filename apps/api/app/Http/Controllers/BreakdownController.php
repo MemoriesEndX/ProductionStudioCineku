@@ -58,6 +58,7 @@ class BreakdownController
             $project = $this->resolveProject($this->c, $projectId, true);
             Gate::authorize('view', $project);
             Gate::authorize('perform', [$this->c->workspace, 'scripts.manage']);
+            abort_if($project->archived_at !== null, 409, 'Archived projects cannot create breakdown categories.');
 
             $exists = BreakdownCategory::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->where('code', $validated['code'])->exists();
             abort_if($exists, 409, 'Category code already exists.');
@@ -266,13 +267,19 @@ class BreakdownController
             $project = $this->resolveProject($this->c, $projectId, true);
             Gate::authorize('view', $project);
             Gate::authorize('perform', [$this->c->workspace, 'scripts.manage']);
+            abort_if($project->archived_at !== null, 409, 'Archived projects cannot add script annotations.');
 
-            $sc = Scene::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->findOrFail($sceneId);
-            BreakdownElement::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->findOrFail($validated['element_id']);
+            $sc = Scene::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->whereNull('archived_at')->findOrFail($sceneId);
+            BreakdownElement::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->whereNull('archived_at')->findOrFail($validated['element_id']);
 
-            // Validate Unicode codepoint offset bounds against scene script_text
-            $len = mb_strlen($sc->script_text ?? '', 'UTF-8');
-            abort_if($validated['end_offset'] > $len, 422, 'Annotation offset exceeds scene text length.');
+            // Validate Unicode codepoint offset bounds AND exact selected text match
+            $scriptText = $sc->script_text ?? '';
+            $len = mb_strlen($scriptText, 'UTF-8');
+            $start = (int) $validated['start_offset'];
+            $end = (int) $validated['end_offset'];
+            abort_if($end > $len, 422, 'Annotation offset exceeds scene text length.');
+            $actualSlice = mb_substr($scriptText, $start, $end - $start, 'UTF-8');
+            abort_unless($actualSlice === $validated['selected_text'], 422, 'Annotation selected text does not match the specified offset range.');
 
             $an = new ScriptAnnotation;
             $an->forceFill([

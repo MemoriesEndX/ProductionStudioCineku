@@ -8,6 +8,7 @@ use Database\Seeders\RoleTemplateSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 uses(DatabaseTransactions::class);
 
@@ -104,8 +105,8 @@ it('manages screenplay import preview/apply, stale fingerprint 409, stable scene
     $anId = asPreprodUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/scenes/{$sceneId}/annotations", [
         'element_id' => $elId,
         'selected_text' => 'surat rahasia',
-        'start_offset' => 19,
-        'end_offset' => 32,
+        'start_offset' => 20,
+        'end_offset' => 33,
     ])->assertCreated()->json('data.id');
 
     $chId = asPreprodUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/characters", [
@@ -216,4 +217,71 @@ it('enforces cross-tenant isolation and blocks mutations on archived projects', 
     asPreprodUser($ownerA)->postJson("/api/v1/workspaces/{$wsA->id}/projects/{$projA}/screenplays", [
         'title' => 'Blocked Script',
     ])->assertStatus(409);
+});
+
+it('handles UTF-8 BOM, rejects oversized or invalid UTF-8 imports, and validates annotation text slice matches', function () {
+    $parser = app(FountainParserService::class);
+
+    // UTF-8 BOM before leading scene heading
+    $bom = "\xEF\xBB\xBFINT. RUMAH - MALAM #1#\nDialog dengan karakter Unicode: café ☕";
+    $parsed = $parser->parse($bom, 'fountain');
+    expect($parsed['scenes'])->toHaveCount(1);
+    expect($parsed['scenes'][0]['heading'])->toBe('INT. RUMAH - MALAM');
+    expect($parsed['scenes'][0]['time_of_day'])->toBe('night');
+
+    // Oversized > 512 KB rejected with 422
+    expect(fn () => $parser->parse(str_repeat('A', 524_289), 'plain_text'))
+        ->toThrow(HttpException::class);
+
+    // Invalid UTF-8 rejected with 422
+    expect(fn () => $parser->parse("\x80\x81\x82", 'plain_text'))
+        ->toThrow(HttpException::class);
+
+    $owner = makePreprodUser('Annot Guard');
+    $ws = app(WorkspaceProvisioning::class)->create($owner, ['name' => 'AG Studio', 'slug' => 'ag-'.strtolower(Str::random(6))]);
+    $pid = asPreprodUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects", [
+        'title' => 'Unicode Film',
+        'project_code' => 'UNF',
+        'project_type' => 'short_film',
+    ])->assertCreated()->json('data.id');
+
+    $spId = asPreprodUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/screenplays", [
+        'title' => 'Unicode Script',
+    ])->assertCreated()->json('data.id');
+
+    $sentinel = 'RAHASIA-SENTINEL-9988';
+    $sceneText = "Rina memegang kopi ☕ dan {$sentinel}.";
+    $scId = asPreprodUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/scenes", [
+        'screenplay_id' => $spId,
+        'scene_number' => '1',
+        'heading' => 'INT. KAFE - PAGI',
+        'script_text' => $sceneText,
+    ])->assertCreated()->json('data.id');
+
+    $cats = asPreprodUser($owner)->getJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/breakdown-categories")->assertOk()->json('data');
+    $elId = asPreprodUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/breakdown-elements", [
+        'category_id' => $cats[0]['id'],
+        'name' => 'Kopi',
+    ])->assertCreated()->json('data.id');
+
+    // Mismatched selected_text at valid offset range must be rejected (422)
+    asPreprodUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/scenes/{$scId}/annotations", [
+        'element_id' => $elId,
+        'selected_text' => 'bukan kopi',
+        'start_offset' => 14,
+        'end_offset' => 24,
+    ])->assertStatus(422);
+
+    // Exact Unicode slice passes (200/201)
+    asPreprodUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/scenes/{$scId}/annotations", [
+        'element_id' => $elId,
+        'selected_text' => 'kopi ☕',
+        'start_offset' => 14,
+        'end_offset' => 20,
+    ])->assertCreated();
+
+    // Sentinel never leaks into audit_logs, activity_logs, or outbox_events
+    expect(DB::table('audit_logs')->where('workspace_id', $ws->id)->get()->toJson())->not->toContain($sentinel);
+    expect(DB::table('activity_logs')->where('workspace_id', $ws->id)->get()->toJson())->not->toContain($sentinel);
+    expect(DB::table('outbox_events')->where('workspace_id', $ws->id)->get()->toJson())->not->toContain($sentinel);
 });

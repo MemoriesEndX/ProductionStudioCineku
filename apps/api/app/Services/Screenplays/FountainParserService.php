@@ -38,6 +38,11 @@ class FountainParserService
             abort(422, 'Screenplay text must be valid UTF-8.');
         }
 
+        // Strip optional UTF-8 BOM so a leading scene heading is parsed accurately
+        if (str_starts_with($rawText, "\xEF\xBB\xBF")) {
+            $rawText = substr($rawText, 3);
+        }
+
         $normalized = str_replace(["\r\n", "\r"], "\n", $rawText);
         $lines = explode("\n", $normalized);
         $lineCount = count($lines);

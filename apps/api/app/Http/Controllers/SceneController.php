@@ -238,6 +238,7 @@ class SceneController
             $project = $this->resolveProject($this->c, $projectId, true);
             Gate::authorize('view', $project);
             Gate::authorize('perform', [$this->c->workspace, 'scripts.manage']);
+            abort_if($project->archived_at !== null, 409, 'Archived projects cannot modify scenes.');
             $sc = Scene::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->lockForUpdate()->findOrFail($sceneId);
             abort_if($sc->archived_at !== null, 409, 'Scene is already archived.');
             $sc->archived_at = now();
@@ -257,8 +258,9 @@ class SceneController
             $project = $this->resolveProject($this->c, $projectId, true);
             Gate::authorize('view', $project);
             Gate::authorize('perform', [$this->c->workspace, 'scripts.manage']);
-            Scene::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->findOrFail($sceneId);
-            Character::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->findOrFail($characterId);
+            abort_if($project->archived_at !== null, 409, 'Archived projects cannot modify scenes.');
+            Scene::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->whereNull('archived_at')->findOrFail($sceneId);
+            Character::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->whereNull('archived_at')->findOrFail($characterId);
             DB::table('scene_characters')->insertOrIgnore([
                 'id' => Str::uuid7()->toString(),
                 'workspace_id' => $this->c->workspace->id,
@@ -291,8 +293,9 @@ class SceneController
             Gate::authorize('view', $project);
             Gate::authorize('perform', [$this->c->workspace, 'scripts.manage']);
             Gate::authorize('perform', [$this->c->workspace, 'tasks.view']);
-            Scene::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->findOrFail($sceneId);
-            Task::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->findOrFail($taskId);
+            abort_if($project->archived_at !== null, 409, 'Archived projects cannot modify scene links.');
+            Scene::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->whereNull('archived_at')->findOrFail($sceneId);
+            Task::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->whereNull('archived_at')->findOrFail($taskId);
             DB::table('scene_task_links')->insertOrIgnore([
                 'id' => Str::uuid7()->toString(),
                 'workspace_id' => $this->c->workspace->id,

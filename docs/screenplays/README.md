@@ -18,7 +18,7 @@ Migration: `apps/api/database/migrations/2027_01_07_000001_phase9_preproduction.
 
 ## Fountain / Plain-Text Parser (`FountainParserService`)
 
-- Bounded limits: `512 KB`, `15,000` lines, `400` scenes; strict UTF-8 validation.
+- Bounded limits: `512 KB`, `15,000` lines, `400` scenes; strict UTF-8 validation with optional leading UTF-8 BOM stripping.
 - Supports `INT.`, `EXT.`, `INT./EXT.`, `EXT./INT.`, `I/E`, forced `.HEADING`, explicit scene numbers `#12A#`, Indonesian time-of-day keywords (`PAGI`, `SIANG`, `SORE`, `MALAM`, `SENJA`, `FAJAR`, `BERSAMBUNG`, `KEMUDIAN`).
 - Never silently drops leading unheaded content (preserved under `OPENING / UNHEADED` with warning).
 - Duplicate scene headings produce explicit warnings.

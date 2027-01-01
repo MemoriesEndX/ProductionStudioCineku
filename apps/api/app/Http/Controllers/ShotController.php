@@ -259,6 +259,7 @@ class ShotController
             $project = $this->resolveProject($this->c, $projectId, true);
             Gate::authorize('view', $project);
             Gate::authorize('perform', [$this->c->workspace, 'scripts.manage']);
+            abort_if($project->archived_at !== null, 409, 'Archived projects cannot reorder shots.');
             Scene::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->findOrFail($sceneId);
 
             $order = 1000;
@@ -282,6 +283,7 @@ class ShotController
             $project = $this->resolveProject($this->c, $projectId, true);
             Gate::authorize('view', $project);
             Gate::authorize('perform', [$this->c->workspace, 'scripts.manage']);
+            abort_if($project->archived_at !== null, 409, 'Archived projects cannot archive shots.');
             $shot = Shot::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->where('scene_id', $sceneId)->lockForUpdate()->findOrFail($shotId);
             abort_if($shot->archived_at !== null, 409, 'Shot is already archived.');
             $shot->archived_at = now();
@@ -302,8 +304,9 @@ class ShotController
             Gate::authorize('view', $project);
             Gate::authorize('perform', [$this->c->workspace, 'scripts.manage']);
             Gate::authorize('perform', [$this->c->workspace, 'tasks.view']);
-            Shot::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->where('scene_id', $sceneId)->findOrFail($shotId);
-            Task::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->findOrFail($taskId);
+            abort_if($project->archived_at !== null, 409, 'Archived projects cannot link tasks to shots.');
+            Shot::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->where('scene_id', $sceneId)->whereNull('archived_at')->findOrFail($shotId);
+            Task::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->whereNull('archived_at')->findOrFail($taskId);
             DB::table('shot_task_links')->insertOrIgnore([
                 'id' => Str::uuid7()->toString(),
                 'workspace_id' => $this->c->workspace->id,

@@ -9,6 +9,18 @@ Relasi tokenable Sanctum dan sessions.user_id bersifat logis. Identitas agregat 
 - `activity_logs` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `audit_logs` → `workspace_members` melalui `FOREIGN KEY (workspace_id, actor_id) REFERENCES workspace_members(workspace_id, user_id)`
 - `audit_logs` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `breakdown_categories` → `departments` melalui `FOREIGN KEY (department_id) REFERENCES departments(id)`
+- `breakdown_categories` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `breakdown_categories` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
+- `breakdown_elements` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
+- `breakdown_elements` → `departments` melalui `FOREIGN KEY (department_id) REFERENCES departments(id)`
+- `breakdown_elements` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `breakdown_elements` → `breakdown_categories` melalui `FOREIGN KEY (workspace_id, project_id, category_id) REFERENCES breakdown_categories(workspace_id, project_id, id)`
+- `characters` → `users` melalui `FOREIGN KEY (archived_by) REFERENCES users(id)`
+- `characters` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
+- `characters` → `crew_profiles` melalui `FOREIGN KEY (workspace_id, crew_profile_id) REFERENCES crew_profiles(workspace_id, id)`
+- `characters` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `characters` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
 - `crew_assignments` → `users` melalui `FOREIGN KEY (cancelled_by) REFERENCES users(id)`
 - `crew_assignments` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
 - `crew_assignments` → `crew_profiles` melalui `FOREIGN KEY (workspace_id, crew_profile_id) REFERENCES crew_profiles(workspace_id, id)`
@@ -46,6 +58,10 @@ Relasi tokenable Sanctum dan sessions.user_id bersifat logis. Identitas agregat 
 - `production_calendar_events` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `production_calendar_events` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
 - `production_calendar_events` → `production_phases` melalui `FOREIGN KEY (workspace_id, project_id, production_phase_id) REFERENCES production_phases(workspace_id, project_id, id) ON DELETE SET NULL`
+- `production_locations` → `users` melalui `FOREIGN KEY (archived_by) REFERENCES users(id)`
+- `production_locations` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
+- `production_locations` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `production_locations` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
 - `production_phases` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `production_phases` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
 - `project_members` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
@@ -75,6 +91,24 @@ Relasi tokenable Sanctum dan sessions.user_id bersifat logis. Identitas agregat 
 - `role_permissions` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `role_permissions` → `roles` melalui `FOREIGN KEY (workspace_id, role_id) REFERENCES roles(workspace_id, id)`
 - `roles` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `scene_breakdown_elements` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
+- `scene_breakdown_elements` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `scene_breakdown_elements` → `breakdown_elements` melalui `FOREIGN KEY (workspace_id, project_id, element_id) REFERENCES breakdown_elements(workspace_id, project_id, id)`
+- `scene_breakdown_elements` → `scenes` melalui `FOREIGN KEY (workspace_id, project_id, scene_id) REFERENCES scenes(workspace_id, project_id, id)`
+- `scene_characters` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `scene_characters` → `characters` melalui `FOREIGN KEY (workspace_id, project_id, character_id) REFERENCES characters(workspace_id, project_id, id) ON DELETE CASCADE`
+- `scene_characters` → `scenes` melalui `FOREIGN KEY (workspace_id, project_id, scene_id) REFERENCES scenes(workspace_id, project_id, id) ON DELETE CASCADE`
+- `scene_task_links` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
+- `scene_task_links` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `scene_task_links` → `scenes` melalui `FOREIGN KEY (workspace_id, project_id, scene_id) REFERENCES scenes(workspace_id, project_id, id) ON DELETE CASCADE`
+- `scene_task_links` → `tasks` melalui `FOREIGN KEY (workspace_id, project_id, task_id) REFERENCES tasks(workspace_id, project_id, id) ON DELETE CASCADE`
+- `scenes` → `users` melalui `FOREIGN KEY (archived_by) REFERENCES users(id)`
+- `scenes` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
+- `scenes` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `scenes` → `screenplay_revisions` melalui `FOREIGN KEY (workspace_id, project_id, last_revision_id) REFERENCES screenplay_revisions(workspace_id, project_id, id)`
+- `scenes` → `production_locations` melalui `FOREIGN KEY (workspace_id, project_id, production_location_id) REFERENCES production_locations(workspace_id, project_id, id) ON DELETE SET NULL`
+- `scenes` → `production_phases` melalui `FOREIGN KEY (workspace_id, project_id, production_phase_id) REFERENCES production_phases(workspace_id, project_id, id) ON DELETE SET NULL`
+- `scenes` → `screenplays` melalui `FOREIGN KEY (workspace_id, project_id, screenplay_id) REFERENCES screenplays(workspace_id, project_id, id)`
 - `schedule_baseline_items` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `schedule_baseline_items` → `schedule_baselines` melalui `FOREIGN KEY (workspace_id, project_id, baseline_id) REFERENCES schedule_baselines(workspace_id, project_id, id) ON DELETE CASCADE`
 - `schedule_baseline_items` → `tasks` melalui `FOREIGN KEY (workspace_id, project_id, task_id) REFERENCES tasks(workspace_id, project_id, id)`
@@ -82,6 +116,32 @@ Relasi tokenable Sanctum dan sessions.user_id bersifat logis. Identitas agregat 
 - `schedule_baselines` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
 - `schedule_baselines` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `schedule_baselines` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
+- `screenplay_revisions` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
+- `screenplay_revisions` → `users` melalui `FOREIGN KEY (published_by) REFERENCES users(id)`
+- `screenplay_revisions` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `screenplay_revisions` → `screenplays` melalui `FOREIGN KEY (workspace_id, project_id, screenplay_id) REFERENCES screenplays(workspace_id, project_id, id)`
+- `screenplays` → `users` melalui `FOREIGN KEY (archived_by) REFERENCES users(id)`
+- `screenplays` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
+- `screenplays` → `users` melalui `FOREIGN KEY (updated_by) REFERENCES users(id)`
+- `screenplays` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `screenplays` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
+- `script_annotations` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
+- `script_annotations` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `script_annotations` → `breakdown_elements` melalui `FOREIGN KEY (workspace_id, project_id, element_id) REFERENCES breakdown_elements(workspace_id, project_id, id)`
+- `script_annotations` → `screenplay_revisions` melalui `FOREIGN KEY (workspace_id, project_id, revision_id) REFERENCES screenplay_revisions(workspace_id, project_id, id)`
+- `script_annotations` → `scenes` melalui `FOREIGN KEY (workspace_id, project_id, scene_id) REFERENCES scenes(workspace_id, project_id, id)`
+- `shot_status_histories` → `users` melalui `FOREIGN KEY (actor_id) REFERENCES users(id)`
+- `shot_status_histories` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `shot_status_histories` → `shots` melalui `FOREIGN KEY (workspace_id, project_id, shot_id) REFERENCES shots(workspace_id, project_id, id)`
+- `shot_task_links` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
+- `shot_task_links` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `shot_task_links` → `shots` melalui `FOREIGN KEY (workspace_id, project_id, shot_id) REFERENCES shots(workspace_id, project_id, id) ON DELETE CASCADE`
+- `shot_task_links` → `tasks` melalui `FOREIGN KEY (workspace_id, project_id, task_id) REFERENCES tasks(workspace_id, project_id, id) ON DELETE CASCADE`
+- `shots` → `users` melalui `FOREIGN KEY (approved_by) REFERENCES users(id)`
+- `shots` → `users` melalui `FOREIGN KEY (archived_by) REFERENCES users(id)`
+- `shots` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
+- `shots` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `shots` → `scenes` melalui `FOREIGN KEY (workspace_id, project_id, scene_id) REFERENCES scenes(workspace_id, project_id, id)`
 - `task_assignees` → `users` melalui `FOREIGN KEY (assigned_by) REFERENCES users(id)`
 - `task_assignees` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `task_assignees` → `crew_assignments` melalui `FOREIGN KEY (workspace_id, project_id, crew_assignment_id) REFERENCES crew_assignments(workspace_id, project_id, id) ON DELETE CASCADE`

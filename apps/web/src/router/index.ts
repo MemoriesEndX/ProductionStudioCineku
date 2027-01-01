@@ -35,6 +35,10 @@ const projectTimelinePage = () => import('@/pages/scheduling/ProjectTimelinePage
 const productionCalendarPage = () => import('@/pages/scheduling/ProductionCalendarPage.vue')
 const scheduleBaselinesPage = () => import('@/pages/scheduling/ScheduleBaselinesPage.vue')
 const workingCalendarsPage = () => import('@/pages/scheduling/WorkingCalendarsPage.vue')
+const screenplaysPage = () => import('@/pages/preproduction/ScreenplaysPage.vue')
+const sceneStripboardPage = () => import('@/pages/preproduction/SceneStripboardPage.vue')
+const scriptBreakdownPage = () => import('@/pages/preproduction/ScriptBreakdownPage.vue')
+const shotListPage = () => import('@/pages/preproduction/ShotListPage.vue')
 
 const devRoutes = import.meta.env.DEV
   ? [
@@ -89,6 +93,10 @@ const router = createRouter({
     { path: '/w/:workspace/projects/:project/timeline', component: projectTimelinePage },
     { path: '/w/:workspace/projects/:project/gantt', component: projectGanttPage },
     { path: '/w/:workspace/projects/:project/baselines', component: scheduleBaselinesPage },
+    { path: '/w/:workspace/projects/:project/screenplays', component: screenplaysPage },
+    { path: '/w/:workspace/projects/:project/scenes', component: sceneStripboardPage },
+    { path: '/w/:workspace/projects/:project/breakdown', component: scriptBreakdownPage },
+    { path: '/w/:workspace/projects/:project/shots', component: shotListPage },
     { path: '/w/:workspace/calendar', component: productionCalendarPage },
     { path: '/w/:workspace/settings/working-calendars', component: workingCalendarsPage },
     { path: '/w/:workspace/my-tasks', component: myTasksPage },
@@ -157,6 +165,11 @@ router.beforeEach(async (to) => {
       if (!studio.current?.permissions.includes('projects.view') || !studio.current?.permissions.includes('schedules.view')) return '/403'
     } else if (to.path.endsWith('/calendar') || to.path.endsWith('/settings/working-calendars')) {
       if (!studio.current?.permissions.includes('schedules.view')) return '/403'
+    } else if (
+      to.path.includes('/projects/') &&
+      (to.path.endsWith('/screenplays') || to.path.endsWith('/scenes') || to.path.endsWith('/breakdown') || to.path.endsWith('/shots'))
+    ) {
+      if (!studio.current?.permissions.includes('projects.view') || !studio.current?.permissions.includes('scripts.view')) return '/403'
     } else if (to.path.endsWith('/my-tasks')) {
       if (!studio.current?.permissions.includes('tasks.view')) return '/403'
     } else if (to.path.includes('/projects')) {

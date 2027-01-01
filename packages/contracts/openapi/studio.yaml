@@ -2088,6 +2088,231 @@ paths:
       responses:
         '200': { description: Variance summary and rows }
 
+  /workspaces/{workspace}/projects/{project}/screenplays:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+    get:
+      operationId: listScreenplays
+      responses:
+        '200': { description: Project screenplays }
+    post:
+      operationId: createScreenplay
+      responses:
+        '201': { description: Screenplay created }
+
+  /workspaces/{workspace}/projects/{project}/screenplays/{screenplay}:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+      - name: screenplay
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: showScreenplay
+      responses:
+        '200': { description: Screenplay detail with latest revision }
+    patch:
+      operationId: updateScreenplay
+      responses:
+        '200': { description: Screenplay updated }
+
+  /workspaces/{workspace}/projects/{project}/screenplays/{screenplay}/archive:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+      - name: screenplay
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: archiveScreenplay
+      responses:
+        '200': { description: Screenplay archived }
+
+  /workspaces/{workspace}/projects/{project}/screenplays/{screenplay}/revisions:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+      - name: screenplay
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: listScreenplayRevisions
+      responses:
+        '200': { description: Revision list (source_text omitted) }
+    post:
+      operationId: createScreenplayRevision
+      responses:
+        '201': { description: Revision created }
+
+  /workspaces/{workspace}/projects/{project}/screenplays/{screenplay}/import/preview:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+      - name: screenplay
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: previewScreenplayImport
+      summary: Non-persistent Fountain/plain-text parse preview returning SHA-256 preview_fingerprint
+      responses:
+        '200': { description: Parsed scenes, warnings, diff summary, and fingerprint }
+        '422': { description: Exceeds parser limits or invalid UTF-8 }
+
+  /workspaces/{workspace}/projects/{project}/screenplays/{screenplay}/import/apply:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+      - name: screenplay
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: applyScreenplayImport
+      summary: Atomically apply screenplay import preserving existing scene IDs, breakdowns, shots, and task links
+      responses:
+        '200': { description: Import applied }
+        '409': { description: Stale expected_version or preview_fingerprint mismatch }
+
+  /workspaces/{workspace}/projects/{project}/scenes:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+    get:
+      operationId: listScenes
+      responses:
+        '200': { description: Ordered scene stripboard }
+    post:
+      operationId: createScene
+      responses:
+        '201': { description: Scene created }
+
+  /workspaces/{workspace}/projects/{project}/scenes/reorder:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+    put:
+      operationId: reorderScenes
+      responses:
+        '200': { description: Scenes reordered }
+
+  /workspaces/{workspace}/projects/{project}/characters:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+    get:
+      operationId: listCharacters
+      responses:
+        '200': { description: Project characters }
+    post:
+      operationId: createCharacter
+      responses:
+        '201': { description: Character created }
+
+  /workspaces/{workspace}/projects/{project}/locations:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+    get:
+      operationId: listProductionLocations
+      responses:
+        '200': { description: Project production locations }
+    post:
+      operationId: createProductionLocation
+      responses:
+        '201': { description: Production location created }
+
+  /workspaces/{workspace}/projects/{project}/breakdown-categories:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+    get:
+      operationId: listBreakdownCategories
+      responses:
+        '200': { description: Breakdown categories }
+    post:
+      operationId: createBreakdownCategory
+      responses:
+        '201': { description: Category created }
+
+  /workspaces/{workspace}/projects/{project}/breakdown-elements:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+    get:
+      operationId: listBreakdownElements
+      responses:
+        '200': { description: Reusable breakdown elements }
+    post:
+      operationId: createBreakdownElement
+      responses:
+        '201': { description: Element created }
+
+  /workspaces/{workspace}/projects/{project}/breakdown-reports:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+    get:
+      operationId: getBreakdownReports
+      responses:
+        '200': { description: Breakdown summary by category and scene }
+
+  /workspaces/{workspace}/projects/{project}/shots:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+    get:
+      operationId: listProjectShots
+      responses:
+        '200': { description: Project shots }
+
+  /workspaces/{workspace}/projects/{project}/shot-reports:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+    get:
+      operationId: getShotReports
+      responses:
+        '200': { description: Shot counts and estimated duration totals }
+
+  /workspaces/{workspace}/projects/{project}/scenes/{scene}/shots:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+      - name: scene
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: listSceneShots
+      responses:
+        '200': { description: Scene shots }
+    post:
+      operationId: createShot
+      responses:
+        '201': { description: Shot created }
+
+  /workspaces/{workspace}/projects/{project}/scenes/{scene}/shots/{shot}/transition:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+      - name: scene
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+      - name: shot
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: transitionShotStatus
+      responses:
+        '200': { description: Shot status updated (approval tracked) }
+
 components:
   securitySchemes:
     cookieAuth:

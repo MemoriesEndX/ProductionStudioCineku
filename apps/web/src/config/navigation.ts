@@ -67,8 +67,8 @@ export const NAVIGATION_ITEMS: NavItem[] = [
     icon: CheckSquare,
     group: 'workspace',
     requiresWorkspace: true,
-    planned: true,
-    plannedPhase: 'Phase 7',
+    permission: 'tasks.view',
+    to: (workspaceId) => `/w/${workspaceId}/my-tasks`,
   },
   {
     id: 'calendar',

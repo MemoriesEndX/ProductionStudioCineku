@@ -67,6 +67,49 @@ Relasi tokenable Sanctum dan sessions.user_id bersifat logis. Identitas agregat 
 - `role_permissions` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `role_permissions` → `roles` melalui `FOREIGN KEY (workspace_id, role_id) REFERENCES roles(workspace_id, id)`
 - `roles` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `task_assignees` → `users` melalui `FOREIGN KEY (assigned_by) REFERENCES users(id)`
+- `task_assignees` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `task_assignees` → `crew_assignments` melalui `FOREIGN KEY (workspace_id, project_id, crew_assignment_id) REFERENCES crew_assignments(workspace_id, project_id, id) ON DELETE CASCADE`
+- `task_assignees` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
+- `task_assignees` → `tasks` melalui `FOREIGN KEY (workspace_id, project_id, task_id) REFERENCES tasks(workspace_id, project_id, id) ON DELETE CASCADE`
+- `task_assignees` → `project_members` melalui `FOREIGN KEY (workspace_id, project_member_id) REFERENCES project_members(workspace_id, id) ON DELETE CASCADE`
+- `task_checklist_items` → `users` melalui `FOREIGN KEY (completed_by) REFERENCES users(id)`
+- `task_checklist_items` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `task_checklist_items` → `tasks` melalui `FOREIGN KEY (workspace_id, project_id, task_id) REFERENCES tasks(workspace_id, project_id, id) ON DELETE CASCADE`
+- `task_comments` → `users` melalui `FOREIGN KEY (author_id) REFERENCES users(id)`
+- `task_comments` → `users` melalui `FOREIGN KEY (moderated_by) REFERENCES users(id)`
+- `task_comments` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `task_comments` → `tasks` melalui `FOREIGN KEY (workspace_id, project_id, task_id) REFERENCES tasks(workspace_id, project_id, id) ON DELETE CASCADE`
+- `task_dependencies` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
+- `task_dependencies` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `task_dependencies` → `tasks` melalui `FOREIGN KEY (workspace_id, project_id, depends_on_task_id) REFERENCES tasks(workspace_id, project_id, id) ON DELETE CASCADE`
+- `task_dependencies` → `tasks` melalui `FOREIGN KEY (workspace_id, project_id, task_id) REFERENCES tasks(workspace_id, project_id, id) ON DELETE CASCADE`
+- `task_label_assignments` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `task_label_assignments` → `tasks` melalui `FOREIGN KEY (workspace_id, project_id, task_id) REFERENCES tasks(workspace_id, project_id, id) ON DELETE CASCADE`
+- `task_label_assignments` → `task_labels` melalui `FOREIGN KEY (workspace_id, project_id, task_label_id) REFERENCES task_labels(workspace_id, project_id, id) ON DELETE CASCADE`
+- `task_labels` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `task_labels` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
+- `task_status_histories` → `users` melalui `FOREIGN KEY (changed_by) REFERENCES users(id)`
+- `task_status_histories` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `task_status_histories` → `task_statuses` melalui `FOREIGN KEY (workspace_id, project_id, from_status_id) REFERENCES task_statuses(workspace_id, project_id, id)`
+- `task_status_histories` → `tasks` melalui `FOREIGN KEY (workspace_id, project_id, task_id) REFERENCES tasks(workspace_id, project_id, id) ON DELETE CASCADE`
+- `task_status_histories` → `task_statuses` melalui `FOREIGN KEY (workspace_id, project_id, to_status_id) REFERENCES task_statuses(workspace_id, project_id, id)`
+- `task_statuses` → `users` melalui `FOREIGN KEY (archived_by) REFERENCES users(id)`
+- `task_statuses` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `task_statuses` → `task_workflows` melalui `FOREIGN KEY (workspace_id, project_id, workflow_id) REFERENCES task_workflows(workspace_id, project_id, id)`
+- `task_workflows` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `task_workflows` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
+- `tasks` → `users` melalui `FOREIGN KEY (archived_by) REFERENCES users(id)`
+- `tasks` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
+- `tasks` → `tasks` melalui `FOREIGN KEY (workspace_id, project_id, parent_task_id) REFERENCES tasks(workspace_id, project_id, id) ON DELETE SET NULL`
+- `tasks` → `users` melalui `FOREIGN KEY (updated_by) REFERENCES users(id)`
+- `tasks` → `departments` melalui `FOREIGN KEY (workspace_id, department_id) REFERENCES departments(workspace_id, id) ON DELETE SET NULL`
+- `tasks` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `tasks` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
+- `tasks` → `project_milestones` melalui `FOREIGN KEY (workspace_id, project_id, milestone_id) REFERENCES project_milestones(workspace_id, project_id, id) ON DELETE SET NULL`
+- `tasks` → `production_phases` melalui `FOREIGN KEY (workspace_id, project_id, production_phase_id) REFERENCES production_phases(workspace_id, project_id, id) ON DELETE SET NULL`
+- `tasks` → `task_statuses` melalui `FOREIGN KEY (workspace_id, project_id, status_id) REFERENCES task_statuses(workspace_id, project_id, id)`
+- `tasks` → `task_workflows` melalui `FOREIGN KEY (workspace_id, project_id, workflow_id) REFERENCES task_workflows(workspace_id, project_id, id)`
 - `user_profiles` → `users` melalui `FOREIGN KEY (user_id) REFERENCES users(id)`
 - `workspace_invitations` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `workspace_invitations` → `workspace_members` melalui `FOREIGN KEY (workspace_id, invited_by) REFERENCES workspace_members(workspace_id, user_id)`

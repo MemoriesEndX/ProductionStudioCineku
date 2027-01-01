@@ -66,6 +66,7 @@
     },
     "overview": "Ringkasan",
     "projects": "Proyek",
+    "tasks": "Tugas",
     "myTasks": "Tugas Saya",
     "calendar": "Kalender",
     "crew": "Kru",
@@ -626,6 +627,82 @@
       "positionCreated": "Posisi produksi ditambahkan.",
       "assigned": "Kru berhasil ditugaskan.",
       "statusUpdated": "Status penugasan diperbarui."
+    }
+  },
+  "tasks": {
+    "createAction": "Tambah Tugas",
+    "createDesc": "Buat tugas baru pada alur kerja produksi proyek.",
+    "searchPlaceholder": "Cari kode atau judul tugas...",
+    "viewToggle": "Mode tampilan tugas",
+    "boardView": "Tampilan Kanban",
+    "listView": "Tampilan daftar",
+    "workflowTitle": "Alur Kerja",
+    "workflowDesc": "Kelola kolom status Kanban untuk proyek ini.",
+    "newStatusPlaceholder": "Nama kolom baru...",
+    "addStatus": "Tambah Status",
+    "tasksCountLabel": "tugas",
+    "backToBoard": "Kembali ke papan Kanban",
+    "emptyColumn": "Tidak ada tugas",
+    "moveTo": "Pindahkan ke",
+    "blockedBadge": "Terblokir",
+    "overdueBadge": "Terlambat",
+    "archivedBadge": "Diarsipkan",
+    "checklistTitle": "Checklist",
+    "checklistPlaceholder": "Tambah item checklist...",
+    "subtasksTitle": "Subtugas",
+    "subtaskPlaceholder": "Tambah subtugas...",
+    "noSubtasks": "Belum ada subtugas.",
+    "commentsTitle": "Komentar",
+    "commentPlaceholder": "Tulis catatan produksi...",
+    "addComment": "Kirim Komentar",
+    "myTasksTitle": "Tugas Saya",
+    "myTasksDesc": "Seluruh tugas yang ditugaskan kepada Anda pada proyek yang dapat diakses.",
+    "emptyMyTasksTitle": "Tidak ada tugas",
+    "emptyMyTasksDesc": "Belum ada tugas yang sesuai dengan filter ini.",
+    "fields": {
+      "code": "Kode",
+      "title": "Judul Tugas",
+      "status": "Status",
+      "priority": "Prioritas",
+      "dueDate": "Tenggat",
+      "category": "Kategori"
+    },
+    "filters": {
+      "allPriorities": "Semua Prioritas"
+    },
+    "myFilters": {
+      "all": "Semua",
+      "today": "Hari Ini",
+      "upcoming": "Mendatang",
+      "overdue": "Terlambat",
+      "in_progress": "Sedang Berjalan",
+      "completed": "Selesai"
+    },
+    "priority": {
+      "none": "Tidak Ada",
+      "low": "Rendah",
+      "medium": "Sedang",
+      "high": "Tinggi",
+      "urgent": "Mendesak"
+    },
+    "category": {
+      "not_started": "Belum Dimulai",
+      "active": "Aktif",
+      "review": "Tinjauan",
+      "completed": "Selesai",
+      "cancelled": "Dibatalkan"
+    },
+    "actions": {
+      "archive": "Arsipkan",
+      "restore": "Pulihkan"
+    },
+    "toasts": {
+      "created": "Tugas berhasil dibuat.",
+      "moved": "Tugas dipindahkan.",
+      "commentAdded": "Komentar ditambahkan.",
+      "archived": "Tugas diarsipkan.",
+      "restored": "Tugas dipulihkan.",
+      "statusAdded": "Status alur kerja ditambahkan."
     }
   }
 }

@@ -66,6 +66,7 @@
     },
     "overview": "Overview",
     "projects": "Projects",
+    "tasks": "Tasks",
     "myTasks": "My Tasks",
     "calendar": "Calendar",
     "crew": "Crew",
@@ -626,6 +627,82 @@
       "positionCreated": "Production position added.",
       "assigned": "Crew assigned.",
       "statusUpdated": "Assignment status updated."
+    }
+  },
+  "tasks": {
+    "createAction": "Add Task",
+    "createDesc": "Create a new task on the project production workflow.",
+    "searchPlaceholder": "Search task code or title...",
+    "viewToggle": "Task view mode",
+    "boardView": "Kanban view",
+    "listView": "List view",
+    "workflowTitle": "Workflow",
+    "workflowDesc": "Manage Kanban status columns for this project.",
+    "newStatusPlaceholder": "New column name...",
+    "addStatus": "Add Status",
+    "tasksCountLabel": "tasks",
+    "backToBoard": "Back to Kanban board",
+    "emptyColumn": "No tasks",
+    "moveTo": "Move to",
+    "blockedBadge": "Blocked",
+    "overdueBadge": "Overdue",
+    "archivedBadge": "Archived",
+    "checklistTitle": "Checklist",
+    "checklistPlaceholder": "Add checklist item...",
+    "subtasksTitle": "Subtasks",
+    "subtaskPlaceholder": "Add subtask...",
+    "noSubtasks": "No subtasks yet.",
+    "commentsTitle": "Comments",
+    "commentPlaceholder": "Write a production note...",
+    "addComment": "Post Comment",
+    "myTasksTitle": "My Tasks",
+    "myTasksDesc": "All tasks assigned to you across accessible projects.",
+    "emptyMyTasksTitle": "No tasks",
+    "emptyMyTasksDesc": "No tasks match this filter yet.",
+    "fields": {
+      "code": "Code",
+      "title": "Task Title",
+      "status": "Status",
+      "priority": "Priority",
+      "dueDate": "Due Date",
+      "category": "Category"
+    },
+    "filters": {
+      "allPriorities": "All Priorities"
+    },
+    "myFilters": {
+      "all": "All",
+      "today": "Today",
+      "upcoming": "Upcoming",
+      "overdue": "Overdue",
+      "in_progress": "In Progress",
+      "completed": "Completed"
+    },
+    "priority": {
+      "none": "None",
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "urgent": "Urgent"
+    },
+    "category": {
+      "not_started": "Not Started",
+      "active": "Active",
+      "review": "Review",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "actions": {
+      "archive": "Archive",
+      "restore": "Restore"
+    },
+    "toasts": {
+      "created": "Task created.",
+      "moved": "Task moved.",
+      "commentAdded": "Comment posted.",
+      "archived": "Task archived.",
+      "restored": "Task restored.",
+      "statusAdded": "Workflow status added."
     }
   }
 }

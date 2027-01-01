@@ -16,6 +16,9 @@ use App\Http\Controllers\ProjectMemberController as ProjectTeam;
 use App\Http\Controllers\ProjectMilestoneController as Milestone;
 use App\Http\Controllers\ProjectSettingsController as ProjectSettings;
 use App\Http\Controllers\ProjectTagController as ProjectTag;
+use App\Http\Controllers\TaskController as Task;
+use App\Http\Controllers\TaskDetailsController as TaskDetails;
+use App\Http\Controllers\TaskWorkflowController as TaskWorkflow;
 use App\Http\Controllers\WorkspaceController as Studio;
 use App\Http\Middleware\Eligible;
 use App\Http\Middleware\ResolveWorkspace;
@@ -141,6 +144,42 @@ Route::prefix('api/v1')->group(function () {
                 Route::get('projects/{project}/crew/{assignment}/contracts', [CrewRateContract::class, 'contracts']);
                 Route::post('projects/{project}/crew/{assignment}/contracts', [CrewRateContract::class, 'storeContract']);
                 Route::patch('projects/{project}/crew/{assignment}/contracts/{contract}', [CrewRateContract::class, 'updateContract']);
+
+                // Phase 7: Task Management & Kanban Board
+                Route::get('my-tasks', [Task::class, 'myTasks']);
+
+                Route::get('projects/{project}/task-workflow', [TaskWorkflow::class, 'show']);
+                Route::post('projects/{project}/task-workflow/statuses', [TaskWorkflow::class, 'storeStatus']);
+                Route::put('projects/{project}/task-workflow/statuses/reorder', [TaskWorkflow::class, 'reorder']);
+                Route::patch('projects/{project}/task-workflow/statuses/{status}', [TaskWorkflow::class, 'updateStatus']);
+                Route::post('projects/{project}/task-workflow/statuses/{status}/archive', [TaskWorkflow::class, 'archiveStatus']);
+
+                Route::get('projects/{project}/task-labels', [TaskDetails::class, 'labels']);
+                Route::post('projects/{project}/task-labels', [TaskDetails::class, 'storeLabel']);
+
+                Route::get('projects/{project}/task-board', [Task::class, 'board']);
+                Route::get('projects/{project}/tasks/summary', [Task::class, 'summary']);
+                Route::get('projects/{project}/tasks', [Task::class, 'index']);
+                Route::post('projects/{project}/tasks', [Task::class, 'store']);
+                Route::get('projects/{project}/tasks/{task}', [Task::class, 'show']);
+                Route::patch('projects/{project}/tasks/{task}', [Task::class, 'update']);
+                Route::post('projects/{project}/tasks/{task}/move', [Task::class, 'move']);
+                Route::post('projects/{project}/tasks/{task}/archive', [Task::class, 'archive']);
+                Route::post('projects/{project}/tasks/{task}/restore', [Task::class, 'restore']);
+
+                Route::post('projects/{project}/tasks/{task}/assignees', [TaskDetails::class, 'addAssignee']);
+                Route::delete('projects/{project}/tasks/{task}/assignees/{assignee}', [TaskDetails::class, 'removeAssignee']);
+
+                Route::post('projects/{project}/tasks/{task}/checklist', [TaskDetails::class, 'storeChecklist']);
+                Route::patch('projects/{project}/tasks/{task}/checklist/{item}', [TaskDetails::class, 'updateChecklist']);
+                Route::delete('projects/{project}/tasks/{task}/checklist/{item}', [TaskDetails::class, 'deleteChecklist']);
+
+                Route::post('projects/{project}/tasks/{task}/dependencies', [TaskDetails::class, 'addDependency']);
+                Route::delete('projects/{project}/tasks/{task}/dependencies/{dependency}', [TaskDetails::class, 'removeDependency']);
+
+                Route::post('projects/{project}/tasks/{task}/comments', [TaskDetails::class, 'storeComment']);
+                Route::patch('projects/{project}/tasks/{task}/comments/{comment}', [TaskDetails::class, 'updateComment']);
+                Route::delete('projects/{project}/tasks/{task}/comments/{comment}', [TaskDetails::class, 'deleteComment']);
             });
         });
     });

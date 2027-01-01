@@ -239,13 +239,134 @@ erDiagram
 
 ```mermaid
 erDiagram
-    roles {
+    crew_assignments {
+        uuid id PK
+    }
+    project_members {
+        uuid id PK
+    }
+    projects {
         uuid id PK
     }
     sessions {
         character_varying id PK
     }
+    task_assignees {
+        uuid id PK
+    }
+    task_checklist_items {
+        uuid id PK
+    }
+    task_comments {
+        uuid id PK
+    }
+    task_dependencies {
+        uuid id PK
+    }
+    task_label_assignments {
+        uuid id PK
+    }
+    task_labels {
+        uuid id PK
+    }
+    tasks {
+        uuid id PK
+    }
+    users {
+        bigint id PK
+    }
+    workspaces {
+        uuid id PK
+    }
+    users ||--o{ task_assignees : "assigned_by"
+    workspaces ||--o{ task_assignees : "workspace_id"
+    crew_assignments |o--o{ task_assignees : "workspace_id, project_id, crew_assignment_id"
+    projects ||--o{ task_assignees : "workspace_id, project_id"
+    tasks ||--o{ task_assignees : "workspace_id, project_id, task_id"
+    project_members |o--o{ task_assignees : "workspace_id, project_member_id"
+    users |o--o{ task_checklist_items : "completed_by"
+    workspaces ||--o{ task_checklist_items : "workspace_id"
+    tasks ||--o{ task_checklist_items : "workspace_id, project_id, task_id"
+    users ||--o{ task_comments : "author_id"
+    users |o--o{ task_comments : "moderated_by"
+    workspaces ||--o{ task_comments : "workspace_id"
+    tasks ||--o{ task_comments : "workspace_id, project_id, task_id"
+    users ||--o{ task_dependencies : "created_by"
+    workspaces ||--o{ task_dependencies : "workspace_id"
+    tasks ||--o{ task_dependencies : "workspace_id, project_id, depends_on_task_id"
+    tasks ||--o{ task_dependencies : "workspace_id, project_id, task_id"
+    workspaces ||--o{ task_label_assignments : "workspace_id"
+    tasks ||--o{ task_label_assignments : "workspace_id, project_id, task_id"
+    task_labels ||--o{ task_label_assignments : "workspace_id, project_id, task_label_id"
+```
+
+```mermaid
+erDiagram
+    departments {
+        uuid id PK
+    }
+    production_phases {
+        uuid id PK
+    }
+    project_milestones {
+        uuid id PK
+    }
+    projects {
+        uuid id PK
+    }
+    task_labels {
+        uuid id PK
+    }
+    task_status_histories {
+        uuid id PK
+    }
+    task_statuses {
+        uuid id PK
+    }
+    task_workflows {
+        uuid id PK
+    }
+    tasks {
+        uuid id PK
+    }
     user_profiles {
+        uuid id PK
+    }
+    users {
+        bigint id PK
+    }
+    workspaces {
+        uuid id PK
+    }
+    workspaces ||--o{ task_labels : "workspace_id"
+    projects ||--o{ task_labels : "workspace_id, project_id"
+    users ||--o{ task_status_histories : "changed_by"
+    workspaces ||--o{ task_status_histories : "workspace_id"
+    task_statuses |o--o{ task_status_histories : "workspace_id, project_id, from_status_id"
+    tasks ||--o{ task_status_histories : "workspace_id, project_id, task_id"
+    task_statuses ||--o{ task_status_histories : "workspace_id, project_id, to_status_id"
+    users |o--o{ task_statuses : "archived_by"
+    workspaces ||--o{ task_statuses : "workspace_id"
+    task_workflows ||--o{ task_statuses : "workspace_id, project_id, workflow_id"
+    workspaces ||--o{ task_workflows : "workspace_id"
+    projects ||--o| task_workflows : "workspace_id, project_id"
+    users |o--o{ tasks : "archived_by"
+    users ||--o{ tasks : "created_by"
+    tasks |o--o{ tasks : "workspace_id, project_id, parent_task_id"
+    users |o--o{ tasks : "updated_by"
+    departments |o--o{ tasks : "workspace_id, department_id"
+    workspaces ||--o{ tasks : "workspace_id"
+    projects ||--o{ tasks : "workspace_id, project_id"
+    project_milestones |o--o{ tasks : "workspace_id, project_id, milestone_id"
+    production_phases |o--o{ tasks : "workspace_id, project_id, production_phase_id"
+    task_statuses ||--o{ tasks : "workspace_id, project_id, status_id"
+    task_workflows ||--o{ tasks : "workspace_id, project_id, workflow_id"
+    users ||--o| user_profiles : "user_id"
+```
+
+```mermaid
+erDiagram
+    roles {
         uuid id PK
     }
     users {
@@ -260,10 +381,13 @@ erDiagram
     workspace_members {
         uuid id PK
     }
+    workspace_settings {
+        uuid id PK
+    }
     workspaces {
         uuid id PK
     }
-    users ||--o| user_profiles : "user_id"
+    workspace_members |o--o| workspaces : "id, owner_id, owner_active"
     workspaces ||--o{ workspace_invitations : "workspace_id"
     workspace_members ||--o{ workspace_invitations : "workspace_id, invited_by"
     roles |o--o{ workspace_invitations : "workspace_id, role_id"
@@ -272,23 +396,6 @@ erDiagram
     workspace_members ||--o{ workspace_member_roles : "workspace_id, workspace_member_id"
     users ||--o{ workspace_members : "user_id"
     workspaces ||--o{ workspace_members : "workspace_id"
-```
-
-```mermaid
-erDiagram
-    users {
-        bigint id PK
-    }
-    workspace_members {
-        uuid id PK
-    }
-    workspace_settings {
-        uuid id PK
-    }
-    workspaces {
-        uuid id PK
-    }
-    workspace_members |o--o| workspaces : "id, owner_id, owner_active"
     workspaces ||--o| workspace_settings : "workspace_id"
     users ||--o{ workspaces : "owner_id"
 ```

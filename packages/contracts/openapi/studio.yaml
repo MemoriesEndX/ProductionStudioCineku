@@ -1548,6 +1548,293 @@ paths:
         '200': { description: Contract metadata updated }
         '403': { $ref: '#/components/responses/Error' }
 
+  /workspaces/{workspace}/my-tasks:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+    get:
+      operationId: myTasks
+      description: Tasks assigned to authenticated user across accessible workspace projects (`tasks.view`).
+      parameters:
+        - name: filter
+          in: query
+          schema: { type: string, enum: [all, today, upcoming, overdue, in_progress, completed] }
+      responses:
+        '200': { description: Paginated assigned tasks }
+        '403': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/projects/{project}/task-workflow:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+    get:
+      operationId: showTaskWorkflow
+      responses:
+        '200': { description: Project task workflow with ordered statuses }
+
+  /workspaces/{workspace}/projects/{project}/task-workflow/statuses:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+    post:
+      operationId: createTaskWorkflowStatus
+      responses:
+        '200': { description: Custom workflow status created }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/projects/{project}/task-workflow/statuses/reorder:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+    put:
+      operationId: reorderTaskWorkflowStatuses
+      responses:
+        '200': { description: Workflow columns reordered }
+
+  /workspaces/{workspace}/projects/{project}/task-workflow/statuses/{status}:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+      - name: status
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    patch:
+      operationId: updateTaskWorkflowStatus
+      responses:
+        '200': { description: Workflow status updated }
+
+  /workspaces/{workspace}/projects/{project}/task-workflow/statuses/{status}/archive:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+      - name: status
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: archiveTaskWorkflowStatus
+      description: Requires `replacement_status_id` when archiving a status with active tasks.
+      responses:
+        '200': { description: Workflow status archived }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /workspaces/{workspace}/projects/{project}/task-labels:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+    get:
+      operationId: listTaskLabels
+      responses:
+        '200': { description: Project task labels }
+    post:
+      operationId: createTaskLabel
+      responses:
+        '201': { description: Task label created }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/projects/{project}/task-board:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+    get:
+      operationId: getTaskBoard
+      description: Bounded per-column Kanban board response (`tasks.view`).
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: priority
+          in: query
+          schema: { $ref: '#/components/schemas/TaskPriority' }
+        - name: department_id
+          in: query
+          schema: { type: string, format: uuid }
+        - name: per_column
+          in: query
+          schema: { type: integer, minimum: 5, maximum: 50, default: 30 }
+      responses:
+        '200': { description: Kanban columns and tasks }
+
+  /workspaces/{workspace}/projects/{project}/tasks/summary:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+    get:
+      operationId: projectTaskSummary
+      responses:
+        '200': { description: Authorized task aggregate counts }
+
+  /workspaces/{workspace}/projects/{project}/tasks:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+    get:
+      operationId: listTasks
+      responses:
+        '200': { description: Paginated project tasks }
+    post:
+      operationId: createTask
+      description: Create task with atomic `<PROJECT_CODE>-TNNN` identifier and `Idempotency-Key` support.
+      responses:
+        '201': { description: Task created }
+        '200': { description: Idempotent replay }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /workspaces/{workspace}/projects/{project}/tasks/{task}:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/TaskId'
+    get:
+      operationId: showTask
+      responses:
+        '200': { description: Task detail with subtasks, checklist, dependencies, comments, and history }
+        '404': { $ref: '#/components/responses/Error' }
+    patch:
+      operationId: updateTask
+      responses:
+        '200': { description: Task updated }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/projects/{project}/tasks/{task}/move:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/TaskId'
+    post:
+      operationId: moveTask
+      description: Atomic Kanban move with `expected_version` optimistic concurrency and dependency block enforcement.
+      responses:
+        '200': { description: Task moved }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/projects/{project}/tasks/{task}/archive:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/TaskId'
+    post:
+      operationId: archiveTask
+      responses:
+        '200': { description: Task archived }
+
+  /workspaces/{workspace}/projects/{project}/tasks/{task}/restore:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/TaskId'
+    post:
+      operationId: restoreTask
+      responses:
+        '200': { description: Task restored }
+
+  /workspaces/{workspace}/projects/{project}/tasks/{task}/assignees:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/TaskId'
+    post:
+      operationId: addTaskAssignee
+      responses:
+        '201': { description: Task assignee added }
+
+  /workspaces/{workspace}/projects/{project}/tasks/{task}/assignees/{assignee}:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/TaskId'
+      - name: assignee
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    delete:
+      operationId: removeTaskAssignee
+      responses:
+        '204': { description: Task assignee removed }
+
+  /workspaces/{workspace}/projects/{project}/tasks/{task}/checklist:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/TaskId'
+    post:
+      operationId: addTaskChecklistItem
+      responses:
+        '201': { description: Checklist item created }
+
+  /workspaces/{workspace}/projects/{project}/tasks/{task}/checklist/{item}:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/TaskId'
+      - name: item
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    patch:
+      operationId: updateTaskChecklistItem
+      responses:
+        '200': { description: Checklist item updated }
+    delete:
+      operationId: deleteTaskChecklistItem
+      responses:
+        '204': { description: Checklist item deleted }
+
+  /workspaces/{workspace}/projects/{project}/tasks/{task}/dependencies:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/TaskId'
+    post:
+      operationId: addTaskDependency
+      description: Directed finish-to-start dependency with serialized cycle detection.
+      responses:
+        '201': { description: Dependency created }
+        '409': { $ref: '#/components/responses/Error' }
+
+  /workspaces/{workspace}/projects/{project}/tasks/{task}/dependencies/{dependency}:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/TaskId'
+      - name: dependency
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    delete:
+      operationId: removeTaskDependency
+      responses:
+        '204': { description: Dependency removed }
+
+  /workspaces/{workspace}/projects/{project}/tasks/{task}/comments:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/TaskId'
+    post:
+      operationId: addTaskComment
+      responses:
+        '201': { description: Plain-text comment created }
+
+  /workspaces/{workspace}/projects/{project}/tasks/{task}/comments/{comment}:
+    parameters:
+      - $ref: '#/components/parameters/WorkspaceId'
+      - $ref: '#/components/parameters/ProjectId'
+      - $ref: '#/components/parameters/TaskId'
+      - name: comment
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    patch:
+      operationId: updateTaskComment
+      responses:
+        '200': { description: Comment updated by author }
+    delete:
+      operationId: deleteTaskComment
+      responses:
+        '204': { description: Comment soft-deleted }
+
 components:
   securitySchemes:
     cookieAuth:
@@ -1586,6 +1873,11 @@ components:
       schema: { type: string, format: uuid }
     AssignmentId:
       name: assignment
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    TaskId:
+      name: task
       in: path
       required: true
       schema: { type: string, format: uuid }
@@ -1852,6 +2144,12 @@ components:
     ContractStatus:
       type: string
       enum: [draft, sent, under_review, signed, expired, terminated, cancelled]
+    TaskPriority:
+      type: string
+      enum: [none, low, medium, high, urgent]
+    TaskStatusCategory:
+      type: string
+      enum: [not_started, active, review, completed, cancelled]
     CrewProfile:
       type: object
       required: [id, classification, display_name, skills, can_view_contacts]

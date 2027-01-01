@@ -26,6 +26,10 @@ const crewCreatePage = () => import('@/pages/crew/CrewCreatePage.vue')
 const crewProfilePage = () => import('@/pages/crew/CrewProfilePage.vue')
 const departmentsPage = () => import('@/pages/crew/DepartmentsPage.vue')
 const projectCrewPage = () => import('@/pages/crew/ProjectCrewPage.vue')
+const projectTasksBoardPage = () => import('@/pages/tasks/ProjectTasksBoardPage.vue')
+const taskDetailPage = () => import('@/pages/tasks/TaskDetailPage.vue')
+const taskWorkflowSettingsPage = () => import('@/pages/tasks/TaskWorkflowSettingsPage.vue')
+const myTasksPage = () => import('@/pages/tasks/MyTasksPage.vue')
 
 const devRoutes = import.meta.env.DEV
   ? [
@@ -73,6 +77,11 @@ const router = createRouter({
     { path: '/w/:workspace/projects/:project/activity', component: projectActivityPage },
     { path: '/w/:workspace/projects/:project/settings', component: projectSettingsPage },
     { path: '/w/:workspace/projects/:project/crew', component: projectCrewPage },
+    { path: '/w/:workspace/projects/:project/tasks', component: projectTasksBoardPage },
+    { path: '/w/:workspace/projects/:project/tasks/board', component: projectTasksBoardPage },
+    { path: '/w/:workspace/projects/:project/tasks/:task', component: taskDetailPage },
+    { path: '/w/:workspace/projects/:project/settings/workflow', component: taskWorkflowSettingsPage },
+    { path: '/w/:workspace/my-tasks', component: myTasksPage },
     { path: '/w/:workspace/crew', component: crewDirectoryPage },
     { path: '/w/:workspace/crew/new', component: crewCreatePage },
     { path: '/w/:workspace/crew/archived', component: crewDirectoryPage },
@@ -129,6 +138,10 @@ router.beforeEach(async (to) => {
       if (!studio.current?.permissions.includes('projects.create')) return '/403'
     } else if (to.path.includes('/projects/') && to.path.endsWith('/crew')) {
       if (!studio.current?.permissions.includes('projects.view') || !studio.current?.permissions.includes('crew.view')) return '/403'
+    } else if (to.path.includes('/projects/') && (to.path.includes('/tasks') || to.path.endsWith('/settings/workflow'))) {
+      if (!studio.current?.permissions.includes('projects.view') || !studio.current?.permissions.includes('tasks.view')) return '/403'
+    } else if (to.path.endsWith('/my-tasks')) {
+      if (!studio.current?.permissions.includes('tasks.view')) return '/403'
     } else if (to.path.includes('/projects')) {
       if (!studio.current?.permissions.includes('projects.view')) return '/403'
     } else if (to.path.endsWith('/crew/new')) {

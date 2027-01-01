@@ -1,3 +1,12 @@
+# Phase 8 — Production Timeline, Gantt Chart, Calendar & Scheduling Engine
+
+Cabang `feat/phase-8-production-timeline-scheduling` dibangun di atas `main` (`a6ffb70`, PR #7 merged):
+
+- **Skema Database (`2027_01_06_000001_phase8_scheduling`)**: 6 tabel baru + 3 kolom penjadwalan pada `tasks`; katalog fisik `cineku_studio`: `54` tabel, `587` kolom, `177` indeks, `138` FK, `52` UNIQUE, `132` CHECK.
+- **Backend Laravel 13**: 4 enum, 6 model, 3 layanan penjadwalan (`WorkingCalendarService`, `CriticalPathService`, `ScheduleService`), 3 controller, dan 23 route API menggunakan izin `schedules.view`/`schedules.manage`.
+- **Frontend Vue 3**: `features/scheduling/` tanpa dependensi chart berat, 5 halaman lazy-loaded (`ProjectGanttPage`, `ProjectTimelinePage`, `ProductionCalendarPage`, `ScheduleBaselinesPage`, `WorkingCalendarsPage`), aktivasi navigasi `Kalender`, tab `Gantt` di `ProjectShellLayout`, dan terjemahan `id-ID`/`en-US`.
+- **Pengujian & CI**: `SchedulingTest` (Pest, termasuk verifikasi diamond CPM manual), `schedulingHelpers.test.ts` (Vitest), dan `phase8-scheduling.spec.ts` ditambahkan ke `scripts/auth-browser.sh`.
+
 # Phase 7.1 — Final Review, Security, Concurrency, CI & Merge
 
 - **Perbaikan Keamanan & Integritas Domain**:

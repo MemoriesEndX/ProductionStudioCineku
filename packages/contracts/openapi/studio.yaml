@@ -1835,6 +1835,259 @@ paths:
       responses:
         '204': { description: Comment soft-deleted }
 
+  /workspaces/{workspace}/working-calendars:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+    get:
+      operationId: listWorkingCalendars
+      summary: List workspace working calendars (auto-provisions default Mon-Fri calendar)
+      responses:
+        '200': { description: Working calendar list }
+    post:
+      operationId: createWorkingCalendar
+      summary: Create a working calendar
+      responses:
+        '201': { description: Working calendar created }
+
+  /workspaces/{workspace}/working-calendars/{calendar}:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - name: calendar
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: showWorkingCalendar
+      responses:
+        '200': { description: Working calendar details }
+    patch:
+      operationId: updateWorkingCalendar
+      responses:
+        '200': { description: Working calendar updated }
+        '409': { description: Archived calendar cannot be edited }
+
+  /workspaces/{workspace}/working-calendars/{calendar}/archive:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - name: calendar
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: archiveWorkingCalendar
+      responses:
+        '200': { description: Working calendar archived }
+        '422': { description: Default calendar cannot be archived }
+
+  /workspaces/{workspace}/working-calendars/{calendar}/exceptions:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - name: calendar
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: addWorkingCalendarException
+      responses:
+        '201': { description: Exception created }
+        '409': { description: Duplicate date exception }
+
+  /workspaces/{workspace}/working-calendars/{calendar}/exceptions/{exception}:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - name: calendar
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+      - name: exception
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    delete:
+      operationId: deleteWorkingCalendarException
+      responses:
+        '200': { description: Exception removed }
+
+  /workspaces/{workspace}/calendar:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - name: start
+        in: query
+        required: true
+        schema: { type: string, format: date }
+      - name: end
+        in: query
+        required: true
+        schema: { type: string, format: date }
+      - name: project_id
+        in: query
+        required: false
+        schema: { type: string, format: uuid }
+    get:
+      operationId: getUnifiedProductionCalendar
+      summary: Unified bounded calendar feed (max 120 days)
+      responses:
+        '200': { description: Events, tasks, and milestones within range }
+        '422': { description: Range exceeds 120 days or invalid dates }
+
+  /workspaces/{workspace}/calendar-events:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+    post:
+      operationId: createCalendarEvent
+      responses:
+        '201': { description: Production calendar event created }
+        '409': { description: Archived project }
+
+  /workspaces/{workspace}/calendar-events/{event}:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - name: event
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    patch:
+      operationId: updateCalendarEvent
+      responses:
+        '200': { description: Calendar event updated }
+        '409': { description: Archived event or project }
+
+  /workspaces/{workspace}/calendar-events/{event}/archive:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - name: event
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: archiveCalendarEvent
+      responses:
+        '200': { description: Calendar event archived }
+
+  /workspaces/{workspace}/projects/{project}/timeline:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+    get:
+      operationId: getProjectTimeline
+      summary: Project phases, milestones, tasks with CPM metrics, and dependencies
+      responses:
+        '200': { description: Timeline payload }
+
+  /workspaces/{workspace}/projects/{project}/schedule/settings:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+    get:
+      operationId: getProjectScheduleSettings
+      responses:
+        '200': { description: Schedule settings }
+    patch:
+      operationId: updateProjectScheduleSettings
+      responses:
+        '200': { description: Schedule settings updated }
+        '409': { description: Archived project }
+
+  /workspaces/{workspace}/projects/{project}/schedule/critical-path:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+      - name: anchor_start
+        in: query
+        required: false
+        schema: { type: string, format: date }
+    get:
+      operationId: getProjectCriticalPath
+      summary: Deterministic CPM forward/backward pass and total float
+      responses:
+        '200': { description: CPM calculation result }
+        '422': { description: Cycle detected or graph limit exceeded }
+
+  /workspaces/{workspace}/projects/{project}/schedule/conflicts:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+    get:
+      operationId: getProjectScheduleConflicts
+      summary: Privacy-safe dependency, calendar, and crew availability conflicts
+      responses:
+        '200': { description: Detected conflicts }
+
+  /workspaces/{workspace}/projects/{project}/schedule/preview:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+    post:
+      operationId: previewProjectSchedule
+      summary: Non-persistent preview of automatic schedule changes
+      responses:
+        '200': { description: Proposed schedule changes }
+
+  /workspaces/{workspace}/projects/{project}/schedule/apply:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+    post:
+      operationId: applyProjectSchedule
+      summary: Atomically apply recalculated dates with optimistic schedule_version check
+      responses:
+        '200': { description: Applied schedule result }
+        '409': { description: Schedule version conflict or archived project }
+
+  /workspaces/{workspace}/projects/{project}/schedule/baselines:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+    get:
+      operationId: listScheduleBaselines
+      responses:
+        '200': { description: Baseline list }
+    post:
+      operationId: createScheduleBaseline
+      responses:
+        '201': { description: Baseline snapshot created }
+        '409': { description: Archived project }
+
+  /workspaces/{workspace}/projects/{project}/schedule/baselines/{baseline}:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+      - name: baseline
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: showScheduleBaseline
+      responses:
+        '200': { description: Baseline snapshot items }
+
+  /workspaces/{workspace}/projects/{project}/schedule/baselines/{baseline}/archive:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+      - name: baseline
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: archiveScheduleBaseline
+      responses:
+        '200': { description: Baseline archived }
+
+  /workspaces/{workspace}/projects/{project}/schedule/variance:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+      - name: baseline_id
+        in: query
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: getScheduleVariance
+      summary: Working-day finish variance between baseline and current tasks
+      responses:
+        '200': { description: Variance summary and rows }
+
 components:
   securitySchemes:
     cookieAuth:
@@ -2150,6 +2403,18 @@ components:
     TaskStatusCategory:
       type: string
       enum: [not_started, active, review, completed, cancelled]
+    SchedulingMode:
+      type: string
+      enum: [manual, automatic]
+    CalendarExceptionType:
+      type: string
+      enum: [holiday, working_day]
+    CalendarEventCategory:
+      type: string
+      enum: [meeting, casting, rehearsal, scouting, equipment, production, review, delivery, other]
+    CalendarEventStatus:
+      type: string
+      enum: [scheduled, completed, cancelled]
     CrewProfile:
       type: object
       required: [id, classification, display_name, skills, can_view_contacts]

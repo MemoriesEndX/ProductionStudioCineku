@@ -76,8 +76,8 @@ export const NAVIGATION_ITEMS: NavItem[] = [
     icon: CalendarDays,
     group: 'workspace',
     requiresWorkspace: true,
-    planned: true,
-    plannedPhase: 'Phase 8',
+    permission: 'schedules.view',
+    to: (workspaceId) => `/w/${workspaceId}/calendar`,
   },
 
   // PRODUCTION

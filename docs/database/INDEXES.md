@@ -67,6 +67,10 @@ CREATE INDEX personal_access_tokens_expires_at_index ON public.personal_access_t
 CREATE UNIQUE INDEX personal_access_tokens_pkey ON public.personal_access_tokens USING btree (id);
 CREATE UNIQUE INDEX personal_access_tokens_token_unique ON public.personal_access_tokens USING btree (token);
 CREATE INDEX personal_access_tokens_tokenable_type_tokenable_id_index ON public.personal_access_tokens USING btree (tokenable_type, tokenable_id);
+CREATE UNIQUE INDEX production_calendar_events_pkey ON public.production_calendar_events USING btree (id);
+CREATE INDEX production_calendar_events_project_idx ON public.production_calendar_events USING btree (workspace_id, project_id, starts_at);
+CREATE UNIQUE INDEX production_calendar_events_workspace_id_id_key ON public.production_calendar_events USING btree (workspace_id, id);
+CREATE INDEX production_calendar_events_ws_range_idx ON public.production_calendar_events USING btree (workspace_id, archived_at, starts_at, ends_at);
 CREATE UNIQUE INDEX production_phases_pkey ON public.production_phases USING btree (id);
 CREATE UNIQUE INDEX production_phases_project_custom_code_unique ON public.production_phases USING btree (project_id, code) WHERE (phase_type = 'custom'::text);
 CREATE UNIQUE INDEX production_phases_project_standard_code_unique ON public.production_phases USING btree (project_id, code) WHERE (phase_type = 'standard'::text);
@@ -79,6 +83,8 @@ CREATE UNIQUE INDEX project_milestones_pkey ON public.project_milestones USING b
 CREATE INDEX project_milestones_project_id_status_due_date_idx ON public.project_milestones USING btree (project_id, status, due_date);
 CREATE INDEX project_milestones_workspace_id_project_id_production_phase_idx ON public.project_milestones USING btree (workspace_id, project_id, production_phase_id);
 CREATE UNIQUE INDEX project_milestones_workspace_project_id_unique ON public.project_milestones USING btree (workspace_id, project_id, id);
+CREATE UNIQUE INDEX project_schedule_settings_pkey ON public.project_schedule_settings USING btree (id);
+CREATE UNIQUE INDEX project_schedule_settings_project_id_key ON public.project_schedule_settings USING btree (project_id);
 CREATE UNIQUE INDEX project_settings_pkey ON public.project_settings USING btree (id);
 CREATE UNIQUE INDEX project_settings_project_id_key ON public.project_settings USING btree (project_id);
 CREATE UNIQUE INDEX project_status_histories_pkey ON public.project_status_histories USING btree (id);
@@ -107,6 +113,10 @@ CREATE INDEX role_permissions_workspace_id_role_id_idx ON public.role_permission
 CREATE UNIQUE INDEX roles_pkey ON public.roles USING btree (id);
 CREATE UNIQUE INDEX roles_workspace_id_code_key ON public.roles USING btree (workspace_id, code);
 CREATE UNIQUE INDEX roles_workspace_id_id_key ON public.roles USING btree (workspace_id, id);
+CREATE UNIQUE INDEX schedule_baseline_items_baseline_id_task_id_key ON public.schedule_baseline_items USING btree (baseline_id, task_id);
+CREATE UNIQUE INDEX schedule_baseline_items_pkey ON public.schedule_baseline_items USING btree (id);
+CREATE UNIQUE INDEX schedule_baselines_pkey ON public.schedule_baselines USING btree (id);
+CREATE UNIQUE INDEX schedule_baselines_workspace_id_project_id_id_key ON public.schedule_baselines USING btree (workspace_id, project_id, id);
 CREATE INDEX sessions_last_activity_index ON public.sessions USING btree (last_activity);
 CREATE UNIQUE INDEX sessions_pkey ON public.sessions USING btree (id);
 CREATE INDEX sessions_user_id_index ON public.sessions USING btree (user_id);
@@ -148,6 +158,11 @@ CREATE UNIQUE INDEX user_profiles_user_id_key ON public.user_profiles USING btre
 CREATE UNIQUE INDEX users_email_unique ON public.users USING btree (email);
 CREATE UNIQUE INDEX users_normalized_email ON public.users USING btree (lower(btrim((email)::text)));
 CREATE UNIQUE INDEX users_pkey ON public.users USING btree (id);
+CREATE UNIQUE INDEX working_calendar_exceptions_pkey ON public.working_calendar_exceptions USING btree (id);
+CREATE UNIQUE INDEX working_calendar_exceptions_working_calendar_id_exception_d_key ON public.working_calendar_exceptions USING btree (working_calendar_id, exception_date);
+CREATE UNIQUE INDEX working_calendars_pkey ON public.working_calendars USING btree (id);
+CREATE UNIQUE INDEX working_calendars_workspace_default_unique ON public.working_calendars USING btree (workspace_id) WHERE ((is_default = true) AND (archived_at IS NULL));
+CREATE UNIQUE INDEX working_calendars_workspace_id_id_key ON public.working_calendars USING btree (workspace_id, id);
 CREATE UNIQUE INDEX workspace_invitations_pkey ON public.workspace_invitations USING btree (id);
 CREATE UNIQUE INDEX workspace_invitations_token_hash_key ON public.workspace_invitations USING btree (token_hash);
 CREATE INDEX workspace_invitations_workspace_id_invited_by_idx ON public.workspace_invitations USING btree (workspace_id, invited_by);

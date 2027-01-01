@@ -30,6 +30,11 @@ const projectTasksBoardPage = () => import('@/pages/tasks/ProjectTasksBoardPage.
 const taskDetailPage = () => import('@/pages/tasks/TaskDetailPage.vue')
 const taskWorkflowSettingsPage = () => import('@/pages/tasks/TaskWorkflowSettingsPage.vue')
 const myTasksPage = () => import('@/pages/tasks/MyTasksPage.vue')
+const projectGanttPage = () => import('@/pages/scheduling/ProjectGanttPage.vue')
+const projectTimelinePage = () => import('@/pages/scheduling/ProjectTimelinePage.vue')
+const productionCalendarPage = () => import('@/pages/scheduling/ProductionCalendarPage.vue')
+const scheduleBaselinesPage = () => import('@/pages/scheduling/ScheduleBaselinesPage.vue')
+const workingCalendarsPage = () => import('@/pages/scheduling/WorkingCalendarsPage.vue')
 
 const devRoutes = import.meta.env.DEV
   ? [
@@ -81,6 +86,11 @@ const router = createRouter({
     { path: '/w/:workspace/projects/:project/tasks/board', component: projectTasksBoardPage },
     { path: '/w/:workspace/projects/:project/tasks/:task', component: taskDetailPage },
     { path: '/w/:workspace/projects/:project/settings/workflow', component: taskWorkflowSettingsPage },
+    { path: '/w/:workspace/projects/:project/timeline', component: projectTimelinePage },
+    { path: '/w/:workspace/projects/:project/gantt', component: projectGanttPage },
+    { path: '/w/:workspace/projects/:project/baselines', component: scheduleBaselinesPage },
+    { path: '/w/:workspace/calendar', component: productionCalendarPage },
+    { path: '/w/:workspace/settings/working-calendars', component: workingCalendarsPage },
     { path: '/w/:workspace/my-tasks', component: myTasksPage },
     { path: '/w/:workspace/crew', component: crewDirectoryPage },
     { path: '/w/:workspace/crew/new', component: crewCreatePage },
@@ -140,6 +150,13 @@ router.beforeEach(async (to) => {
       if (!studio.current?.permissions.includes('projects.view') || !studio.current?.permissions.includes('crew.view')) return '/403'
     } else if (to.path.includes('/projects/') && (to.path.includes('/tasks') || to.path.endsWith('/settings/workflow'))) {
       if (!studio.current?.permissions.includes('projects.view') || !studio.current?.permissions.includes('tasks.view')) return '/403'
+    } else if (
+      to.path.includes('/projects/') &&
+      (to.path.endsWith('/timeline') || to.path.endsWith('/gantt') || to.path.endsWith('/baselines'))
+    ) {
+      if (!studio.current?.permissions.includes('projects.view') || !studio.current?.permissions.includes('schedules.view')) return '/403'
+    } else if (to.path.endsWith('/calendar') || to.path.endsWith('/settings/working-calendars')) {
+      if (!studio.current?.permissions.includes('schedules.view')) return '/403'
     } else if (to.path.endsWith('/my-tasks')) {
       if (!studio.current?.permissions.includes('tasks.view')) return '/403'
     } else if (to.path.includes('/projects')) {

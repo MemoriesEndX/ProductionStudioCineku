@@ -9,6 +9,7 @@ use App\Http\Controllers\CrewRateContractController as CrewRateContract;
 use App\Http\Controllers\DepartmentController as Department;
 use App\Http\Controllers\InvitationController as Invite;
 use App\Http\Controllers\MemberController as Team;
+use App\Http\Controllers\ProductionCalendarController as ProductionCalendar;
 use App\Http\Controllers\ProductionPhaseController as Phase;
 use App\Http\Controllers\ProjectActivityController as ProjectActivity;
 use App\Http\Controllers\ProjectController as Project;
@@ -16,9 +17,11 @@ use App\Http\Controllers\ProjectMemberController as ProjectTeam;
 use App\Http\Controllers\ProjectMilestoneController as Milestone;
 use App\Http\Controllers\ProjectSettingsController as ProjectSettings;
 use App\Http\Controllers\ProjectTagController as ProjectTag;
+use App\Http\Controllers\ScheduleController as Schedule;
 use App\Http\Controllers\TaskController as Task;
 use App\Http\Controllers\TaskDetailsController as TaskDetails;
 use App\Http\Controllers\TaskWorkflowController as TaskWorkflow;
+use App\Http\Controllers\WorkingCalendarController as WorkingCalendar;
 use App\Http\Controllers\WorkspaceController as Studio;
 use App\Http\Middleware\Eligible;
 use App\Http\Middleware\ResolveWorkspace;
@@ -180,6 +183,33 @@ Route::prefix('api/v1')->group(function () {
                 Route::post('projects/{project}/tasks/{task}/comments', [TaskDetails::class, 'storeComment']);
                 Route::patch('projects/{project}/tasks/{task}/comments/{comment}', [TaskDetails::class, 'updateComment']);
                 Route::delete('projects/{project}/tasks/{task}/comments/{comment}', [TaskDetails::class, 'deleteComment']);
+
+                // Phase 8: Production Timeline, Gantt Chart, Calendar & Scheduling Engine
+                Route::get('working-calendars', [WorkingCalendar::class, 'index']);
+                Route::post('working-calendars', [WorkingCalendar::class, 'store']);
+                Route::get('working-calendars/{calendar}', [WorkingCalendar::class, 'show']);
+                Route::patch('working-calendars/{calendar}', [WorkingCalendar::class, 'update']);
+                Route::post('working-calendars/{calendar}/archive', [WorkingCalendar::class, 'archive']);
+                Route::post('working-calendars/{calendar}/exceptions', [WorkingCalendar::class, 'storeException']);
+                Route::delete('working-calendars/{calendar}/exceptions/{exception}', [WorkingCalendar::class, 'deleteException']);
+
+                Route::get('calendar', [ProductionCalendar::class, 'index']);
+                Route::post('calendar-events', [ProductionCalendar::class, 'store']);
+                Route::patch('calendar-events/{event}', [ProductionCalendar::class, 'update']);
+                Route::post('calendar-events/{event}/archive', [ProductionCalendar::class, 'archive']);
+
+                Route::get('projects/{project}/timeline', [Schedule::class, 'timeline']);
+                Route::get('projects/{project}/schedule/settings', [Schedule::class, 'settings']);
+                Route::patch('projects/{project}/schedule/settings', [Schedule::class, 'updateSettings']);
+                Route::get('projects/{project}/schedule/critical-path', [Schedule::class, 'criticalPath']);
+                Route::get('projects/{project}/schedule/conflicts', [Schedule::class, 'conflicts']);
+                Route::post('projects/{project}/schedule/preview', [Schedule::class, 'preview']);
+                Route::post('projects/{project}/schedule/apply', [Schedule::class, 'apply']);
+                Route::get('projects/{project}/schedule/baselines', [Schedule::class, 'baselines']);
+                Route::post('projects/{project}/schedule/baselines', [Schedule::class, 'storeBaseline']);
+                Route::get('projects/{project}/schedule/baselines/{baseline}', [Schedule::class, 'showBaseline']);
+                Route::post('projects/{project}/schedule/baselines/{baseline}/archive', [Schedule::class, 'archiveBaseline']);
+                Route::get('projects/{project}/schedule/variance', [Schedule::class, 'variance']);
             });
         });
     });

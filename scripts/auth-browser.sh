@@ -29,7 +29,7 @@ containers+=("$(docker run --rm -d --network cineku_studio -p "127.0.0.1:$port:8
 for i in {1..30}; do if curl -sf "$origin/api/v1/health" >/dev/null; then break; fi; sleep 1; done
 cd apps/web
 if [ "$#" -eq 0 ]; then
- specs=(auth.spec.ts phase4-shell.spec.ts a11y-responsive.spec.ts phase5-projects.spec.ts phase6-crew.spec.ts phase7-tasks.spec.ts)
+ specs=(auth.spec.ts phase4-shell.spec.ts a11y-responsive.spec.ts phase5-projects.spec.ts phase6-crew.spec.ts phase7-tasks.spec.ts phase8-scheduling.spec.ts)
 else
  specs=("$@")
 fi

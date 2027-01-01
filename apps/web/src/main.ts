@@ -7,12 +7,19 @@ import id from './locales/id-ID.json'
 import en from './locales/en-US.json'
 import './assets/main.css'
 
+const savedLocale =
+  typeof localStorage !== 'undefined' ? localStorage.getItem('cineku:locale') : null
+
 const i18n = createI18n({
   legacy: false,
-  locale: import.meta.env.VITE_LOCALE || 'id-ID',
+  locale:
+    savedLocale === 'id-ID' || savedLocale === 'en-US'
+      ? savedLocale
+      : import.meta.env.VITE_LOCALE || 'id-ID',
   fallbackLocale: 'en-US',
   messages: { 'id-ID': id, 'en-US': en },
 })
+
 createApp(App).use(createPinia()).use(router).use(i18n).mount('#app')
 
 import { useAuth } from './stores/auth'

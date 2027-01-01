@@ -1,28 +1,96 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
+
 @custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
+  --color-background: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-sidebar: var(--sidebar);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-foreground: var(--fg);
+  --color-muted-foreground: var(--fg-muted);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-fg);
+  --color-primary-subtle: var(--primary-subtle);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-fg);
   --color-accent: var(--accent);
-  --color-muted: var(--muted);
+  --color-accent-foreground: var(--accent-fg);
+  --color-ring: var(--ring);
+
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-fg);
+  --color-success-subtle: var(--success-subtle);
+
   --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-fg);
+  --color-warning-subtle: var(--warning-subtle);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-fg);
+  --color-destructive-subtle: var(--destructive-subtle);
+
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-fg);
+  --color-info-subtle: var(--info-subtle);
+
+  --color-overlay: var(--overlay);
+
+  /* Legacy alias for compatibility */
+  --color-muted: var(--fg-muted);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
 }
-:root {
-  --accent: #356511;
-  --muted: #50534e;
-  --warning: #943715;
-  --line: #d7d9d5;
-  background: #fafaf8;
-  color: #171916;
-  font-family: Inter, system-ui, sans-serif;
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html,
+  body {
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
 }
-.dark {
-  --accent: #c2ee82;
-  --muted: #aaaead;
-  --warning: #ffb18a;
-  --line: #343636;
-  background: #101112;
-  color: #f6f6f2;
-  color-scheme: dark;
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0.75rem;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--primary);
+  color: var(--primary-fg);
+  font-size: 0.875rem;
+  font-weight: 600;
 }
-* { border-color: var(--line); }
-button:enabled { cursor: pointer; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+.skip-link:focus {
+  left: 0.75rem;
+}

@@ -14,16 +14,30 @@ class TenantContext
 
     public WorkspaceMember $member;
 
-    public static function cacheKey(string $workspaceId, int $userId): string
+    public static function versionKey(string $workspaceId, int $userId): string
     {
-        return "studio:perms:{$workspaceId}:{$userId}";
+        return "studio:perms:ver:{$workspaceId}:{$userId}";
+    }
+
+    public static function cacheKey(string $workspaceId, int $userId, ?int $version = null): string
+    {
+        $version ??= (int) Cache::get(self::versionKey($workspaceId, $userId), 1);
+
+        return "studio:perms:{$workspaceId}:{$userId}:v{$version}";
+    }
+
+    private static function bumpVersion(string $workspaceId, int $userId): void
+    {
+        $key = self::versionKey($workspaceId, $userId);
+        if (! Cache::add($key, 2)) {
+            Cache::increment($key);
+        }
     }
 
     public static function forget(string $workspaceId, int $userId): void
     {
-        $key = self::cacheKey($workspaceId, $userId);
-        Cache::forget($key);
-        DB::afterCommit(fn () => Cache::forget($key));
+        self::bumpVersion($workspaceId, $userId);
+        DB::afterCommit(fn () => self::bumpVersion($workspaceId, $userId));
     }
 
     public function bind(Workspace $w, int $user): void

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { ApiError, api, problem } from './api'
+import { ApiError, api, extractFieldErrors, problem } from './api'
 
 describe('api error and session expiration handling', () => {
   it('maps HTTP statuses and validation field errors to user messages', () => {
@@ -11,6 +11,13 @@ describe('api error and session expiration handling', () => {
     expect(problem(new ApiError(419))).toBe('Sesi kedaluwarsa. Muat ulang halaman.')
     expect(problem(new ApiError(429))).toBe('Terlalu banyak permintaan. Coba lagi nanti.')
     expect(problem(new Error('network'))).toBe('Layanan tidak tersedia. Coba lagi.')
+    expect(problem(new ApiError(403), 'en-US')).toBe(
+      'Access denied. Check your permissions or password.',
+    )
+    expect(extractFieldErrors(new ApiError(422, { email: ['Invalid email'], name: ['Required'] }))).toEqual({
+      email: 'Invalid email',
+      name: 'Required',
+    })
   })
 
   it('dispatches session-expired on 401/419 except for /auth/me', async () => {

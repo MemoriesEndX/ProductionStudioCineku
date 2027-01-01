@@ -1,11 +1,14 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { api } from '@/services/api'
+
 export interface Summary {
   id: string
   name: string
   slug: string
+  status?: string
 }
+
 export interface Workspace extends Summary {
   owner: boolean
   membership_id: string
@@ -16,26 +19,45 @@ export interface Workspace extends Summary {
   permissions: string[]
   settings: { week_start: number; allow_invitations: boolean }
 }
+
 export const useWorkspace = defineStore('workspace', () => {
-  const current = ref<Workspace | null>(null),
-    list = ref<Summary[]>([])
+  const current = ref<Workspace | null>(null)
+  const list = ref<Summary[]>([])
+  const loadingList = ref(false)
   let generation = 0
+
   function clear() {
     generation++
     current.value = null
     list.value = []
+    loadingList.value = false
   }
+
   async function load() {
-    clear()
+    generation++
     const ticket = generation
-    const result = await api.get('/workspaces')
-    if (ticket === generation) list.value = result.data.data
+    loadingList.value = true
+    try {
+      const result = await api.get('/workspaces')
+      if (ticket === generation) {
+        list.value = result.data.data
+      }
+    } finally {
+      if (ticket === generation) {
+        loadingList.value = false
+      }
+    }
   }
+
   async function select(id: string) {
-    clear()
+    generation++
+    current.value = null
     const ticket = generation
     const result = await api.post('/workspaces/' + encodeURIComponent(id) + '/switch')
-    if (ticket === generation) current.value = result.data.data
+    if (ticket === generation) {
+      current.value = result.data.data
+    }
   }
-  return { current, list, load, select, clear }
+
+  return { current, list, loadingList, load, select, clear }
 })

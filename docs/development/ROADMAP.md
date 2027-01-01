@@ -1,6 +1,6 @@
 # Roadmap
 
-Fase 2 masuk ke main melalui [PR #1](https://github.com/MemoriesEndX/ProductionStudioCineku/pull/1). Fase 3 diimplementasikan pada cabang `feat/phase-3-authentication-rbac` dan menunggu review/merge sebelum Fase 4.
+Fase 2 masuk ke main melalui [PR #1](https://github.com/MemoriesEndX/ProductionStudioCineku/pull/1). Fase 3 masuk ke main melalui [PR #3](https://github.com/MemoriesEndX/ProductionStudioCineku/pull/3). Fase 4 diimplementasikan pada cabang `feat/phase-4-frontend-design-system` dan menunggu review/merge sebelum Fase 5.
 
 - Phase 1 — Initial setup and infrastructure
 - Phase 2 — PostgreSQL database architecture and ERD

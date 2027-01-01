@@ -1,3 +1,13 @@
+# Implementasi Fase 4 — Frontend Foundation, Cinematic Design System & Application Shell
+
+Cabang `feat/phase-4-frontend-design-system` dibangun di atas `main` (`a1c4176`, PR #3 merged).
+
+- **Phase 3 Acceptance Gate & Keamanan Redis**: Memverifikasi `main` (`a1c4176`), 11 layanan Docker aktif, 5 migrasi Laravel, katalog 33 tabel Studio & 3 tabel Engine, 60 tes Pest (254 asersi), 16 tes Vitest, 5 tes Playwright, dan tes Go. Menutup celah *in-flight cache population* pada `TenantContext` (`apps/api/app/Services/TenantContext.php`) dengan kunci versi Redis (`studio:perms:ver:{workspace}:{user}`) dan menambah uji regresi di `TenantTest.php` (total 61 tes Pest).
+- **Design System & Theme**: Token semantik dark/light/system di `apps/web/src/styles/tokens.css`, Tailwind v4 `@theme inline`, anti-FOIT di `index.html`, logo/favicon orisinal CineKU, dan `useTheme` composable.
+- **Component Library & Shell**: Primitif `reka-ui` di `components/ui/`, komponen aplikasi di `components/common/`, `AppShellLayout`, `AuthLayout`, `WorkspaceSwitcher`, `UserMenu`, `CommandPalette` (`Ctrl+K`/`Cmd+K`), dan registri navigasi sadar-izin (`config/navigation.ts`).
+- **Redesain Halaman & Showcase**: Seluruh halaman autentikasi, onboarding, workspace overview, workspace settings, members data table, invitations data table, profile, appearance (`/settings/appearance`), `403`, `404`, serta showcase development-only (`/dev/design-system`).
+- **Dokumentasi**: 11 berkas di `docs/frontend/` dan 10 berkas di `docs/design-system/`.
+
 # Implementasi Fase 3 — Autentikasi, RBAC & Multi-Tenancy
 
 Cabang `feat/phase-3-authentication-rbac` dibangun di atas `main` (`12f6b38`).

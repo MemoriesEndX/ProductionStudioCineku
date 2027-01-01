@@ -6,4 +6,5 @@ export default [
   ...ts.configs.recommended,
   ...vue.configs['flat/essential'],
   { files: ['**/*.vue'], languageOptions: { parserOptions: { parser: ts.parser } } },
+  { files: ['src/components/ui/**/*.vue'], rules: { 'vue/multi-word-component-names': 'off' } },
 ]

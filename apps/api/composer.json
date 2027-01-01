@@ -1,0 +1,43 @@
+{
+    "name": "cineku/studio",
+    "type": "project",
+    "description": "CineKU Production Studio API",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.4",
+        "ext-pdo_pgsql": "*",
+        "ext-redis": "*",
+        "laravel/framework": "^13.0",
+        "laravel/reverb": "^1.10",
+        "laravel/sanctum": "^4.3",
+        "league/flysystem-aws-s3-v3": "^3.30"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.27",
+        "pestphp/pest": "^4.4",
+        "pestphp/pest-plugin-laravel": "^4.0",
+        "mockery/mockery": "^1.6"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi"
+        ]
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        },
+        "sort-packages": true
+    }
+}

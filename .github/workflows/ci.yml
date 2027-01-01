@@ -1,0 +1,65 @@
+name: Phase 1
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  laravel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: echo "LOCAL_UID=$(id -u)" >> "$GITHUB_ENV"
+      - run: test -f apps/api/composer.lock && node scripts/dev.mjs api
+      - run: docker compose run --rm --no-deps api vendor/bin/pint --test
+      - run: docker compose run --rm --no-deps api vendor/bin/pest
+  vue:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: cp .env.example .env && npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+  go:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/production-engine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+          cache-dependency-path: services/production-engine/go.sum
+      - run: go mod download && go mod verify
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test ./...
+      - run: go build ./...
+  infrastructure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: echo "LOCAL_UID=$(id -u)" >> "$GITHUB_ENV"
+      - run: node scripts/env.mjs && node --test scripts/foundation.test.mjs && docker compose --profile extras config --quiet
+      - run: test -f services/production-engine/go.sum && node scripts/dev.mjs setup
+      - run: node scripts/dev.mjs health && node scripts/dev.mjs test
+      - run: |
+          cd apps/web
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run e2e
+      - if: always()
+        run: docker compose ps

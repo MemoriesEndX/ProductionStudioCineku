@@ -1,0 +1,14 @@
+{
+  "title": "Status sistem",
+  "env": "Lingkungan",
+  "active": "Berjalan",
+  "checking": "Memeriksa…",
+  "connected": "Terhubung",
+  "offline": "Tidak terhubung",
+  "degraded": "Terganggu",
+  "version": "Versi aplikasi",
+  "retry": "Periksa lagi",
+  "theme": "Ganti tema",
+  "missing": "Halaman tidak ditemukan",
+  "home": "Kembali ke status"
+}

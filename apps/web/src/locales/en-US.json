@@ -1,0 +1,14 @@
+{
+  "title": "System status",
+  "env": "Environment",
+  "active": "Running",
+  "checking": "Checking…",
+  "connected": "Connected",
+  "offline": "Disconnected",
+  "degraded": "Degraded",
+  "version": "Application version",
+  "retry": "Check again",
+  "theme": "Toggle theme",
+  "missing": "Page not found",
+  "home": "Back to status"
+}

@@ -1,0 +1,28 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@theme inline {
+  --color-accent: var(--accent);
+  --color-muted: var(--muted);
+  --color-warning: var(--warning);
+}
+:root {
+  --accent: #356511;
+  --muted: #50534e;
+  --warning: #943715;
+  --line: #d7d9d5;
+  background: #fafaf8;
+  color: #171916;
+  font-family: Inter, system-ui, sans-serif;
+}
+.dark {
+  --accent: #c2ee82;
+  --muted: #aaaead;
+  --warning: #ffb18a;
+  --line: #343636;
+  background: #101112;
+  color: #f6f6f2;
+  color-scheme: dark;
+}
+* { border-color: var(--line); }
+button:enabled { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }

@@ -1,0 +1,70 @@
+openapi: 3.1.0
+info: {title: CineKU Production Studio, version: 0.1.0}
+servers: [{url: /api/v1}]
+paths:
+  /health:
+    get:
+      operationId: health
+      responses:
+        '200':
+          description: PostgreSQL and Redis available
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Health'}
+        '503':
+          description: At least one required dependency failed
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Health'}
+        default: {$ref: '#/components/responses/Error'}
+  /version:
+    get:
+      operationId: version
+      responses:
+        '200':
+          description: Studio release
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [name, version]
+                    properties:
+                      name: {type: string}
+                      version: {type: string}
+        default: {$ref: '#/components/responses/Error'}
+components:
+  responses:
+    Error:
+      description: HTTP failure
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error:
+                type: object
+                required: [code, message]
+                properties:
+                  code: {type: string}
+                  message: {type: string}
+  schemas:
+    Health:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [status, checks]
+          properties:
+            status: {enum: [ok, degraded]}
+            checks:
+              type: object
+              required: [postgres, redis]
+              properties:
+                postgres: {type: boolean}
+                redis: {type: boolean}

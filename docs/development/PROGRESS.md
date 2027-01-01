@@ -1,0 +1,89 @@
+# Fase 1.3 — 1 Januari 2027
+
+**Verifikasi lokal lulus.** Pekerjaan berhenti di Fase 1. Catatan di bawah bagian ini merupakan riwayat sebelum restart. Fase 2 menunggu persetujuan eksplisit.
+
+| Pemeriksaan | Hasil lokal |
+| --- | --- |
+| Host | docker-desktop aktif di WSL 2. Docker Engine Linux 29.10.2, Compose 5.8.1, hello-world dan validasi profil extras lulus |
+| Setup | scripts/dev.mjs setup dan compose up -d --build --wait lulus. Empat .env dipertahankan, termasuk APP_KEY. Laragon tidak diubah |
+| Laravel | PHP 8.4.29, Laravel 13.50.0, Composer 2.11.4. 141 paket dikunci. Validate strict, platform, audit, Pint 15 berkas dan Pest 5 tes dengan 16 asersi lulus |
+| Data | PostgreSQL 17.12. Migrasi batch 1 bertahan setelah restart. Studio berisi 10 tabel termasuk migrations, engine kosong. Pemilik sesuai, kedua zona UTC dan kedua koneksi lintas database ditolak. Redis 7.4.12 AOF aktif, PONG setelah restart dan NOAUTH tanpa autentikasi |
+| Web | Node container 24.24.0, npm ci, ESLint, vue-tsc, Vitest 1/1, build Vite dan Playwright Chromium 4/4 melalui Nginx lulus |
+| Go | Tidy -diff, verify, gofmt, vet, build, TestEndpoints dan TestPostgres lulus. Tes integrasi memakai jaringan Docker |
+| Gateway | Nginx 1.28.3, hanya 127.0.0.1:8080 dipublikasikan. Root, health dan version 200, CSRF 204, broadcast anonim 401, berkas privat 404. Tiga endpoint internal Go 200 |
+| Layanan | 10 layanan inti berjalan. Tujuh probe sehat, dua worker dan scheduler aktif tanpa probe HTTP. RabbitMQ 4.1.8 lolos pemeriksaan port, MinIO readiness 200 |
+| Keamanan | Audit awal npm 17 temuan dan govulncheck 8 kerentanan yang terjangkau. Setelah pembaruan, npm audit, Composer audit dan govulncheck tidak menemukan kerentanan aplikasi. Audit 99 berkas, log Compose, 5 aset web dan 5 respons tanpa temuan kredensial lokal |
+| Otomasi | node --test scripts/foundation.test.mjs 8/8. Perintah lint, test, health dan extras dari scripts/dev.mjs berhasil |
+
+Docker Hub dan Quay menolak image MinIO lama. Build lokal mengunci commit sumber di Dockerfile. Binary melaporkan DEVELOPMENT.GOGET. Profil ini khusus pengembangan. Pengujian extras mencakup kesiapan layanan, belum mencakup pesan atau unggahan aplikasi. npm memperingatkan deprekasi ESLint 9 dan lucide-vue-next. Audit dependensi aplikasi tidak mencakup seluruh paket OS image.
+
+Origin sesuai tujuan dan tidak memiliki ref saat pemeriksaan sebelum commit. Verifikasi publikasi melalui perbandingan `git rev-parse HEAD` dan `git ls-remote origin refs/heads/main`. Hasil lokal tidak menyatakan status GitHub Actions.
+
+## Lanjutan Fase 1.1 — 1 Januari 2027
+
+**Restart Windows disetujui. Fase 1 belum lulus.** Catatan disimpan sebelum restart. Tidak terdeteksi instalasi aktif. Log Docker menyatakan instalasi berhasil. WSL 3.0.5.0 menggunakan versi default 2. Virtual Machine Platform aktif dan Windows menandai restart tertunda. WSL masih melaporkan virtualisasi tidak tersedia. Docker Desktop 4.103.0 terpasang dengan backend wsl-2. Docker CLI 29.10.2 dan Compose 5.8.1 tersedia. Validasi Compose termasuk profil extras lulus.
+
+- Origin HTTPS sudah sesuai. Pemeriksaan GitHub tidak menemukan ref. Git menggunakan kepercayaan sementara khusus direktori proyek untuk proses akun Windows karena metadata Git dimiliki akun sandbox. Tidak ada perubahan Git global, staging, commit atau push.
+- Tes fondasi 6/6 lulus termasuk stabilitas empat .env dan pemeriksaan lockfile web. Audit 97 berkas kandidat tanpa temuan.
+- npm menghasilkan package-lock.json dengan peringatan peer opsional @volar/typescript dari vue-sfc-transformer. npm ci, ESLint, Vitest (1/1), vue-tsc dan build Vite lulus. Chromium Playwright terpasang.
+- Go 1.26.12 di .local menghasilkan go.sum dan dependensi tidak langsung di go.mod. Tidy -diff, verify, gofmt -l, vet, tes endpoint dan build lulus. TestPostgres dilewati karena PGHOST tidak disetel.
+- Setup, lint, test dan health melalui scripts/dev.mjs gagal karena daemon Docker belum tersedia. Playwright gagal terhubung ke localhost:8080 pada tes pertama dan dua tes lain belum berjalan. composer.lock, Pint, Pest, migrasi dan integrasi layanan masih tertunda.
+
+## Lanjutkan saat sesi Codex dibuka kembali
+
+Buka proyek yang sama di `C:\Users\gemer\Videos\Cineku`. Baca AGENTS.md dan [setup](SETUP.md). Periksa 97 berkas kandidat, status Git dan origin. Pertahankan empat .env, APP_KEY, Laragon, berkas pengguna dan volume. Jangan mengulang instalasi yang berhasil. Perbaiki dan uji ulang kegagalan Fase 1.
+
+1. Jalankan `wsl --status` dan `wsl -l -v`. Instalasi WSL dilakukan tanpa distro pengguna. Buka Docker Desktop, periksa backend WSL 2, lalu jalankan `docker --version`, `docker compose version`, `docker info` dan `docker run --rm hello-world`. Pastikan engine Linux aktif.
+2. Jalankan `docker compose config --quiet` dan `node scripts/dev.mjs setup`. Pasang dependensi Laravel dan hasilkan composer.lock. Tinjau ketiga lockfile melalui Composer validate dan check-platform-reqs, npm ci, go mod tidy -diff dan go mod verify.
+3. Jalankan `docker compose up -d --build` dan `docker compose ps`. Periksa kesehatan semua layanan inti, log, worker, scheduler, Reverb, persistensi, migrasi dan Redis PING. Uji kepemilikan, UTC dan isolasi role kedua database PostgreSQL dengan koneksi nyata.
+4. Jalankan `node scripts/dev.mjs lint`, `node scripts/dev.mjs test`, `node scripts/dev.mjs health` serta tes fondasi. Pastikan Pint, Pest, Vue, build, gofmt, vet dan tes integrasi Go termasuk TestPostgres benar-benar berjalan.
+5. Verifikasi respons HTTP aktual melalui Nginx di `http://localhost:8080` untuk /, /api/v1/health dan /api/v1/version. Dari jaringan internal periksa engine /health/live, /health/ready dan /version. Jalankan `npm run e2e` dari apps/web dengan Playwright melalui Nginx dan Laravel asli. Uji alur menyeluruh. Setelah layanan inti lulus, jalankan `node scripts/dev.mjs extras` dan verifikasi RabbitMQ serta MinIO.
+6. Perbarui dokumentasi, changelog dan progres. Audit kredensial dengan `node scripts/audit.mjs`. Periksa `git status`, `git remote -v` dan `git ls-remote origin` terhadap https://github.com/MemoriesEndX/ProductionStudioCineku.git. Jika ada ref, fetch dan periksa riwayat sebelum sinkronisasi.
+7. Setelah semua pemeriksaan wajib lulus, jalankan `git add .`, `git diff --cached --stat`, `git diff --cached --check` dan `node scripts/audit.mjs --staged`. Tinjau seluruh diff termasuk lockfile. Commit dengan pesan `chore: initialize CineKU Production Studio monorepo` lalu `git push -u origin main` tanpa force. Cocokkan `git rev-parse HEAD` dengan `git ls-remote origin refs/heads/main`.
+8. Laporkan hasil aktual Fase 1 dalam bahasa Indonesia, termasuk versi, layanan aktif, hasil tes dan HTTP, kendala, hash commit dan status GitHub. Tunggu persetujuan eksplisit sebelum Fase 2.
+
+## Audit sebelumnya — 1 Januari 2027
+
+**Belum lulus.** Git masih di main tanpa commit dan tanpa origin. Penambahan origin gagal dengan `error: could not lock config file .git/config: Permission denied`. Pembacaan URL langsung dengan git ls-remote gagal pada koneksi HTTPS. [Halaman publik](https://github.com/MemoriesEndX/ProductionStudioCineku) menunjukkan repo kosong saat inspeksi. Periksa ulang referensi remote sebelum publikasi. Tidak ada staging, hash, push atau verifikasi SHA jarak jauh.
+
+| Pemeriksaan ulang | Hasil aktual |
+| --- | --- |
+| Host | Windows NT 10.0.26300, Git 2.56.1, Node 24.20.0, npm 11.19.0, PHP Laragon 8.1.10, Composer 2.4.1. gh, Docker CLI, Desktop, WSL dan Go tidak ditemukan |
+| Koneksi HTTPS terminal | curl 7 pada github.com, registry.npmjs.org, repo.packagist.org, proxy.golang.org, sum.golang.org, registry-1.docker.io, auth.docker.io dan production.cloudflare.docker.com |
+| Instalasi | npm EACCES dan Composer dry-run curl 7. composer.lock, package-lock.json dan go.sum belum ada. Tidak ada perubahan versi. Lihat [tinjauan kompatibilitas](../architecture/TECH_STACK.md) |
+| Compose | docker info, compose version, config --quiet, up -d --build dan ps tidak dapat dijalankan. Setup berhenti karena Docker CLI tidak tersedia. Daemon dan volume belum dapat diperiksa |
+| Gateway | Tidak ada listener 8080 yang terdeteksi. GET http://localhost:8080/ serta /api/v1/health dan /api/v1/version gagal terhubung. Tidak ada respons HTTP. Angka 000 dari curl bukan status server |
+| Runtime | Tidak ada layanan yang terverifikasi. Tiga endpoint Go, PostgreSQL, Redis, migrasi, worker, scheduler, Reverb, penghentian proses, persistensi, RabbitMQ dan MinIO belum diuji |
+| Statis | node --test scripts/foundation.test.mjs lulus 5/5, termasuk simulasi keluaran Compose. Validasi Composer, pemeriksaan sintaks PHP dan JavaScript, parsing YAML dan nginx -t lokal lulus |
+| Keamanan | Empat .env tetap sama saat setup diulang. git check-ignore mencakup env dan dependensi, ketiga jalur lockfile dapat dilacak. node scripts/audit.mjs memeriksa 95 berkas kandidat, 0 temuan. Audit indeks menunggu staging |
+
+Perubahan memperketat pemeriksaan variabel lingkungan, dependensi, probe dan port. Pengujian tambahan mencakup role dan UTC kedua database, akses dari web ke engine, bahasa dan tema. Semua tes berbasis container dan browser serta build masih tertunda. Tidak ada perubahan sistem, rotasi kredensial atau penghapusan volume. Lanjutkan dari [setup](SETUP.md) dalam sesi berizin setelah Docker dan jaringan tersedia.
+
+## Riwayat audit awal Fase 1
+
+**Status parsial.** Source, template, tes, workflow dan dokumentasi tersedia. Stack belum terpasang dan belum terbukti berjalan. Fase 2 belum dimulai.
+
+## Hasil lokal
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| Workspace | Windows NT 10.0.26300, direktori awal kosong, tidak ada listener 8080 saat inspeksi |
+| Git | 2.56.1, init main berhasil. Git status menunjukkan belum ada commit. Remote -v kosong |
+| GitHub | Halaman publik menunjukkan repo kosong. git ls-remote gagal koneksi 443. Autentikasi belum teruji. gh tidak ditemukan |
+| Origin | git remote add ditolak saat mengunci .git/config. Sandbox membatasi tulis metadata dan menolak eskalasi. Tidak mengubah konfigurasi global |
+| Node | 24.20.0, npm 11.19.0. node --test scripts/foundation.test.mjs lulus 4/4 untuk env, port, SQL dan kontrak statis |
+| PHP | PHP Laragon 8.1.10 memeriksa sintaks 15 file PHP dan artisan. Composer 2.4.1 validate --strict lulus. Runtime lokal tidak memenuhi Laravel 13, pdo_pgsql dan redis tidak aktif |
+| JavaScript | node --check untuk skrip otomasi dan ESLint. Sintaks 18 skrip TypeScript termasuk blok Vue diperiksa setelah penghapusan tipe. Type checking dan kompilasi template masih tertunda |
+| Konfigurasi | JSON terbaca. Symfony YAML membaca 12 layanan, 4 job dan 2 path. Nginx 1.22.0 -t lokal lulus dengan konfigurasi server dalam pembungkus uji |
+| Rahasia | Empat .env dibuat, APP_KEY valid 32 byte, pengulangan tidak mengganti kunci. git check-ignore mengabaikan env dan dependensi, mengizinkan lockfile. Pemindaian kandidat tidak menemukan salinan rahasia lokal atau pola kunci privat. Belum ada staging |
+
+## Kendala dan pemeriksaan tersisa
+
+- npm install --package-lock-only gagal EACCES. composer update --dry-run gagal curl 7 ke Packagist. Go tidak ditemukan. Belum ada composer.lock, package-lock.json atau go.sum. Versi di manifest masih target.
+- docker compose config --quiet, up -d --build dan ps gagal karena executable tidak ditemukan. node scripts/dev.mjs setup berhenti saat spawnSync docker ENOENT. WSL juga tidak terpasang. Tidak ada instalasi sistem.
+- Belum menjalankan migrasi, uji pemilik dan isolasi PostgreSQL, Redis, Reverb, scheduler, worker, browser, endpoint, build image atau tes profil extras. Belum ada layanan yang terverifikasi sehat.
+- Pint, Pest, ESLint, vue-tsc, Vitest, Playwright, build Vite, go fmt, go vet, go test, go build dan GitHub Actions masih menunggu lingkungan yang sesuai.
+
+## Gerbang penyelesaian
+
+Gunakan [panduan setup](SETUP.md) dalam sesi pemilik dengan akses .git, jaringan registry, Docker Compose dan GitHub. Verifikasi kembali origin serta riwayat sebelum sinkronisasi. Jalankan setup dan seluruh audit termasuk konektivitas langsung. Catat versi aktual, hasil dan perubahan. Tinjau staged diff beserta lockfile dan rahasia sebelum commit, push main dan pembandingan hash remote. Belum ada hash atau push. Tunggu persetujuan eksplisit sebelum Fase 2.

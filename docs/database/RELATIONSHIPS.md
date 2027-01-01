@@ -41,6 +41,11 @@ Relasi tokenable Sanctum dan sessions.user_id bersifat logis. Identitas agregat 
 - `departments` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `outbox_events` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `outbox_events` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
+- `production_calendar_events` → `users` melalui `FOREIGN KEY (archived_by) REFERENCES users(id)`
+- `production_calendar_events` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
+- `production_calendar_events` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `production_calendar_events` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
+- `production_calendar_events` → `production_phases` melalui `FOREIGN KEY (workspace_id, project_id, production_phase_id) REFERENCES production_phases(workspace_id, project_id, id) ON DELETE SET NULL`
 - `production_phases` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `production_phases` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
 - `project_members` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
@@ -51,6 +56,9 @@ Relasi tokenable Sanctum dan sessions.user_id bersifat logis. Identitas agregat 
 - `project_milestones` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `project_milestones` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
 - `project_milestones` → `production_phases` melalui `FOREIGN KEY (workspace_id, project_id, production_phase_id) REFERENCES production_phases(workspace_id, project_id, id)`
+- `project_schedule_settings` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `project_schedule_settings` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
+- `project_schedule_settings` → `working_calendars` melalui `FOREIGN KEY (workspace_id, working_calendar_id) REFERENCES working_calendars(workspace_id, id)`
 - `project_settings` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `project_settings` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
 - `project_status_histories` → `workspace_members` melalui `FOREIGN KEY (workspace_id, changed_by) REFERENCES workspace_members(workspace_id, user_id)`
@@ -67,6 +75,13 @@ Relasi tokenable Sanctum dan sessions.user_id bersifat logis. Identitas agregat 
 - `role_permissions` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `role_permissions` → `roles` melalui `FOREIGN KEY (workspace_id, role_id) REFERENCES roles(workspace_id, id)`
 - `roles` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `schedule_baseline_items` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `schedule_baseline_items` → `schedule_baselines` melalui `FOREIGN KEY (workspace_id, project_id, baseline_id) REFERENCES schedule_baselines(workspace_id, project_id, id) ON DELETE CASCADE`
+- `schedule_baseline_items` → `tasks` melalui `FOREIGN KEY (workspace_id, project_id, task_id) REFERENCES tasks(workspace_id, project_id, id)`
+- `schedule_baselines` → `users` melalui `FOREIGN KEY (archived_by) REFERENCES users(id)`
+- `schedule_baselines` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
+- `schedule_baselines` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `schedule_baselines` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
 - `task_assignees` → `users` melalui `FOREIGN KEY (assigned_by) REFERENCES users(id)`
 - `task_assignees` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `task_assignees` → `crew_assignments` melalui `FOREIGN KEY (workspace_id, project_id, crew_assignment_id) REFERENCES crew_assignments(workspace_id, project_id, id) ON DELETE CASCADE`
@@ -111,6 +126,11 @@ Relasi tokenable Sanctum dan sessions.user_id bersifat logis. Identitas agregat 
 - `tasks` → `task_statuses` melalui `FOREIGN KEY (workspace_id, project_id, status_id) REFERENCES task_statuses(workspace_id, project_id, id)`
 - `tasks` → `task_workflows` melalui `FOREIGN KEY (workspace_id, project_id, workflow_id) REFERENCES task_workflows(workspace_id, project_id, id)`
 - `user_profiles` → `users` melalui `FOREIGN KEY (user_id) REFERENCES users(id)`
+- `working_calendar_exceptions` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `working_calendar_exceptions` → `working_calendars` melalui `FOREIGN KEY (workspace_id, working_calendar_id) REFERENCES working_calendars(workspace_id, id) ON DELETE CASCADE`
+- `working_calendars` → `users` melalui `FOREIGN KEY (archived_by) REFERENCES users(id)`
+- `working_calendars` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
+- `working_calendars` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `workspace_invitations` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `workspace_invitations` → `workspace_members` melalui `FOREIGN KEY (workspace_id, invited_by) REFERENCES workspace_members(workspace_id, user_id)`
 - `workspace_invitations` → `roles` melalui `FOREIGN KEY (workspace_id, role_id) REFERENCES roles(workspace_id, id)`

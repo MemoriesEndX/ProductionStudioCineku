@@ -1,5 +1,14 @@
 # Changelog
 
+## Fase 8 — belum dirilis
+
+- Mengimplementasikan modul **Production Timeline, Gantt Chart, Calendar & Scheduling Engine** multi-tenant (`feat/phase-8-production-timeline-scheduling`):
+  - Migrasi maju `2027_01_06_000001_phase8_scheduling` menambah 6 tabel (`working_calendars`, `working_calendar_exceptions`, `project_schedule_settings`, `production_calendar_events`, `schedule_baselines`, `schedule_baseline_items`), memperluas `tasks` (`scheduling_mode`, `duration_days`, `is_milestone`), serta memperluas constraint `audit_logs`/`activity_logs`.
+  - Layanan domain penjadwalan: `WorkingCalendarService` (aritmetika hari kerja inklusif, libur/hari syuting khusus, batas tahun kabisat & zona waktu), `CriticalPathService` (Kahn topological sort, fail-closed, ES/EF/LS/LF, float, deteksi unscheduled), dan `ScheduleService` (preview non-persisten, apply atomik dengan `expected_schedule_version` `409`, deteksi konflik ramah-privasi, baseline snapshot & varians).
+  - 23 route API Laravel baru di bawah `/api/v1/workspaces/{workspace}/working-calendars*`, `calendar*`, dan `projects/{project}/timeline` + `schedule/*`.
+  - Antarmuka Vue 3 lazy-loaded tanpa dependensi grafik eksternal: `ProjectGanttPage`, `ProjectTimelinePage`, `ProductionCalendarPage`, `ScheduleBaselinesPage`, `WorkingCalendarsPage`, tab Gantt di `ProjectShellLayout`, aktivasi navigasi Kalender, dan paritas lokalisasi `id-ID`/`en-US`.
+  - Dokumentasi `docs/scheduling/README.md`, kontrak OpenAPI, `SchedulingTest` (Pest), helper Vitest, dan `phase8-scheduling.spec.ts` (Playwright terisolasi).
+
 ## Fase 7 — belum dirilis
 
 - Mengimplementasikan modul **Task Management & Kanban Board** multi-tenant (`feat/phase-7-task-management-kanban`):

@@ -32,7 +32,10 @@
     "close": "Close",
     "cancel": "Cancel",
     "confirm": "Confirm",
+    "error": "Something went wrong",
     "errorTitle": "Something went wrong",
+    "refresh": "Refresh",
+    "add": "Add",
     "pageOf": "Page {page} of {total}",
     "prev": "Previous",
     "previous": "Previous",
@@ -703,6 +706,90 @@
       "archived": "Task archived.",
       "restored": "Task restored.",
       "statusAdded": "Workflow status added."
+    }
+  },
+  "scheduling": {
+    "tabs": {
+      "timeline": "Timeline",
+      "gantt": "Gantt",
+      "baselines": "Baselines"
+    },
+    "zoom": {
+      "day": "Day",
+      "week": "Week",
+      "month": "Month"
+    },
+    "summary": {
+      "calculatedFinish": "Calculated Finish",
+      "criticalTasks": "Critical Tasks",
+      "unscheduled": "Unscheduled",
+      "conflicts": "Conflicts"
+    },
+    "gantt": {
+      "title": "Project Gantt Schedule",
+      "subtitle": "Track critical path, task dependencies, and schedule conflicts.",
+      "criticalOnly": "Critical Path",
+      "previewApply": "Preview & Apply",
+      "taskColumn": "Task",
+      "criticalBadge": "Critical",
+      "float": "Float",
+      "unscheduled": "Missing dates or duration",
+      "empty": "No tasks to display."
+    },
+    "timeline": {
+      "title": "Production Timeline",
+      "subtitle": "Chronological view of production phases, milestones, and tasks."
+    },
+    "conflicts": {
+      "title": "Schedule Conflicts"
+    },
+    "preview": {
+      "title": "Automatic Schedule Preview",
+      "subtitle": "Current schedule version: v{version}. Review changes before applying.",
+      "noChanges": "All scheduled tasks already satisfy dependencies and working calendar rules.",
+      "current": "Current",
+      "proposed": "Proposed",
+      "confirmApply": "Apply Schedule"
+    },
+    "editor": {
+      "startDate": "Start Date",
+      "dueDate": "Due Date",
+      "durationDays": "Duration (working days)"
+    },
+    "baselines": {
+      "title": "Baselines & Variance",
+      "subtitle": "Compare saved schedule snapshots against current task dates.",
+      "namePlaceholder": "Baseline name...",
+      "create": "Save Baseline",
+      "empty": "No baselines saved yet.",
+      "ahead": "Ahead",
+      "onTrack": "On Track",
+      "delayed": "Delayed",
+      "baselineFinish": "Baseline Finish",
+      "currentFinish": "Current Finish",
+      "varianceDays": "Variance"
+    },
+    "calendar": {
+      "title": "Production Calendar",
+      "subtitle": "Unified schedule of studio events, tasks, and milestones.",
+      "newEvent": "New Event",
+      "eventTitle": "Event title",
+      "location": "Location (optional)",
+      "events": "Production Events",
+      "tasks": "Due Tasks",
+      "milestones": "Milestones",
+      "emptyEvents": "No events this month.",
+      "emptyTasks": "No due tasks this month.",
+      "emptyMilestones": "No milestones this month."
+    },
+    "calendars": {
+      "title": "Working Calendars",
+      "subtitle": "Manage studio working days, holidays, and special shooting days.",
+      "exceptionName": "Exception name..."
+    },
+    "toasts": {
+      "applied": "Schedule changes applied.",
+      "datesSaved": "Task dates updated."
     }
   }
 }

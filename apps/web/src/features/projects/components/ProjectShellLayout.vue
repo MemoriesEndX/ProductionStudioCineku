@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import {
   Activity,
   ArrowLeft,
+  CalendarRange,
   CheckSquare,
   GitBranch,
   LayoutDashboard,
@@ -51,6 +52,9 @@ const tabs = computed(() => {
     { id: 'milestones', to: `${base}/milestones`, label: t('projects.nav.milestones'), icon: CheckSquare },
     ...(studio.current?.permissions.includes('tasks.view')
       ? [{ id: 'tasks', to: `${base}/tasks`, label: t('nav.tasks'), icon: CheckSquare }]
+      : []),
+    ...(studio.current?.permissions.includes('schedules.view')
+      ? [{ id: 'gantt', to: `${base}/gantt`, label: t('scheduling.tabs.gantt'), icon: CalendarRange }]
       : []),
     { id: 'members', to: `${base}/members`, label: t('projects.nav.members'), icon: Users },
     ...(studio.current?.permissions.includes('crew.view')

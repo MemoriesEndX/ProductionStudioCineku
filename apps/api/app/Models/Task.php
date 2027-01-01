@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\SchedulingMode;
 use App\Enums\TaskPriority;
 use App\Models\Concerns\InWorkspace;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -26,10 +27,16 @@ class Task extends Model
         'milestone_id',
         'start_date',
         'due_date',
+        'scheduling_mode',
+        'duration_days',
+        'is_milestone',
     ];
 
     protected $casts = [
         'priority' => TaskPriority::class,
+        'scheduling_mode' => SchedulingMode::class,
+        'duration_days' => 'integer',
+        'is_milestone' => 'boolean',
         'task_number' => 'integer',
         'position' => 'integer',
         'version' => 'integer',

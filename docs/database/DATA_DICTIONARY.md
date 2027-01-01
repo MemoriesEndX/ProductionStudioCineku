@@ -224,6 +224,24 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | personal_access_tokens | expires_at | `timestamp(0) without time zone` | Tidak | `—` | Rahasia |
 | personal_access_tokens | created_at | `timestamp(0) without time zone` | Tidak | `—` | Rahasia |
 | personal_access_tokens | updated_at | `timestamp(0) without time zone` | Tidak | `—` | Rahasia |
+| production_calendar_events | id | `uuid` | Ya | `—` | Rahasia |
+| production_calendar_events | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| production_calendar_events | project_id | `uuid` | Tidak | `—` | Rahasia |
+| production_calendar_events | production_phase_id | `uuid` | Tidak | `—` | Rahasia |
+| production_calendar_events | title | `text` | Ya | `—` | Rahasia |
+| production_calendar_events | description | `text` | Tidak | `—` | Rahasia |
+| production_calendar_events | category | `text` | Ya | `'meeting'::text` | Rahasia |
+| production_calendar_events | starts_at | `timestamp with time zone` | Ya | `—` | Rahasia |
+| production_calendar_events | ends_at | `timestamp with time zone` | Ya | `—` | Rahasia |
+| production_calendar_events | is_all_day | `boolean` | Ya | `false` | Rahasia |
+| production_calendar_events | timezone | `text` | Ya | `'Asia/Jakarta'::text` | Rahasia |
+| production_calendar_events | location | `text` | Tidak | `—` | Rahasia |
+| production_calendar_events | status | `text` | Ya | `'scheduled'::text` | Rahasia |
+| production_calendar_events | archived_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| production_calendar_events | archived_by | `bigint` | Tidak | `—` | Rahasia |
+| production_calendar_events | created_by | `bigint` | Ya | `—` | Pribadi |
+| production_calendar_events | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| production_calendar_events | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | production_phases | id | `uuid` | Ya | `—` | Rahasia |
 | production_phases | workspace_id | `uuid` | Ya | `—` | Rahasia |
 | production_phases | project_id | `uuid` | Ya | `—` | Rahasia |
@@ -261,6 +279,15 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | project_milestones | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | project_milestones | assigned_project_member_id | `uuid` | Tidak | `—` | Rahasia |
 | project_milestones | completed_by | `bigint` | Tidak | `—` | Rahasia |
+| project_schedule_settings | id | `uuid` | Ya | `—` | Rahasia |
+| project_schedule_settings | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| project_schedule_settings | project_id | `uuid` | Ya | `—` | Rahasia |
+| project_schedule_settings | working_calendar_id | `uuid` | Tidak | `—` | Rahasia |
+| project_schedule_settings | default_mode | `text` | Ya | `'manual'::text` | Rahasia |
+| project_schedule_settings | schedule_version | `integer` | Ya | `1` | Rahasia |
+| project_schedule_settings | enforce_project_bounds | `boolean` | Ya | `false` | Rahasia |
+| project_schedule_settings | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| project_schedule_settings | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | project_settings | id | `uuid` | Ya | `—` | Rahasia |
 | project_settings | workspace_id | `uuid` | Ya | `—` | Rahasia |
 | project_settings | project_id | `uuid` | Ya | `—` | Rahasia |
@@ -333,6 +360,31 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | roles | is_template | `boolean` | Ya | `false` | Rahasia |
 | roles | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | roles | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| schedule_baseline_items | id | `uuid` | Ya | `—` | Rahasia |
+| schedule_baseline_items | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| schedule_baseline_items | project_id | `uuid` | Ya | `—` | Rahasia |
+| schedule_baseline_items | baseline_id | `uuid` | Ya | `—` | Rahasia |
+| schedule_baseline_items | task_id | `uuid` | Ya | `—` | Rahasia |
+| schedule_baseline_items | task_code | `text` | Ya | `—` | Rahasia |
+| schedule_baseline_items | title | `text` | Ya | `—` | Rahasia |
+| schedule_baseline_items | planned_start | `date` | Tidak | `—` | Rahasia |
+| schedule_baseline_items | planned_finish | `date` | Tidak | `—` | Rahasia |
+| schedule_baseline_items | duration_days | `integer` | Tidak | `—` | Rahasia |
+| schedule_baseline_items | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| schedule_baseline_items | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| schedule_baselines | id | `uuid` | Ya | `—` | Rahasia |
+| schedule_baselines | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| schedule_baselines | project_id | `uuid` | Ya | `—` | Rahasia |
+| schedule_baselines | name | `text` | Ya | `—` | Rahasia |
+| schedule_baselines | description | `text` | Tidak | `—` | Rahasia |
+| schedule_baselines | schedule_version | `integer` | Ya | `—` | Rahasia |
+| schedule_baselines | calculated_finish | `date` | Tidak | `—` | Rahasia |
+| schedule_baselines | calendar_snapshot | `jsonb` | Ya | `'{}'::jsonb` | Rahasia |
+| schedule_baselines | created_by | `bigint` | Ya | `—` | Pribadi |
+| schedule_baselines | archived_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| schedule_baselines | archived_by | `bigint` | Tidak | `—` | Rahasia |
+| schedule_baselines | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| schedule_baselines | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | sessions | id | `character varying(255)` | Ya | `—` | Terbatas |
 | sessions | user_id | `bigint` | Tidak | `—` | Terbatas |
 | sessions | ip_address | `character varying(45)` | Tidak | `—` | Terbatas |
@@ -456,6 +508,9 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | tasks | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | tasks | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | tasks | deleted_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| tasks | scheduling_mode | `text` | Ya | `'manual'::text` | Rahasia |
+| tasks | duration_days | `integer` | Tidak | `—` | Rahasia |
+| tasks | is_milestone | `boolean` | Ya | `false` | Rahasia |
 | user_profiles | id | `uuid` | Ya | `—` | Pribadi |
 | user_profiles | user_id | `bigint` | Ya | `—` | Pribadi |
 | user_profiles | display_name | `character varying(120)` | Ya | `—` | Pribadi |
@@ -474,6 +529,25 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | users | updated_at | `timestamp(0) without time zone` | Tidak | `—` | Pribadi |
 | users | status | `text` | Ya | `'active'::text` | Pribadi |
 | users | session_version | `bigint` | Ya | `1` | Pribadi |
+| working_calendar_exceptions | id | `uuid` | Ya | `—` | Rahasia |
+| working_calendar_exceptions | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| working_calendar_exceptions | working_calendar_id | `uuid` | Ya | `—` | Rahasia |
+| working_calendar_exceptions | exception_date | `date` | Ya | `—` | Rahasia |
+| working_calendar_exceptions | exception_type | `text` | Ya | `—` | Rahasia |
+| working_calendar_exceptions | name | `text` | Ya | `—` | Rahasia |
+| working_calendar_exceptions | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| working_calendar_exceptions | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| working_calendars | id | `uuid` | Ya | `—` | Rahasia |
+| working_calendars | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| working_calendars | name | `text` | Ya | `—` | Rahasia |
+| working_calendars | timezone | `text` | Ya | `'Asia/Jakarta'::text` | Rahasia |
+| working_calendars | working_days | `jsonb` | Ya | `'[1, 2, 3, 4, 5]'::jsonb` | Rahasia |
+| working_calendars | is_default | `boolean` | Ya | `false` | Rahasia |
+| working_calendars | archived_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| working_calendars | archived_by | `bigint` | Tidak | `—` | Rahasia |
+| working_calendars | created_by | `bigint` | Ya | `—` | Pribadi |
+| working_calendars | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| working_calendars | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | workspace_invitations | id | `uuid` | Ya | `—` | Pribadi |
 | workspace_invitations | workspace_id | `uuid` | Ya | `—` | Pribadi |
 | workspace_invitations | email | `text` | Ya | `—` | Pribadi |

@@ -32,7 +32,10 @@
     "close": "Tutup",
     "cancel": "Batal",
     "confirm": "Konfirmasi",
+    "error": "Terjadi kesalahan",
     "errorTitle": "Terjadi kesalahan",
+    "refresh": "Muat ulang",
+    "add": "Tambah",
     "pageOf": "Halaman {page} dari {total}",
     "prev": "Sebelumnya",
     "previous": "Sebelumnya",
@@ -703,6 +706,90 @@
       "archived": "Tugas diarsipkan.",
       "restored": "Tugas dipulihkan.",
       "statusAdded": "Status alur kerja ditambahkan."
+    }
+  },
+  "scheduling": {
+    "tabs": {
+      "timeline": "Linimasa",
+      "gantt": "Gantt",
+      "baselines": "Baseline"
+    },
+    "zoom": {
+      "day": "Hari",
+      "week": "Minggu",
+      "month": "Bulan"
+    },
+    "summary": {
+      "calculatedFinish": "Perkiraan Selesai",
+      "criticalTasks": "Tugas Kritis",
+      "unscheduled": "Belum Dijadwalkan",
+      "conflicts": "Konflik Jadwal"
+    },
+    "gantt": {
+      "title": "Jadwal Gantt Proyek",
+      "subtitle": "Pantau jalur kritis, dependensi tugas, dan konflik jadwal secara waktu nyata.",
+      "criticalOnly": "Jalur Kritis",
+      "previewApply": "Pratinjau & Terapkan",
+      "taskColumn": "Tugas",
+      "criticalBadge": "Kritis",
+      "float": "Sisa Waktu",
+      "unscheduled": "Belum memiliki tanggal atau durasi",
+      "empty": "Belum ada tugas yang ditampilkan."
+    },
+    "timeline": {
+      "title": "Linimasa Produksi",
+      "subtitle": "Urutan kronologis fase produksi, tonggak, dan tugas proyek."
+    },
+    "conflicts": {
+      "title": "Konflik Jadwal"
+    },
+    "preview": {
+      "title": "Pratinjau Penjadwalan Otomatis",
+      "subtitle": "Versi jadwal saat ini: v{version}. Periksa perubahan sebelum menerapkan.",
+      "noChanges": "Semua tugas terjadwal sudah konsisten dengan dependensi dan kalender kerja.",
+      "current": "Saat Ini",
+      "proposed": "Usulan",
+      "confirmApply": "Terapkan Jadwal"
+    },
+    "editor": {
+      "startDate": "Tanggal Mulai",
+      "dueDate": "Tanggal Selesai",
+      "durationDays": "Durasi (hari kerja)"
+    },
+    "baselines": {
+      "title": "Baseline & Varians Jadwal",
+      "subtitle": "Bandingkan rencana awal dengan tanggal tugas saat ini.",
+      "namePlaceholder": "Nama baseline...",
+      "create": "Simpan Baseline",
+      "empty": "Belum ada baseline tersimpan.",
+      "ahead": "Lebih Cepat",
+      "onTrack": "Sesuai",
+      "delayed": "Terlambat",
+      "baselineFinish": "Selesai Baseline",
+      "currentFinish": "Selesai Saat Ini",
+      "varianceDays": "Varians"
+    },
+    "calendar": {
+      "title": "Kalender Produksi",
+      "subtitle": "Agenda terpadu untuk acara studio, tugas, dan tonggak proyek.",
+      "newEvent": "Acara Baru",
+      "eventTitle": "Judul acara",
+      "location": "Lokasi (opsional)",
+      "events": "Acara Produksi",
+      "tasks": "Tugas Jatuh Tempo",
+      "milestones": "Tonggak",
+      "emptyEvents": "Tidak ada acara pada bulan ini.",
+      "emptyTasks": "Tidak ada tugas pada bulan ini.",
+      "emptyMilestones": "Tidak ada tonggak pada bulan ini."
+    },
+    "calendars": {
+      "title": "Kalender Kerja",
+      "subtitle": "Kelola hari kerja studio dan pengecualian hari libur atau syuting khusus.",
+      "exceptionName": "Nama pengecualian..."
+    },
+    "toasts": {
+      "applied": "Perubahan jadwal berhasil diterapkan.",
+      "datesSaved": "Tanggal tugas diperbarui."
     }
   }
 }

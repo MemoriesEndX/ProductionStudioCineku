@@ -17,8 +17,8 @@ CONSTRAINT account_events_user_id_fkey FOREIGN KEY (user_id) REFERENCES users(id
 ```sql
 CONSTRAINT activity_logs_action_check CHECK ((action = ANY (ARRAY['created'::text, 'updated'::text, 'deleted'::text, 'restored'::text, 'assigned'::text, 'revoked'::text])))
 CONSTRAINT activity_logs_entity_id_check CHECK ((entity_id ~ '^([0-9]{1,19}|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})$'::text))
-CONSTRAINT activity_logs_entity_type_check CHECK ((entity_type = ANY (ARRAY['workspace'::text, 'project'::text, 'member'::text, 'role'::text, 'invitation'::text, 'milestone'::text, 'user'::text, 'phase'::text, 'tag'::text, 'crew'::text, 'department'::text, 'position'::text, 'assignment'::text, 'availability'::text, 'rate'::text, 'contract'::text, 'task'::text, 'workflow'::text, 'comment'::text, 'label'::text])))
-CONSTRAINT activity_logs_event_name_check CHECK ((event_name = ANY (ARRAY['workspace.created'::text, 'workspace.updated'::text, 'ownership.transferred'::text, 'invitation.created'::text, 'invitation.resent'::text, 'invitation.revoked'::text, 'invitation.accepted'::text, 'membership.updated'::text, 'membership.removed'::text, 'roles.assigned'::text, 'project.created'::text, 'project.updated'::text, 'project.status_changed'::text, 'project.lifecycle_changed'::text, 'project.archived'::text, 'project.restored'::text, 'project.settings_updated'::text, 'project.member_assigned'::text, 'project.member_updated'::text, 'project.member_removed'::text, 'phase.created'::text, 'phase.updated'::text, 'phase.reordered'::text, 'phase.deleted'::text, 'milestone.created'::text, 'milestone.updated'::text, 'milestone.completed'::text, 'milestone.reopened'::text, 'milestone.deleted'::text, 'project.tags_updated'::text, 'crew.created'::text, 'crew.updated'::text, 'crew.archived'::text, 'crew.restored'::text, 'crew.linked'::text, 'department.created'::text, 'department.updated'::text, 'department.archived'::text, 'department.restored'::text, 'position.created'::text, 'position.updated'::text, 'position.archived'::text, 'position.restored'::text, 'assignment.created'::text, 'assignment.updated'::text, 'assignment.status_changed'::text, 'assignment.cancelled'::text, 'department.leadership_changed'::text, 'availability.created'::text, 'availability.updated'::text, 'availability.deleted'::text, 'availability.conflict_overridden'::text, 'rate.created'::text, 'rate.updated'::text, 'rate.archived'::text, 'contract.created'::text, 'contract.updated'::text, 'task.created'::text, 'task.updated'::text, 'task.moved'::text, 'task.status_changed'::text, 'task.assigned'::text, 'task.unassigned'::text, 'task.archived'::text, 'task.restored'::text, 'task.dependency_added'::text, 'task.dependency_removed'::text, 'task.dependency_overridden'::text, 'workflow.status_created'::text, 'workflow.status_updated'::text, 'workflow.reordered'::text, 'workflow.status_archived'::text, 'workflow.status_restored'::text, 'comment.created'::text, 'comment.updated'::text, 'comment.deleted'::text])))
+CONSTRAINT activity_logs_entity_type_check CHECK ((entity_type = ANY (ARRAY['workspace'::text, 'project'::text, 'member'::text, 'role'::text, 'invitation'::text, 'milestone'::text, 'user'::text, 'phase'::text, 'tag'::text, 'crew'::text, 'department'::text, 'position'::text, 'assignment'::text, 'availability'::text, 'rate'::text, 'contract'::text, 'task'::text, 'workflow'::text, 'comment'::text, 'label'::text, 'schedule'::text, 'calendar'::text, 'baseline'::text])))
+CONSTRAINT activity_logs_event_name_check CHECK ((event_name = ANY (ARRAY['workspace.created'::text, 'workspace.updated'::text, 'ownership.transferred'::text, 'invitation.created'::text, 'invitation.resent'::text, 'invitation.revoked'::text, 'invitation.accepted'::text, 'membership.updated'::text, 'membership.removed'::text, 'roles.assigned'::text, 'project.created'::text, 'project.updated'::text, 'project.status_changed'::text, 'project.lifecycle_changed'::text, 'project.archived'::text, 'project.restored'::text, 'project.settings_updated'::text, 'project.member_assigned'::text, 'project.member_updated'::text, 'project.member_removed'::text, 'phase.created'::text, 'phase.updated'::text, 'phase.reordered'::text, 'phase.deleted'::text, 'milestone.created'::text, 'milestone.updated'::text, 'milestone.completed'::text, 'milestone.reopened'::text, 'milestone.deleted'::text, 'project.tags_updated'::text, 'crew.created'::text, 'crew.updated'::text, 'crew.archived'::text, 'crew.restored'::text, 'crew.linked'::text, 'department.created'::text, 'department.updated'::text, 'department.archived'::text, 'department.restored'::text, 'position.created'::text, 'position.updated'::text, 'position.archived'::text, 'position.restored'::text, 'assignment.created'::text, 'assignment.updated'::text, 'assignment.status_changed'::text, 'assignment.cancelled'::text, 'department.leadership_changed'::text, 'availability.created'::text, 'availability.updated'::text, 'availability.deleted'::text, 'availability.conflict_overridden'::text, 'rate.created'::text, 'rate.updated'::text, 'rate.archived'::text, 'contract.created'::text, 'contract.updated'::text, 'task.created'::text, 'task.updated'::text, 'task.moved'::text, 'task.status_changed'::text, 'task.assigned'::text, 'task.unassigned'::text, 'task.archived'::text, 'task.restored'::text, 'task.dependency_added'::text, 'task.dependency_removed'::text, 'task.dependency_overridden'::text, 'workflow.status_created'::text, 'workflow.status_updated'::text, 'workflow.reordered'::text, 'workflow.status_archived'::text, 'workflow.status_restored'::text, 'comment.created'::text, 'comment.updated'::text, 'comment.deleted'::text, 'schedule.settings_updated'::text, 'schedule.applied'::text, 'calendar.created'::text, 'calendar.updated'::text, 'calendar.archived'::text, 'calendar.event_created'::text, 'calendar.event_updated'::text, 'calendar.event_archived'::text, 'baseline.created'::text, 'baseline.archived'::text])))
 CONSTRAINT activity_logs_metadata_check CHECK (((jsonb_typeof(metadata) = 'object'::text) AND ((metadata - ARRAY['status'::text, 'lifecycle_stage'::text, 'reason'::text, 'count'::text, 'entity_title'::text]) = '{}'::jsonb) AND ((NOT (metadata ? 'status'::text)) OR ((metadata ->> 'status'::text) = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text, 'suspended'::text, 'pending'::text, 'revoked'::text, 'accepted'::text, 'expired'::text, 'left'::text, 'in_progress'::text, 'skipped'::text, 'proposed'::text, 'contacted'::text, 'pending_confirmation'::text, 'confirmed'::text, 'declined'::text, 'available'::text, 'tentative'::text, 'unavailable'::text, 'sent'::text, 'under_review'::text, 'signed'::text, 'terminated'::text])))))
 CONSTRAINT activity_logs_new_values_check CHECK (((jsonb_typeof(new_values) = 'object'::text) AND ((new_values - ARRAY['status'::text, 'lifecycle_stage'::text, 'title'::text, 'visibility'::text, 'responsibility'::text]) = '{}'::jsonb) AND ((NOT (new_values ? 'status'::text)) OR ((new_values ->> 'status'::text) = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text, 'suspended'::text, 'pending'::text, 'revoked'::text, 'accepted'::text, 'expired'::text, 'left'::text, 'in_progress'::text, 'skipped'::text, 'proposed'::text, 'contacted'::text, 'pending_confirmation'::text, 'confirmed'::text, 'declined'::text, 'available'::text, 'tentative'::text, 'unavailable'::text, 'sent'::text, 'under_review'::text, 'signed'::text, 'terminated'::text])))))
 CONSTRAINT activity_logs_pkey PRIMARY KEY (id)
@@ -32,8 +32,8 @@ CONSTRAINT activity_logs_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES
 ```sql
 CONSTRAINT audit_logs_action_check CHECK ((action = ANY (ARRAY['created'::text, 'updated'::text, 'deleted'::text, 'restored'::text, 'assigned'::text, 'revoked'::text])))
 CONSTRAINT audit_logs_entity_id_check CHECK ((entity_id ~ '^([0-9]{1,19}|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})$'::text))
-CONSTRAINT audit_logs_entity_type_check CHECK ((entity_type = ANY (ARRAY['workspace'::text, 'project'::text, 'member'::text, 'role'::text, 'invitation'::text, 'milestone'::text, 'user'::text, 'phase'::text, 'tag'::text, 'crew'::text, 'department'::text, 'position'::text, 'assignment'::text, 'availability'::text, 'rate'::text, 'contract'::text, 'task'::text, 'workflow'::text, 'comment'::text, 'label'::text])))
-CONSTRAINT audit_logs_event_name_check CHECK ((event_name = ANY (ARRAY['workspace.created'::text, 'workspace.updated'::text, 'ownership.transferred'::text, 'invitation.created'::text, 'invitation.resent'::text, 'invitation.revoked'::text, 'invitation.accepted'::text, 'membership.updated'::text, 'membership.removed'::text, 'roles.assigned'::text, 'project.created'::text, 'project.updated'::text, 'project.status_changed'::text, 'project.lifecycle_changed'::text, 'project.archived'::text, 'project.restored'::text, 'project.settings_updated'::text, 'project.member_assigned'::text, 'project.member_updated'::text, 'project.member_removed'::text, 'phase.created'::text, 'phase.updated'::text, 'phase.reordered'::text, 'phase.deleted'::text, 'milestone.created'::text, 'milestone.updated'::text, 'milestone.completed'::text, 'milestone.reopened'::text, 'milestone.deleted'::text, 'project.tags_updated'::text, 'crew.created'::text, 'crew.updated'::text, 'crew.archived'::text, 'crew.restored'::text, 'crew.linked'::text, 'department.created'::text, 'department.updated'::text, 'department.archived'::text, 'department.restored'::text, 'position.created'::text, 'position.updated'::text, 'position.archived'::text, 'position.restored'::text, 'assignment.created'::text, 'assignment.updated'::text, 'assignment.status_changed'::text, 'assignment.cancelled'::text, 'department.leadership_changed'::text, 'availability.created'::text, 'availability.updated'::text, 'availability.deleted'::text, 'availability.conflict_overridden'::text, 'rate.created'::text, 'rate.updated'::text, 'rate.archived'::text, 'contract.created'::text, 'contract.updated'::text, 'task.created'::text, 'task.updated'::text, 'task.moved'::text, 'task.status_changed'::text, 'task.assigned'::text, 'task.unassigned'::text, 'task.archived'::text, 'task.restored'::text, 'task.dependency_added'::text, 'task.dependency_removed'::text, 'task.dependency_overridden'::text, 'workflow.status_created'::text, 'workflow.status_updated'::text, 'workflow.reordered'::text, 'workflow.status_archived'::text, 'workflow.status_restored'::text, 'comment.created'::text, 'comment.updated'::text, 'comment.deleted'::text])))
+CONSTRAINT audit_logs_entity_type_check CHECK ((entity_type = ANY (ARRAY['workspace'::text, 'project'::text, 'member'::text, 'role'::text, 'invitation'::text, 'milestone'::text, 'user'::text, 'phase'::text, 'tag'::text, 'crew'::text, 'department'::text, 'position'::text, 'assignment'::text, 'availability'::text, 'rate'::text, 'contract'::text, 'task'::text, 'workflow'::text, 'comment'::text, 'label'::text, 'schedule'::text, 'calendar'::text, 'baseline'::text])))
+CONSTRAINT audit_logs_event_name_check CHECK ((event_name = ANY (ARRAY['workspace.created'::text, 'workspace.updated'::text, 'ownership.transferred'::text, 'invitation.created'::text, 'invitation.resent'::text, 'invitation.revoked'::text, 'invitation.accepted'::text, 'membership.updated'::text, 'membership.removed'::text, 'roles.assigned'::text, 'project.created'::text, 'project.updated'::text, 'project.status_changed'::text, 'project.lifecycle_changed'::text, 'project.archived'::text, 'project.restored'::text, 'project.settings_updated'::text, 'project.member_assigned'::text, 'project.member_updated'::text, 'project.member_removed'::text, 'phase.created'::text, 'phase.updated'::text, 'phase.reordered'::text, 'phase.deleted'::text, 'milestone.created'::text, 'milestone.updated'::text, 'milestone.completed'::text, 'milestone.reopened'::text, 'milestone.deleted'::text, 'project.tags_updated'::text, 'crew.created'::text, 'crew.updated'::text, 'crew.archived'::text, 'crew.restored'::text, 'crew.linked'::text, 'department.created'::text, 'department.updated'::text, 'department.archived'::text, 'department.restored'::text, 'position.created'::text, 'position.updated'::text, 'position.archived'::text, 'position.restored'::text, 'assignment.created'::text, 'assignment.updated'::text, 'assignment.status_changed'::text, 'assignment.cancelled'::text, 'department.leadership_changed'::text, 'availability.created'::text, 'availability.updated'::text, 'availability.deleted'::text, 'availability.conflict_overridden'::text, 'rate.created'::text, 'rate.updated'::text, 'rate.archived'::text, 'contract.created'::text, 'contract.updated'::text, 'task.created'::text, 'task.updated'::text, 'task.moved'::text, 'task.status_changed'::text, 'task.assigned'::text, 'task.unassigned'::text, 'task.archived'::text, 'task.restored'::text, 'task.dependency_added'::text, 'task.dependency_removed'::text, 'task.dependency_overridden'::text, 'workflow.status_created'::text, 'workflow.status_updated'::text, 'workflow.reordered'::text, 'workflow.status_archived'::text, 'workflow.status_restored'::text, 'comment.created'::text, 'comment.updated'::text, 'comment.deleted'::text, 'schedule.settings_updated'::text, 'schedule.applied'::text, 'calendar.created'::text, 'calendar.updated'::text, 'calendar.archived'::text, 'calendar.event_created'::text, 'calendar.event_updated'::text, 'calendar.event_archived'::text, 'baseline.created'::text, 'baseline.archived'::text])))
 CONSTRAINT audit_logs_metadata_check CHECK (((jsonb_typeof(metadata) = 'object'::text) AND ((metadata - ARRAY['status'::text, 'lifecycle_stage'::text, 'reason'::text, 'count'::text, 'entity_title'::text]) = '{}'::jsonb) AND ((NOT (metadata ? 'status'::text)) OR ((metadata ->> 'status'::text) = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text, 'suspended'::text, 'pending'::text, 'revoked'::text, 'accepted'::text, 'expired'::text, 'left'::text, 'in_progress'::text, 'skipped'::text, 'proposed'::text, 'contacted'::text, 'pending_confirmation'::text, 'confirmed'::text, 'declined'::text, 'available'::text, 'tentative'::text, 'unavailable'::text, 'sent'::text, 'under_review'::text, 'signed'::text, 'terminated'::text])))))
 CONSTRAINT audit_logs_new_values_check CHECK (((jsonb_typeof(new_values) = 'object'::text) AND ((new_values - ARRAY['status'::text, 'lifecycle_stage'::text, 'title'::text, 'visibility'::text, 'responsibility'::text]) = '{}'::jsonb) AND ((NOT (new_values ? 'status'::text)) OR ((new_values ->> 'status'::text) = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text, 'suspended'::text, 'pending'::text, 'revoked'::text, 'accepted'::text, 'expired'::text, 'left'::text, 'in_progress'::text, 'skipped'::text, 'proposed'::text, 'contacted'::text, 'pending_confirmation'::text, 'confirmed'::text, 'declined'::text, 'available'::text, 'tentative'::text, 'unavailable'::text, 'sent'::text, 'under_review'::text, 'signed'::text, 'terminated'::text])))))
 CONSTRAINT audit_logs_pkey PRIMARY KEY (id)
@@ -222,6 +222,22 @@ CONSTRAINT personal_access_tokens_pkey PRIMARY KEY (id)
 CONSTRAINT personal_access_tokens_token_unique UNIQUE (token)
 ```
 
+### production_calendar_events
+
+```sql
+CONSTRAINT production_calendar_events_archived_by_fkey FOREIGN KEY (archived_by) REFERENCES users(id)
+CONSTRAINT production_calendar_events_category_check CHECK ((category = ANY (ARRAY['meeting'::text, 'casting'::text, 'rehearsal'::text, 'scouting'::text, 'equipment'::text, 'production'::text, 'review'::text, 'delivery'::text, 'other'::text])))
+CONSTRAINT production_calendar_events_check CHECK ((ends_at > starts_at))
+CONSTRAINT production_calendar_events_created_by_fkey FOREIGN KEY (created_by) REFERENCES users(id)
+CONSTRAINT production_calendar_events_pkey PRIMARY KEY (id)
+CONSTRAINT production_calendar_events_status_check CHECK ((status = ANY (ARRAY['scheduled'::text, 'completed'::text, 'cancelled'::text])))
+CONSTRAINT production_calendar_events_title_check CHECK ((btrim(title) <> ''::text))
+CONSTRAINT production_calendar_events_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
+CONSTRAINT production_calendar_events_workspace_id_id_key UNIQUE (workspace_id, id)
+CONSTRAINT production_calendar_events_workspace_id_project_id_fkey FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)
+CONSTRAINT production_calendar_events_workspace_id_project_id_product_fkey FOREIGN KEY (workspace_id, project_id, production_phase_id) REFERENCES production_phases(workspace_id, project_id, id) ON DELETE SET NULL
+```
+
 ### production_phases
 
 ```sql
@@ -262,6 +278,18 @@ CONSTRAINT project_milestones_workspace_id_fkey FOREIGN KEY (workspace_id) REFER
 CONSTRAINT project_milestones_workspace_id_project_id_fkey FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)
 CONSTRAINT project_milestones_workspace_id_project_id_production_phas_fkey FOREIGN KEY (workspace_id, project_id, production_phase_id) REFERENCES production_phases(workspace_id, project_id, id)
 CONSTRAINT project_milestones_workspace_project_id_unique UNIQUE (workspace_id, project_id, id)
+```
+
+### project_schedule_settings
+
+```sql
+CONSTRAINT project_schedule_settings_default_mode_check CHECK ((default_mode = ANY (ARRAY['manual'::text, 'automatic'::text])))
+CONSTRAINT project_schedule_settings_pkey PRIMARY KEY (id)
+CONSTRAINT project_schedule_settings_project_id_key UNIQUE (project_id)
+CONSTRAINT project_schedule_settings_schedule_version_check CHECK ((schedule_version >= 1))
+CONSTRAINT project_schedule_settings_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
+CONSTRAINT project_schedule_settings_workspace_id_project_id_fkey FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)
+CONSTRAINT project_schedule_settings_workspace_id_working_calendar_id_fkey FOREIGN KEY (workspace_id, working_calendar_id) REFERENCES working_calendars(workspace_id, id)
 ```
 
 ### project_settings
@@ -350,6 +378,31 @@ CONSTRAINT roles_pkey PRIMARY KEY (id)
 CONSTRAINT roles_workspace_id_code_key UNIQUE (workspace_id, code)
 CONSTRAINT roles_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
 CONSTRAINT roles_workspace_id_id_key UNIQUE (workspace_id, id)
+```
+
+### schedule_baseline_items
+
+```sql
+CONSTRAINT schedule_baseline_items_baseline_id_task_id_key UNIQUE (baseline_id, task_id)
+CONSTRAINT schedule_baseline_items_duration_days_check CHECK (((duration_days IS NULL) OR (duration_days >= 0)))
+CONSTRAINT schedule_baseline_items_pkey PRIMARY KEY (id)
+CONSTRAINT schedule_baseline_items_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
+CONSTRAINT schedule_baseline_items_workspace_id_project_id_baseline_i_fkey FOREIGN KEY (workspace_id, project_id, baseline_id) REFERENCES schedule_baselines(workspace_id, project_id, id) ON DELETE CASCADE
+CONSTRAINT schedule_baseline_items_workspace_id_project_id_task_id_fkey FOREIGN KEY (workspace_id, project_id, task_id) REFERENCES tasks(workspace_id, project_id, id)
+```
+
+### schedule_baselines
+
+```sql
+CONSTRAINT schedule_baselines_archived_by_fkey FOREIGN KEY (archived_by) REFERENCES users(id)
+CONSTRAINT schedule_baselines_calendar_snapshot_check CHECK ((jsonb_typeof(calendar_snapshot) = 'object'::text))
+CONSTRAINT schedule_baselines_created_by_fkey FOREIGN KEY (created_by) REFERENCES users(id)
+CONSTRAINT schedule_baselines_name_check CHECK ((btrim(name) <> ''::text))
+CONSTRAINT schedule_baselines_pkey PRIMARY KEY (id)
+CONSTRAINT schedule_baselines_schedule_version_check CHECK ((schedule_version >= 1))
+CONSTRAINT schedule_baselines_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
+CONSTRAINT schedule_baselines_workspace_id_project_id_fkey FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)
+CONSTRAINT schedule_baselines_workspace_id_project_id_id_key UNIQUE (workspace_id, project_id, id)
 ```
 
 ### sessions
@@ -474,6 +527,7 @@ CONSTRAINT tasks_archived_by_fkey FOREIGN KEY (archived_by) REFERENCES users(id)
 CONSTRAINT tasks_check CHECK (((due_date IS NULL) OR (start_date IS NULL) OR (due_date >= start_date)))
 CONSTRAINT tasks_check1 CHECK (((parent_task_id IS NULL) OR (parent_task_id <> id)))
 CONSTRAINT tasks_created_by_fkey FOREIGN KEY (created_by) REFERENCES users(id)
+CONSTRAINT tasks_duration_days_check CHECK (((duration_days IS NULL) OR (duration_days >= 0)))
 CONSTRAINT tasks_metadata_check CHECK ((jsonb_typeof(metadata) = 'object'::text))
 CONSTRAINT tasks_parent_fkey FOREIGN KEY (workspace_id, project_id, parent_task_id) REFERENCES tasks(workspace_id, project_id, id) ON DELETE SET NULL
 CONSTRAINT tasks_pkey PRIMARY KEY (id)
@@ -481,6 +535,7 @@ CONSTRAINT tasks_position_check CHECK (("position" >= 0))
 CONSTRAINT tasks_priority_check CHECK ((priority = ANY (ARRAY['none'::text, 'low'::text, 'medium'::text, 'high'::text, 'urgent'::text])))
 CONSTRAINT tasks_project_id_task_code_key UNIQUE (project_id, task_code)
 CONSTRAINT tasks_project_id_task_number_key UNIQUE (project_id, task_number)
+CONSTRAINT tasks_scheduling_mode_check CHECK ((scheduling_mode = ANY (ARRAY['manual'::text, 'automatic'::text])))
 CONSTRAINT tasks_task_code_check CHECK ((btrim(task_code) <> ''::text))
 CONSTRAINT tasks_task_number_check CHECK ((task_number >= 1))
 CONSTRAINT tasks_title_check CHECK ((btrim(title) <> ''::text))
@@ -510,6 +565,29 @@ CONSTRAINT user_profiles_user_id_key UNIQUE (user_id)
 CONSTRAINT users_email_unique UNIQUE (email)
 CONSTRAINT users_pkey PRIMARY KEY (id)
 CONSTRAINT users_status_check CHECK ((status = ANY (ARRAY['active'::text, 'disabled'::text, 'suspended'::text])))
+```
+
+### working_calendar_exceptions
+
+```sql
+CONSTRAINT working_calendar_exceptions_exception_type_check CHECK ((exception_type = ANY (ARRAY['holiday'::text, 'working_day'::text])))
+CONSTRAINT working_calendar_exceptions_name_check CHECK ((btrim(name) <> ''::text))
+CONSTRAINT working_calendar_exceptions_pkey PRIMARY KEY (id)
+CONSTRAINT working_calendar_exceptions_working_calendar_id_exception_d_key UNIQUE (working_calendar_id, exception_date)
+CONSTRAINT working_calendar_exceptions_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
+CONSTRAINT working_calendar_exceptions_workspace_id_working_calendar__fkey FOREIGN KEY (workspace_id, working_calendar_id) REFERENCES working_calendars(workspace_id, id) ON DELETE CASCADE
+```
+
+### working_calendars
+
+```sql
+CONSTRAINT working_calendars_archived_by_fkey FOREIGN KEY (archived_by) REFERENCES users(id)
+CONSTRAINT working_calendars_created_by_fkey FOREIGN KEY (created_by) REFERENCES users(id)
+CONSTRAINT working_calendars_name_check CHECK ((btrim(name) <> ''::text))
+CONSTRAINT working_calendars_pkey PRIMARY KEY (id)
+CONSTRAINT working_calendars_working_days_check CHECK (((jsonb_typeof(working_days) = 'array'::text) AND (jsonb_array_length(working_days) >= 1)))
+CONSTRAINT working_calendars_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
+CONSTRAINT working_calendars_workspace_id_id_key UNIQUE (workspace_id, id)
 ```
 
 ### workspace_invitations

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\SchedulingMode;
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatusCategory;
 use App\Http\Controllers\Concerns\ResolvesProject;
@@ -337,6 +338,9 @@ class TaskController
             'milestone_id' => ['nullable', 'uuid'],
             'start_date' => ['nullable', 'date'],
             'due_date' => ['nullable', 'date'],
+            'scheduling_mode' => ['sometimes', 'string', Rule::enum(SchedulingMode::class)],
+            'duration_days' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:3650'],
+            'is_milestone' => ['sometimes', 'boolean'],
             'expected_version' => ['sometimes', 'integer', 'min:1'],
             'label_ids' => ['sometimes', 'array', 'max:10'],
             'label_ids.*' => ['uuid', 'distinct'],

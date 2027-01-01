@@ -12,13 +12,13 @@ class RoleTemplateSeeder extends Seeder
 {
     private const GRANTS = [
         'owner' => '*',
-        'administrator' => 'workspace.update workspace.members.manage workspace.roles.manage projects.create projects.update audit.view',
-        'producer' => 'projects.create projects.update reports.view schedules.view budgets.view',
-        'director' => 'scripts.view scripts.manage shooting.view',
-        'production_manager' => 'crew.view crew.manage tasks.view tasks.manage schedules.view schedules.manage shooting.view shooting.manage',
+        'administrator' => 'workspace.update workspace.members.manage workspace.roles.manage projects.create projects.update crew.view crew.manage crew.contacts.view crew.contracts.view audit.view',
+        'producer' => 'projects.create projects.update crew.view crew.manage crew.contacts.view crew.rates.view crew.rates.manage crew.contracts.view crew.contracts.manage reports.view schedules.view budgets.view',
+        'director' => 'crew.view scripts.view scripts.manage shooting.view',
+        'production_manager' => 'crew.view crew.manage crew.contacts.view crew.contracts.view crew.contracts.manage tasks.view tasks.manage schedules.view schedules.manage shooting.view shooting.manage',
         'department_head' => 'crew.view tasks.view tasks.manage',
         'crew_member' => 'tasks.view schedules.view',
-        'finance' => 'budgets.view budgets.manage expenses.approve reports.view',
+        'finance' => 'crew.view crew.rates.view crew.rates.manage crew.contracts.view budgets.view budgets.manage expenses.approve reports.view',
         'editor' => 'postproduction.view postproduction.manage assets.view assets.manage',
         'reviewer' => 'postproduction.view',
         'viewer' => '',

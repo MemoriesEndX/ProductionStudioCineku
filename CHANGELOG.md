@@ -1,5 +1,13 @@
 # Changelog
 
+## Fase 6 — belum dirilis
+
+- Mengimplementasikan modul penuh **Crew & Department Management** multi-tenant (`feat/phase-6-crew-department-management`):
+  - Migrasi maju `2027_01_04_000001_phase6_crew_management` memperluas `departments` & `crew_positions` serta menambah `crew_profiles`, `crew_assignments`, `crew_availability`, `crew_rates`, dan `crew_contracts`.
+  - Menambahkan 5 izin baru (`crew.contacts.view`, `crew.rates.view`, `crew.rates.manage`, `crew.contracts.view`, `crew.contracts.manage`; total `32` izin), 35 route API Laravel, `CrewPolicy`, `CrewService` dengan deteksi benturan jadwal & `override_reason`, `Idempotency-Key` ber-hash payload, serta masking field pribadi/kompensasi pada level Resource.
+  - Antarmuka Vue 3 lazy-loaded (`CrewDirectoryPage`, `CrewCreatePage`, `CrewProfilePage`, `DepartmentsPage`, `ProjectCrewPage`), tab Kru pada `ProjectShellLayout`, aktivasi navigasi Kru/Departemen, dan lokalisasi `id-ID`/`en-US`.
+  - Memperluas `.github/workflows/ci.yml` agar `scripts/auth-browser.sh` menjalankan seluruh skenario Playwright terautentikasi (`auth`, `phase4-shell`, `a11y-responsive`, `phase5-projects`, `phase6-crew`).
+
 ## Fase 5 — belum dirilis
 
 - Mengimplementasikan modul penuh **Film Project Management** multi-tenant (`feat/phase-5-film-project-management`):

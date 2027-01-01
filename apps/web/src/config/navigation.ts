@@ -87,8 +87,8 @@ export const NAVIGATION_ITEMS: NavItem[] = [
     icon: Users,
     group: 'production',
     requiresWorkspace: true,
-    planned: true,
-    plannedPhase: 'Phase 6',
+    permission: 'crew.view',
+    to: (workspaceId) => `/w/${workspaceId}/crew`,
   },
   {
     id: 'departments',
@@ -96,8 +96,8 @@ export const NAVIGATION_ITEMS: NavItem[] = [
     icon: Building2,
     group: 'production',
     requiresWorkspace: true,
-    planned: true,
-    plannedPhase: 'Phase 6',
+    permission: 'crew.view',
+    to: (workspaceId) => `/w/${workspaceId}/settings/departments`,
   },
   {
     id: 'script-breakdown',

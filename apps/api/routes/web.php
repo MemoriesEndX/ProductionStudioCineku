@@ -1,6 +1,12 @@
 <?php
 
 use App\Http\Controllers\AccountController as Account;
+use App\Http\Controllers\CrewAssignmentController as CrewAssignment;
+use App\Http\Controllers\CrewAvailabilityController as CrewAvailability;
+use App\Http\Controllers\CrewController as Crew;
+use App\Http\Controllers\CrewPositionController as CrewPosition;
+use App\Http\Controllers\CrewRateContractController as CrewRateContract;
+use App\Http\Controllers\DepartmentController as Department;
 use App\Http\Controllers\InvitationController as Invite;
 use App\Http\Controllers\MemberController as Team;
 use App\Http\Controllers\ProductionPhaseController as Phase;
@@ -92,6 +98,49 @@ Route::prefix('api/v1')->group(function () {
                 Route::put('projects/{project}/tags', [ProjectTag::class, 'syncProjectTags']);
                 Route::get('projects/{project}/status-history', [ProjectActivity::class, 'history']);
                 Route::get('projects/{project}/activity', [ProjectActivity::class, 'activity']);
+
+                // Phase 6: Crew & Department Management
+                Route::get('crew', [Crew::class, 'index']);
+                Route::get('crew/summary', [Crew::class, 'summary']);
+                Route::get('crew/candidates', [Crew::class, 'candidates']);
+                Route::post('crew', [Crew::class, 'store']);
+                Route::get('crew/{crew}', [Crew::class, 'show']);
+                Route::patch('crew/{crew}', [Crew::class, 'update']);
+                Route::post('crew/{crew}/archive', [Crew::class, 'archive']);
+                Route::post('crew/{crew}/restore', [Crew::class, 'restore']);
+
+                Route::get('crew/{crew}/availability', [CrewAvailability::class, 'index']);
+                Route::post('crew/{crew}/availability', [CrewAvailability::class, 'store']);
+                Route::patch('crew/{crew}/availability/{availability}', [CrewAvailability::class, 'update']);
+                Route::delete('crew/{crew}/availability/{availability}', [CrewAvailability::class, 'destroy']);
+                Route::get('crew/{crew}/assignment-conflicts', [CrewAvailability::class, 'conflicts']);
+
+                Route::get('crew/{crew}/rates', [CrewRateContract::class, 'rates']);
+                Route::post('crew/{crew}/rates', [CrewRateContract::class, 'storeRate']);
+                Route::patch('crew/{crew}/rates/{rate}', [CrewRateContract::class, 'updateRate']);
+
+                Route::get('departments', [Department::class, 'index']);
+                Route::post('departments', [Department::class, 'store']);
+                Route::patch('departments/{department}', [Department::class, 'update']);
+                Route::post('departments/{department}/archive', [Department::class, 'archive']);
+                Route::post('departments/{department}/restore', [Department::class, 'restore']);
+
+                Route::get('crew-positions', [CrewPosition::class, 'index']);
+                Route::post('crew-positions', [CrewPosition::class, 'store']);
+                Route::patch('crew-positions/{position}', [CrewPosition::class, 'update']);
+                Route::post('crew-positions/{position}/archive', [CrewPosition::class, 'archive']);
+                Route::post('crew-positions/{position}/restore', [CrewPosition::class, 'restore']);
+
+                Route::get('projects/{project}/crew', [CrewAssignment::class, 'index']);
+                Route::post('projects/{project}/crew', [CrewAssignment::class, 'store']);
+                Route::get('projects/{project}/crew/{assignment}', [CrewAssignment::class, 'show']);
+                Route::patch('projects/{project}/crew/{assignment}', [CrewAssignment::class, 'update']);
+                Route::post('projects/{project}/crew/{assignment}/transition', [CrewAssignment::class, 'transition']);
+                Route::post('projects/{project}/crew/{assignment}/cancel', [CrewAssignment::class, 'cancel']);
+
+                Route::get('projects/{project}/crew/{assignment}/contracts', [CrewRateContract::class, 'contracts']);
+                Route::post('projects/{project}/crew/{assignment}/contracts', [CrewRateContract::class, 'storeContract']);
+                Route::patch('projects/{project}/crew/{assignment}/contracts/{contract}', [CrewRateContract::class, 'updateContract']);
             });
         });
     });

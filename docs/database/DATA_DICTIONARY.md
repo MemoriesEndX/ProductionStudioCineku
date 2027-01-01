@@ -48,17 +48,122 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | cache_locks | key | `character varying(255)` | Ya | `—` | Terbatas |
 | cache_locks | owner | `character varying(255)` | Ya | `—` | Terbatas |
 | cache_locks | expiration | `integer` | Ya | `—` | Terbatas |
+| crew_assignments | id | `uuid` | Ya | `—` | Rahasia |
+| crew_assignments | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| crew_assignments | project_id | `uuid` | Ya | `—` | Rahasia |
+| crew_assignments | crew_profile_id | `uuid` | Ya | `—` | Rahasia |
+| crew_assignments | department_id | `uuid` | Ya | `—` | Rahasia |
+| crew_assignments | crew_position_id | `uuid` | Ya | `—` | Rahasia |
+| crew_assignments | status | `text` | Ya | `'proposed'::text` | Rahasia |
+| crew_assignments | is_department_head | `boolean` | Ya | `false` | Rahasia |
+| crew_assignments | start_date | `date` | Tidak | `—` | Rahasia |
+| crew_assignments | end_date | `date` | Tidak | `—` | Rahasia |
+| crew_assignments | actual_start_date | `date` | Tidak | `—` | Rahasia |
+| crew_assignments | actual_end_date | `date` | Tidak | `—` | Rahasia |
+| crew_assignments | responsibilities | `text` | Tidak | `—` | Rahasia |
+| crew_assignments | notes | `text` | Tidak | `—` | Rahasia |
+| crew_assignments | negotiated_rate | `numeric(20,2)` | Tidak | `—` | Rahasia |
+| crew_assignments | rate_currency | `character(3)` | Tidak | `—` | Rahasia |
+| crew_assignments | rate_unit | `text` | Tidak | `—` | Rahasia |
+| crew_assignments | idempotency_key | `text` | Tidak | `—` | Rahasia |
+| crew_assignments | metadata | `jsonb` | Ya | `'{}'::jsonb` | Rahasia |
+| crew_assignments | created_by | `bigint` | Ya | `—` | Pribadi |
+| crew_assignments | cancelled_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| crew_assignments | cancelled_by | `bigint` | Tidak | `—` | Rahasia |
+| crew_assignments | cancellation_reason | `text` | Tidak | `—` | Rahasia |
+| crew_assignments | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| crew_assignments | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| crew_assignments | deleted_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| crew_availability | id | `uuid` | Ya | `—` | Rahasia |
+| crew_availability | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| crew_availability | crew_profile_id | `uuid` | Ya | `—` | Rahasia |
+| crew_availability | project_id | `uuid` | Tidak | `—` | Rahasia |
+| crew_availability | start_date | `date` | Ya | `—` | Rahasia |
+| crew_availability | end_date | `date` | Ya | `—` | Rahasia |
+| crew_availability | status | `text` | Ya | `'available'::text` | Rahasia |
+| crew_availability | reason | `text` | Tidak | `—` | Rahasia |
+| crew_availability | created_by | `bigint` | Ya | `—` | Pribadi |
+| crew_availability | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| crew_availability | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| crew_contracts | id | `uuid` | Ya | `—` | Rahasia |
+| crew_contracts | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| crew_contracts | project_id | `uuid` | Ya | `—` | Rahasia |
+| crew_contracts | crew_assignment_id | `uuid` | Ya | `—` | Rahasia |
+| crew_contracts | reference_number | `text` | Ya | `—` | Rahasia |
+| crew_contracts | title | `text` | Ya | `—` | Rahasia |
+| crew_contracts | status | `text` | Ya | `'draft'::text` | Rahasia |
+| crew_contracts | effective_date | `date` | Tidak | `—` | Rahasia |
+| crew_contracts | expiration_date | `date` | Tidak | `—` | Rahasia |
+| crew_contracts | signed_date | `date` | Tidak | `—` | Rahasia |
+| crew_contracts | agreed_amount | `numeric(20,2)` | Tidak | `—` | Rahasia |
+| crew_contracts | currency | `character(3)` | Tidak | `—` | Rahasia |
+| crew_contracts | rate_unit | `text` | Tidak | `—` | Rahasia |
+| crew_contracts | notes | `text` | Tidak | `—` | Rahasia |
+| crew_contracts | created_by | `bigint` | Ya | `—` | Pribadi |
+| crew_contracts | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| crew_contracts | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | crew_positions | id | `uuid` | Ya | `—` | Rahasia |
 | crew_positions | workspace_id | `uuid` | Ya | `—` | Rahasia |
 | crew_positions | department_id | `uuid` | Ya | `—` | Rahasia |
 | crew_positions | name | `text` | Ya | `—` | Rahasia |
 | crew_positions | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | crew_positions | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| crew_positions | code | `text` | Tidak | `—` | Rahasia |
+| crew_positions | description | `text` | Tidak | `—` | Rahasia |
+| crew_positions | is_template | `boolean` | Ya | `false` | Rahasia |
+| crew_positions | archived_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| crew_positions | archived_by | `bigint` | Tidak | `—` | Rahasia |
+| crew_profiles | id | `uuid` | Ya | `—` | Rahasia |
+| crew_profiles | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| crew_profiles | classification | `text` | Ya | `'external'::text` | Rahasia |
+| crew_profiles | workspace_member_id | `uuid` | Tidak | `—` | Rahasia |
+| crew_profiles | display_name | `text` | Ya | `—` | Rahasia |
+| crew_profiles | professional_name | `text` | Tidak | `—` | Rahasia |
+| crew_profiles | bio | `text` | Tidak | `—` | Rahasia |
+| crew_profiles | primary_department_id | `uuid` | Tidak | `—` | Rahasia |
+| crew_profiles | primary_position_id | `uuid` | Tidak | `—` | Rahasia |
+| crew_profiles | skills | `jsonb` | Ya | `'[]'::jsonb` | Rahasia |
+| crew_profiles | experience_summary | `text` | Tidak | `—` | Rahasia |
+| crew_profiles | professional_email | `text` | Tidak | `—` | Rahasia |
+| crew_profiles | phone | `text` | Tidak | `—` | Rahasia |
+| crew_profiles | location | `text` | Tidak | `—` | Rahasia |
+| crew_profiles | portfolio_url | `text` | Tidak | `—` | Rahasia |
+| crew_profiles | website_url | `text` | Tidak | `—` | Rahasia |
+| crew_profiles | internal_notes | `text` | Tidak | `—` | Rahasia |
+| crew_profiles | idempotency_key | `text` | Tidak | `—` | Rahasia |
+| crew_profiles | metadata | `jsonb` | Ya | `'{}'::jsonb` | Rahasia |
+| crew_profiles | created_by | `bigint` | Ya | `—` | Pribadi |
+| crew_profiles | archived_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| crew_profiles | archived_by | `bigint` | Tidak | `—` | Rahasia |
+| crew_profiles | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| crew_profiles | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| crew_profiles | deleted_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| crew_rates | id | `uuid` | Ya | `—` | Rahasia |
+| crew_rates | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| crew_rates | crew_profile_id | `uuid` | Ya | `—` | Rahasia |
+| crew_rates | crew_position_id | `uuid` | Tidak | `—` | Rahasia |
+| crew_rates | amount | `numeric(20,2)` | Ya | `—` | Rahasia |
+| crew_rates | currency | `character(3)` | Ya | `'IDR'::bpchar` | Rahasia |
+| crew_rates | rate_unit | `text` | Ya | `'day'::text` | Rahasia |
+| crew_rates | effective_from | `date` | Ya | `—` | Rahasia |
+| crew_rates | effective_until | `date` | Tidak | `—` | Rahasia |
+| crew_rates | notes | `text` | Tidak | `—` | Rahasia |
+| crew_rates | created_by | `bigint` | Ya | `—` | Pribadi |
+| crew_rates | archived_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| crew_rates | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| crew_rates | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | departments | id | `uuid` | Ya | `—` | Rahasia |
 | departments | workspace_id | `uuid` | Ya | `—` | Rahasia |
 | departments | name | `text` | Ya | `—` | Rahasia |
 | departments | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | departments | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| departments | code | `text` | Tidak | `—` | Rahasia |
+| departments | description | `text` | Tidak | `—` | Rahasia |
+| departments | color | `text` | Ya | `'slate'::text` | Rahasia |
+| departments | sort_order | `integer` | Ya | `0` | Rahasia |
+| departments | is_template | `boolean` | Ya | `false` | Rahasia |
+| departments | archived_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| departments | archived_by | `bigint` | Tidak | `—` | Rahasia |
 | failed_jobs | id | `bigint` | Ya | `nextval('failed_jobs_id_seq'::regclass)` | Terbatas |
 | failed_jobs | uuid | `character varying(255)` | Ya | `—` | Terbatas |
 | failed_jobs | connection | `text` | Ya | `—` | Terbatas |

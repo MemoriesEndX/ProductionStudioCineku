@@ -14,7 +14,12 @@ class CrewPosition extends Model
     use HasUuids;
     use InWorkspace;
 
-    protected $fillable = ['name'];
+    protected $fillable = ['name', 'code', 'description'];
+
+    protected $casts = [
+        'is_template' => 'boolean',
+        'archived_at' => 'datetime',
+    ];
 
     public function department(): BelongsTo
     {

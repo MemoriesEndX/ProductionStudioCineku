@@ -28,4 +28,9 @@ sed "s/api:8000/$name:8000/g" infrastructure/nginx/default.conf >"$conf"
 containers+=("$(docker run --rm -d --network cineku_studio -p "127.0.0.1:$port:8080" -v "$conf:/etc/nginx/conf.d/default.conf:ro,Z" nginx:1.28-alpine)")
 for i in {1..30}; do if curl -sf "$origin/api/v1/health" >/dev/null; then break; fi; sleep 1; done
 cd apps/web
-GATEWAY_URL="$origin" TEST_MAIL_HOST="$name-mail" npm run e2e -- "${@:-auth.spec.ts}"
+if [ "$#" -eq 0 ]; then
+ specs=(auth.spec.ts phase4-shell.spec.ts a11y-responsive.spec.ts phase5-projects.spec.ts phase6-crew.spec.ts)
+else
+ specs=("$@")
+fi
+GATEWAY_URL="$origin" TEST_MAIL_HOST="$name-mail" npm run e2e -- "${specs[@]}"

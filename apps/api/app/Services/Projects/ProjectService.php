@@ -19,6 +19,7 @@ use App\Models\WorkspaceMember;
 use App\Services\OutboxService;
 use App\Services\SecurityAudit;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 
 class ProjectService
@@ -29,11 +30,27 @@ class ProjectService
     public function create(Workspace $workspace, User $actor, array $data, ?string $idempotencyKey = null): array
     {
         return DB::transaction(function () use ($workspace, $actor, $data, $idempotencyKey) {
+            Workspace::where('id', $workspace->id)->lockForUpdate()->firstOrFail();
+
+            $payloadHash = null;
             if ($idempotencyKey !== null && $idempotencyKey !== '') {
+                $canonical = $data;
+                ksort($canonical);
+                $payloadHash = hash('sha256', json_encode($canonical, JSON_THROW_ON_ERROR));
+
                 $existing = Project::forWorkspace($workspace->id)
                     ->where('idempotency_key', $idempotencyKey)
                     ->first();
                 if ($existing !== null) {
+                    if ($existing->created_by !== $actor->id) {
+                        abort(409, 'Idempotency key is already used by another request.');
+                    }
+                    $storedHash = $existing->metadata['idempotency_payload_hash'] ?? null;
+                    if ($storedHash !== null && ! hash_equals($storedHash, $payloadHash)) {
+                        abort(409, 'Idempotency key was already used with a different payload.');
+                    }
+                    abort_unless(Gate::forUser($actor)->allows('view', $existing), 404);
+
                     return ['project' => $existing->load(['settings', 'tags', 'phases']), 'created' => false];
                 }
             }
@@ -62,6 +79,9 @@ class ProjectService
                 'target_completion_date' => $data['target_completion_date'] ?? null,
                 'currency' => $workspace->default_currency,
                 'idempotency_key' => $idempotencyKey,
+                'metadata' => $payloadHash !== null
+                    ? ['idempotency_payload_hash' => $payloadHash]
+                    : new \stdClass,
             ])->save();
 
             $settings = new ProjectSetting;

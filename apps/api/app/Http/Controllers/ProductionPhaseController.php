@@ -31,12 +31,12 @@ class ProductionPhaseController
 
     public function store(StoreProductionPhaseRequest $r, string $workspace, string $projectId)
     {
-        $project = $this->resolveProject($this->c, $projectId, true);
-        Gate::authorize('update', $project);
-
         $data = $r->validated();
 
-        $phase = DB::transaction(function () use ($project, $data) {
+        $phase = DB::transaction(function () use ($projectId, $data) {
+            $project = $this->resolveProject($this->c, $projectId, true);
+            Gate::authorize('update', $project);
+
             $maxOrder = (int) $project->phases()->max('sort_order');
             $phase = new ProductionPhase;
             $phase->forceFill([
@@ -72,51 +72,56 @@ class ProductionPhaseController
     public function update(UpdateProductionPhaseRequest $r, string $workspace, string $projectId, string $phaseId)
     {
         abort_unless(Str::isUuid($phaseId), 404);
-        $project = $this->resolveProject($this->c, $projectId, true);
-        Gate::authorize('update', $project);
-
-        $phase = $project->phases()->lockForUpdate()->findOrFail($phaseId);
         $data = $r->validated();
 
-        $startDate = array_key_exists('start_date', $data) ? $data['start_date'] : $phase->start_date?->toDateString();
-        $endDate = array_key_exists('end_date', $data) ? $data['end_date'] : $phase->end_date?->toDateString();
-        if ($startDate && $endDate && $endDate < $startDate) {
-            abort(422, 'Phase end date must be on or after start date.');
-        }
+        $phase = DB::transaction(function () use ($projectId, $phaseId, $data) {
+            $project = $this->resolveProject($this->c, $projectId, true);
+            Gate::authorize('update', $project);
 
-        $actualStart = array_key_exists('actual_start_date', $data) ? $data['actual_start_date'] : $phase->actual_start_date?->toDateString();
-        $actualEnd = array_key_exists('actual_end_date', $data) ? $data['actual_end_date'] : $phase->actual_end_date?->toDateString();
-        if ($actualStart && $actualEnd && $actualEnd < $actualStart) {
-            abort(422, 'Phase actual end date must be on or after actual start date.');
-        }
+            $phase = $project->phases()->lockForUpdate()->findOrFail($phaseId);
 
-        $prevStatus = $phase->status->value;
-        $phase->fill($data);
-        $phase->save();
+            $startDate = array_key_exists('start_date', $data) ? $data['start_date'] : $phase->start_date?->toDateString();
+            $endDate = array_key_exists('end_date', $data) ? $data['end_date'] : $phase->end_date?->toDateString();
+            if ($startDate && $endDate && $endDate < $startDate) {
+                abort(422, 'Phase end date must be on or after start date.');
+            }
 
-        SecurityAudit::record(
-            $this->c->workspace,
-            'phase.updated',
-            $project->id,
-            ['status' => $prevStatus],
-            ['status' => $phase->status->value],
-            ['entity_title' => $phase->name ?? $phase->code],
-        );
+            $actualStart = array_key_exists('actual_start_date', $data) ? $data['actual_start_date'] : $phase->actual_start_date?->toDateString();
+            $actualEnd = array_key_exists('actual_end_date', $data) ? $data['actual_end_date'] : $phase->actual_end_date?->toDateString();
+            if ($actualStart && $actualEnd && $actualEnd < $actualStart) {
+                abort(422, 'Phase actual end date must be on or after actual start date.');
+            }
 
-        return new ProductionPhaseResource($phase->fresh());
+            $prevStatus = $phase->status->value;
+            $phase->fill($data);
+            $phase->save();
+
+            SecurityAudit::record(
+                $this->c->workspace,
+                'phase.updated',
+                $project->id,
+                ['status' => $prevStatus],
+                ['status' => $phase->status->value],
+                ['entity_title' => $phase->name ?? $phase->code],
+            );
+
+            return $phase->fresh();
+        });
+
+        return new ProductionPhaseResource($phase);
     }
 
     public function reorder(Request $r, string $workspace, string $projectId)
     {
-        $project = $this->resolveProject($this->c, $projectId, true);
-        Gate::authorize('update', $project);
-
         $data = $r->validate([
             'phase_ids' => ['required', 'array', 'min:1'],
             'phase_ids.*' => ['required', 'uuid', 'distinct'],
         ]);
 
-        $phases = DB::transaction(function () use ($project, $data) {
+        $phases = DB::transaction(function () use ($projectId, $data) {
+            $project = $this->resolveProject($this->c, $projectId, true);
+            Gate::authorize('update', $project);
+
             $locked = $project->phases()->orderBy('id')->lockForUpdate()->get()->keyBy('id');
             $submitted = $data['phase_ids'];
 
@@ -154,14 +159,27 @@ class ProductionPhaseController
     public function destroy(string $workspace, string $projectId, string $phaseId)
     {
         abort_unless(Str::isUuid($phaseId), 404);
-        $project = $this->resolveProject($this->c, $projectId, true);
-        Gate::authorize('update', $project);
 
-        $phase = $project->phases()->lockForUpdate()->findOrFail($phaseId);
-        abort_if($phase->phase_type !== 'custom', 409, 'Standard production phases cannot be deleted.');
-        abort_if($phase->milestones()->exists(), 409, 'Cannot delete a phase that still has milestones.');
+        DB::transaction(function () use ($projectId, $phaseId) {
+            $project = $this->resolveProject($this->c, $projectId, true);
+            Gate::authorize('update', $project);
 
-        $phase->delete();
+            $phase = $project->phases()->lockForUpdate()->findOrFail($phaseId);
+            abort_if($phase->phase_type !== 'custom', 409, 'Standard production phases cannot be deleted.');
+            abort_if($phase->milestones()->exists(), 409, 'Cannot delete a phase that still has milestones.');
+
+            $name = $phase->name ?? $phase->code;
+            $phase->delete();
+
+            SecurityAudit::record(
+                $this->c->workspace,
+                'phase.deleted',
+                $project->id,
+                [],
+                [],
+                ['entity_title' => $name],
+            );
+        });
 
         return response()->noContent();
     }

@@ -67,13 +67,14 @@ class ProjectMilestoneController
 
     public function store(StoreProjectMilestoneRequest $r, string $workspace, string $projectId)
     {
-        $project = $this->resolveProject($this->c, $projectId, true);
-        Gate::authorize('update', $project);
-
         $data = $r->validated();
-        $this->validateRelations($project, $data);
 
-        $milestone = DB::transaction(function () use ($project, $data) {
+        $milestone = DB::transaction(function () use ($projectId, $data) {
+            $project = $this->resolveProject($this->c, $projectId, true);
+            Gate::authorize('update', $project);
+
+            $this->validateRelations($project, $data);
+
             $maxOrder = (int) $project->milestones()->max('sort_order');
             $milestone = new ProjectMilestone;
             $milestone->forceFill([
@@ -121,13 +122,14 @@ class ProjectMilestoneController
     public function update(UpdateProjectMilestoneRequest $r, string $workspace, string $projectId, string $milestoneId)
     {
         abort_unless(Str::isUuid($milestoneId), 404);
-        $project = $this->resolveProject($this->c, $projectId, true);
-        Gate::authorize('update', $project);
-
         $data = $r->validated();
-        $this->validateRelations($project, $data);
 
-        $milestone = DB::transaction(function () use ($project, $milestoneId, $data, $r) {
+        $milestone = DB::transaction(function () use ($projectId, $milestoneId, $data, $r) {
+            $project = $this->resolveProject($this->c, $projectId, true);
+            Gate::authorize('update', $project);
+
+            $this->validateRelations($project, $data);
+
             $milestone = $project->milestones()->lockForUpdate()->findOrFail($milestoneId);
             $prevStatus = $milestone->status;
             $nextStatus = isset($data['status']) ? MilestoneStatus::from($data['status']) : $prevStatus;
@@ -183,14 +185,15 @@ class ProjectMilestoneController
     public function destroy(string $workspace, string $projectId, string $milestoneId)
     {
         abort_unless(Str::isUuid($milestoneId), 404);
-        $project = $this->resolveProject($this->c, $projectId, true);
-        Gate::authorize('update', $project);
 
-        $milestone = $project->milestones()->lockForUpdate()->findOrFail($milestoneId);
-        $title = $milestone->title;
-        $prevStatus = $milestone->status->value;
+        DB::transaction(function () use ($projectId, $milestoneId) {
+            $project = $this->resolveProject($this->c, $projectId, true);
+            Gate::authorize('update', $project);
 
-        DB::transaction(function () use ($project, $milestone, $title, $prevStatus) {
+            $milestone = $project->milestones()->lockForUpdate()->findOrFail($milestoneId);
+            $title = $milestone->title;
+            $prevStatus = $milestone->status->value;
+
             $milestone->delete();
 
             SecurityAudit::record(

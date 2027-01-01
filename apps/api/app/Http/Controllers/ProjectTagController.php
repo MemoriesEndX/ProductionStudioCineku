@@ -119,15 +119,15 @@ class ProjectTagController
 
     public function syncProjectTags(Request $r, ProjectService $service, string $workspace, string $projectId)
     {
-        $project = $this->resolveProject($this->c, $projectId, true);
-        Gate::authorize('update', $project);
-
         $data = $r->validate([
             'tag_ids' => ['present', 'array', 'max:20'],
             'tag_ids.*' => ['uuid', 'distinct'],
         ]);
 
-        DB::transaction(function () use ($service, $project, $data) {
+        $project = DB::transaction(function () use ($service, $projectId, $data) {
+            $project = $this->resolveProject($this->c, $projectId, true);
+            Gate::authorize('update', $project);
+
             $service->syncTags($this->c->workspace, $project, $data['tag_ids']);
 
             SecurityAudit::record(
@@ -138,6 +138,8 @@ class ProjectTagController
                 [],
                 ['count' => count($data['tag_ids']), 'entity_title' => $project->title],
             );
+
+            return $project;
         });
 
         return ProjectTagResource::collection($project->tags()->orderBy('normalized_name')->get());

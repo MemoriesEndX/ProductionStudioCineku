@@ -68,7 +68,7 @@ class ProjectMemberController
 
     public function store(Request $r, string $workspace, string $projectId)
     {
-        $project = $this->resolveProject($this->c, $projectId, true);
+        $project = $this->resolveProject($this->c, $projectId);
         Gate::authorize('update', $project);
 
         $data = $r->validate([
@@ -84,7 +84,10 @@ class ProjectMemberController
         abort_if($workspaceMember === null, 422, 'Selected member is not an active member of this workspace.');
 
         try {
-            $pm = DB::transaction(function () use ($project, $workspaceMember, $data) {
+            $pm = DB::transaction(function () use ($projectId, $workspaceMember, $data) {
+                $project = $this->resolveProject($this->c, $projectId, true);
+                Gate::authorize('update', $project);
+
                 $pm = new ProjectMember;
                 $pm->forceFill([
                     'workspace_id' => $this->c->workspace->id,
@@ -130,25 +133,29 @@ class ProjectMemberController
     public function update(Request $r, string $workspace, string $projectId, string $memberId)
     {
         abort_unless(Str::isUuid($memberId), 404);
-        $project = $this->resolveProject($this->c, $projectId, true);
-        Gate::authorize('update', $project);
-
         $data = $r->validate([
             'responsibility' => ['required', 'string', Rule::enum(ProjectResponsibility::class)],
         ]);
 
-        $pm = $project->members()->lockForUpdate()->findOrFail($memberId);
-        $prev = $pm->responsibility?->value ?? $pm->responsibility;
-        $pm->forceFill(['responsibility' => $data['responsibility']])->save();
+        $pm = DB::transaction(function () use ($projectId, $memberId, $data) {
+            $project = $this->resolveProject($this->c, $projectId, true);
+            Gate::authorize('update', $project);
 
-        SecurityAudit::record(
-            $this->c->workspace,
-            'project.member_updated',
-            $project->id,
-            ['responsibility' => $prev],
-            ['responsibility' => $data['responsibility']],
-            ['entity_title' => $pm->member?->user?->name ?? $project->title],
-        );
+            $pm = $project->members()->lockForUpdate()->findOrFail($memberId);
+            $prev = $pm->responsibility?->value ?? $pm->responsibility;
+            $pm->forceFill(['responsibility' => $data['responsibility']])->save();
+
+            SecurityAudit::record(
+                $this->c->workspace,
+                'project.member_updated',
+                $project->id,
+                ['responsibility' => $prev],
+                ['responsibility' => $data['responsibility']],
+                ['entity_title' => $pm->member?->user?->name ?? $project->title],
+            );
+
+            return $pm;
+        });
 
         return new ProjectMemberResource($pm->load(['member.user:id,name,email', 'member.roles:id,code,name']));
     }
@@ -156,14 +163,15 @@ class ProjectMemberController
     public function destroy(string $workspace, string $projectId, string $memberId)
     {
         abort_unless(Str::isUuid($memberId), 404);
-        $project = $this->resolveProject($this->c, $projectId, true);
-        Gate::authorize('update', $project);
 
-        $pm = $project->members()->with('member.user')->lockForUpdate()->findOrFail($memberId);
-        $userName = $pm->member?->user?->name ?? $project->title;
-        $workspaceMemberId = $pm->workspace_member_id;
+        DB::transaction(function () use ($projectId, $memberId) {
+            $project = $this->resolveProject($this->c, $projectId, true);
+            Gate::authorize('update', $project);
 
-        DB::transaction(function () use ($project, $pm, $userName, $workspaceMemberId) {
+            $pm = $project->members()->with('member.user')->lockForUpdate()->findOrFail($memberId);
+            $userName = $pm->member?->user?->name ?? $project->title;
+            $workspaceMemberId = $pm->workspace_member_id;
+
             $pm->delete();
 
             SecurityAudit::record(

@@ -59,6 +59,7 @@ async function emailLink(email: string, pattern: string) {
 }
 
 test('Phase 5 Film Project Management end-to-end, visual QA, and accessibility', async ({ page }) => {
+  test.skip(!mailHost, 'Run scripts/auth-browser.sh for isolated backend fixtures')
   test.setTimeout(120000)
   await page.setViewportSize({ width: 1440, height: 900 })
 

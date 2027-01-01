@@ -1,3 +1,16 @@
+# Phase 5.1 — Final Review, Security, CI & Merge
+
+Cabang `feat/phase-5-film-project-management` ditinjau ulang sebelum merge ke `main` (`32ca313`):
+
+- **Perbaikan Keamanan & Integritas Transaksi**:
+  - Memindahkan seluruh panggilan `resolveProject(..., true)` (`lockForUpdate()`) dan `Gate::authorize(...)` ke dalam `DB::transaction(...)` pada `ProjectMemberController`, `ProductionPhaseController`, `ProjectMilestoneController`, `ProjectTagController`, dan `ProjectSettingsController`, serta menambahkan pencatatan audit `phase.deleted` saat menghapus fase kustom.
+  - Memperkuat `Idempotency-Key` pada `ProjectService::create()`: mengunci baris workspace dalam transaksi, menyimpan hash SHA-256 payload kanonikal di `metadata.idempotency_payload_hash`, menolak reuse kunci oleh aktor lain atau payload berbeda dengan `409 Conflict`, serta memverifikasi otorisasi `view` sebelum replay.
+- **Perbaikan CI & Regresi Lokalisasi**:
+  - Menambahkan `test.skip(!mailHost, ...)` pada `apps/web/e2e/phase5-projects.spec.ts` yang menjadi akar kegagalan job CI `infrastructure` pada PR #5.
+  - Menambahkan tes regresi `apps/web/src/locales/locales.test.ts` yang mendeteksi kunci JSON duplikat pada semua tingkat *nesting* tanpa bergantung pada `JSON.parse` dan memastikan paritas `424` kunci `id-ID` dan `en-US`.
+- **Regresi Penuh Go (Tanpa Instalasi Host)**: Diverifikasi menggunakan container `golang:1.26-alpine` (`gofmt -l .`, `go mod verify`, `go vet ./...`, `go test ./...`, `go build ./...`, `go mod tidy -diff`) lulus seluruhnya; 3 tes migrasi PostgreSQL Go lulus via `scripts/verify-database.sh`.
+- **Batasan Tersisa**: Pengujian otomatis `axe-core` WCAG 2.2 AA tidak menggantikan audit pembaca layar manual penuh (NVDA/VoiceOver); worker penerbit RabbitMQ dan konsumen analitik Go tetap ditunda ke Fase 14.
+
 # Implementasi Fase 5 — Film Project Management
 
 Cabang `feat/phase-5-film-project-management` dibangun di atas `main` (`32ca313`, PR #4 merged):

@@ -76,18 +76,20 @@ beforeEach(function () {
 it('creates a project transactionally with settings, lead member, 6 phases, tags, audit, and outbox', function () {
     $tag = ProjectTag::factory()->inWorkspace($this->workspaceA)->create(['name' => 'Drama', 'color' => 'violet']);
 
+    $payload = [
+        'title' => 'Senja di Pelabuhan',
+        'project_type' => 'feature_film',
+        'logline' => 'Sebuah kisah di tepi laut.',
+        'lifecycle_stage' => 'pre_production',
+        'visibility' => 'workspace',
+        'start_date' => '2027-02-01',
+        'target_completion_date' => '2027-06-30',
+        'tag_ids' => [$tag->id],
+    ];
+
     $res = asProjectUser($this->ownerA)
         ->withHeaders(['Idempotency-Key' => 'create-proj-1'])
-        ->postJson("/api/v1/workspaces/{$this->workspaceA->id}/projects", [
-            'title' => 'Senja di Pelabuhan',
-            'project_type' => 'feature_film',
-            'logline' => 'Sebuah kisah di tepi laut.',
-            'lifecycle_stage' => 'pre_production',
-            'visibility' => 'workspace',
-            'start_date' => '2027-02-01',
-            'target_completion_date' => '2027-06-30',
-            'tag_ids' => [$tag->id],
-        ]);
+        ->postJson("/api/v1/workspaces/{$this->workspaceA->id}/projects", $payload);
 
     $res->assertCreated()
         ->assertJsonPath('data.title', 'Senja di Pelabuhan')
@@ -107,13 +109,10 @@ it('creates a project transactionally with settings, lead member, 6 phases, tags
         ->and(ActivityLog::forWorkspace($this->workspaceA->id)->where('event_name', 'project.created')->where('entity_id', $projectId)->exists())->toBeTrue()
         ->and(OutboxEvent::forWorkspace($this->workspaceA->id)->where('event_type', 'project.created')->where('project_id', $projectId)->exists())->toBeTrue();
 
-    // Idempotent replay returns 200 with the exact same project without creating a duplicate
+    // Idempotent replay with the same payload returns 200 with the exact same project without creating a duplicate
     $replay = asProjectUser($this->ownerA)
         ->withHeaders(['Idempotency-Key' => 'create-proj-1'])
-        ->postJson("/api/v1/workspaces/{$this->workspaceA->id}/projects", [
-            'title' => 'Senja di Pelabuhan',
-            'project_type' => 'feature_film',
-        ]);
+        ->postJson("/api/v1/workspaces/{$this->workspaceA->id}/projects", $payload);
 
     $replay->assertOk()->assertJsonPath('data.id', $projectId);
     expect(Project::forWorkspace($this->workspaceA->id)->count())->toBe(1);
@@ -470,4 +469,101 @@ it('enforces role revocation immediately on project mutations and maintains roll
             'title' => 'Should Be Denied',
         ])
         ->assertForbidden();
+});
+
+it('enforces idempotency-key payload matching, actor scoping, and tenant scoping', function () {
+    $producer = makeVerifiedUser('Second Producer');
+    addWorkspaceMemberWithRole($this->workspaceA, $producer, 'producer');
+
+    $payload = [
+        'title' => 'Idempotent Feature',
+        'project_type' => 'feature_film',
+        'logline' => 'Same payload replay.',
+    ];
+
+    $firstId = asProjectUser($this->ownerA)
+        ->withHeader('Idempotency-Key', 'key-p51-alpha')
+        ->postJson("/api/v1/workspaces/{$this->workspaceA->id}/projects", $payload)
+        ->assertCreated()
+        ->json('data.id');
+
+    // Same actor + same key + same payload -> 200 replay, no duplicate project or outbox
+    asProjectUser($this->ownerA)
+        ->withHeader('Idempotency-Key', 'key-p51-alpha')
+        ->postJson("/api/v1/workspaces/{$this->workspaceA->id}/projects", $payload)
+        ->assertOk()
+        ->assertJsonPath('data.id', $firstId);
+
+    expect(OutboxEvent::where('workspace_id', $this->workspaceA->id)->where('event_type', 'project.created')->count())->toBe(1);
+
+    // Same actor + same key + different payload -> 409 Conflict
+    asProjectUser($this->ownerA)
+        ->withHeader('Idempotency-Key', 'key-p51-alpha')
+        ->postJson("/api/v1/workspaces/{$this->workspaceA->id}/projects", [
+            'title' => 'Different Title',
+            'project_type' => 'short_film',
+        ])
+        ->assertConflict();
+
+    // Different actor in same workspace reusing the key -> 409 Conflict
+    asProjectUser($producer)
+        ->withHeader('Idempotency-Key', 'key-p51-alpha')
+        ->postJson("/api/v1/workspaces/{$this->workspaceA->id}/projects", $payload)
+        ->assertConflict();
+
+    // Same key in a different workspace succeeds as a new project
+    $otherWsProjectId = asProjectUser($this->ownerB)
+        ->withHeader('Idempotency-Key', 'key-p51-alpha')
+        ->postJson("/api/v1/workspaces/{$this->workspaceB->id}/projects", $payload)
+        ->assertCreated()
+        ->json('data.id');
+
+    expect($otherWsProjectId)->not->toBe($firstId);
+});
+
+it('rejects nested mutations on archived projects and respects workspace timezone for overdue milestones', function () {
+    $projectId = asProjectUser($this->ownerA)->postJson("/api/v1/workspaces/{$this->workspaceA->id}/projects", [
+        'title' => 'Archived & TZ Film',
+        'project_type' => 'short_film',
+    ])->assertCreated()->json('data.id');
+
+    // Timezone boundary: set workspace timezone to Asia/Jakarta (+07:00)
+    $this->workspaceA->forceFill(['timezone' => 'Asia/Jakarta'])->save();
+    $yesterdayJakarta = now('Asia/Jakarta')->subDay()->toDateString();
+    $todayJakarta = now('Asia/Jakarta')->toDateString();
+
+    $overdueId = asProjectUser($this->ownerA)->postJson("/api/v1/workspaces/{$this->workspaceA->id}/projects/{$projectId}/milestones", [
+        'title' => 'Past Due Jakarta',
+        'due_date' => $yesterdayJakarta,
+    ])->assertCreated()->assertJsonPath('data.is_overdue', true)->json('data.id');
+
+    asProjectUser($this->ownerA)->postJson("/api/v1/workspaces/{$this->workspaceA->id}/projects/{$projectId}/milestones", [
+        'title' => 'Due Today Jakarta',
+        'due_date' => $todayJakarta,
+    ])->assertCreated()->assertJsonPath('data.is_overdue', false);
+
+    // Completed past-due milestone is never marked overdue
+    asProjectUser($this->ownerA)->patchJson("/api/v1/workspaces/{$this->workspaceA->id}/projects/{$projectId}/milestones/{$overdueId}", [
+        'status' => 'completed',
+    ])->assertOk()->assertJsonPath('data.is_overdue', false);
+
+    // Archive project -> nested mutations must be rejected
+    asProjectUser($this->ownerA)->postJson("/api/v1/workspaces/{$this->workspaceA->id}/projects/{$projectId}/archive")->assertOk();
+
+    asProjectUser($this->ownerA)->patchJson("/api/v1/workspaces/{$this->workspaceA->id}/projects/{$projectId}/settings", [
+        'frame_rate' => 30,
+    ])->assertForbidden();
+
+    asProjectUser($this->ownerA)->postJson("/api/v1/workspaces/{$this->workspaceA->id}/projects/{$projectId}/phases", [
+        'name' => 'Blocked Custom Phase',
+    ])->assertForbidden();
+
+    asProjectUser($this->ownerA)->postJson("/api/v1/workspaces/{$this->workspaceA->id}/projects/{$projectId}/milestones", [
+        'title' => 'Blocked Milestone',
+        'due_date' => $todayJakarta,
+    ])->assertForbidden();
+
+    asProjectUser($this->ownerA)->putJson("/api/v1/workspaces/{$this->workspaceA->id}/projects/{$projectId}/tags", [
+        'tag_ids' => [],
+    ])->assertForbidden();
 });

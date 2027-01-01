@@ -1,89 +1,226 @@
-# ERD fisik CineKU
+# ERD fisik
 
-Snapshot PostgreSQL pada commit 39b20fd, 1 Januari 2027. Hanya struktur Fase 1 yang tersedia. Belum ada spesifikasi Fase 2 untuk dibandingkan.
+Diagram per kelompok tabel anak. Garis menunjukkan FK aktual. Setiap panel menampilkan kunci primer. Lihat [kamus](DATA_DICTIONARY.md) untuk seluruh atribut.
 
-Semua tabel berada di cineku_studio.public. cineku_engine kosong. Tidak ada foreign key. Garis relasi sengaja tidak ditampilkan. sessions.user_id memiliki indeks saja. Sanctum menggunakan pasangan tokenable_type dan tokenable_id untuk relasi polimorfik.
+## cineku_studio
 
 ```mermaid
 erDiagram
+    activity_logs {
+        uuid id PK
+    }
+    audit_logs {
+        uuid id PK
+    }
     cache {
-        integer expiration
         character_varying key PK
-        text value
     }
     cache_locks {
-        integer expiration
         character_varying key PK
-        character_varying owner
     }
+    crew_positions {
+        uuid id PK
+    }
+    departments {
+        uuid id PK
+    }
+    workspace_members {
+        uuid id PK
+    }
+    workspaces {
+        uuid id PK
+    }
+    workspace_members |o--o{ activity_logs : "workspace_id, actor_id"
+    workspaces ||--o{ activity_logs : "workspace_id"
+    workspace_members |o--o{ audit_logs : "workspace_id, actor_id"
+    workspaces ||--o{ audit_logs : "workspace_id"
+    departments ||--o{ crew_positions : "workspace_id, department_id"
+    workspaces ||--o{ crew_positions : "workspace_id"
+    workspaces ||--o{ departments : "workspace_id"
+```
+
+```mermaid
+erDiagram
     failed_jobs {
-        text connection
-        text exception
-        timestamp failed_at
         bigint id PK
-        text payload
-        text queue
-        character_varying uuid UK
     }
     job_batches {
-        integer cancelled_at
-        integer created_at
-        text failed_job_ids
-        integer failed_jobs
-        integer finished_at
         character_varying id PK
-        character_varying name
-        text options
-        integer pending_jobs
-        integer total_jobs
     }
     jobs {
-        smallint attempts
-        integer available_at
-        integer created_at
         bigint id PK
-        text payload
-        character_varying queue
-        integer reserved_at
     }
     migrations {
-        integer batch
         integer id PK
-        character_varying migration
+    }
+    outbox_events {
+        uuid id PK
     }
     password_reset_tokens {
-        timestamp created_at
         character_varying email PK
-        character_varying token
+    }
+    projects {
+        uuid id PK
+    }
+    workspaces {
+        uuid id PK
+    }
+    workspaces ||--o{ outbox_events : "workspace_id"
+    projects |o--o{ outbox_events : "workspace_id, project_id"
+```
+
+```mermaid
+erDiagram
+    permissions {
+        uuid id PK
     }
     personal_access_tokens {
-        text abilities
-        timestamp created_at
-        timestamp expires_at
         bigint id PK
-        timestamp last_used_at
-        text name
-        bigint tokenable_id
-        character_varying tokenable_type
-        character_varying token UK
-        timestamp updated_at
+    }
+    production_phases {
+        uuid id PK
+    }
+    project_members {
+        uuid id PK
+    }
+    project_milestones {
+        uuid id PK
+    }
+    project_settings {
+        uuid id PK
+    }
+    projects {
+        uuid id PK
+    }
+    workspace_members {
+        uuid id PK
+    }
+    workspaces {
+        uuid id PK
+    }
+    workspaces ||--o{ production_phases : "workspace_id"
+    projects ||--o{ production_phases : "workspace_id, project_id"
+    workspaces ||--o{ project_members : "workspace_id"
+    projects ||--o{ project_members : "workspace_id, project_id"
+    workspace_members ||--o{ project_members : "workspace_id, workspace_member_id"
+    workspaces ||--o{ project_milestones : "workspace_id"
+    projects ||--o{ project_milestones : "workspace_id, project_id"
+    production_phases |o--o{ project_milestones : "workspace_id, project_id, production_phase_id"
+    workspaces ||--o{ project_settings : "workspace_id"
+    projects ||--o| project_settings : "workspace_id, project_id"
+```
+
+```mermaid
+erDiagram
+    permissions {
+        uuid id PK
+    }
+    project_status_histories {
+        uuid id PK
+    }
+    project_tag_assignments {
+        uuid id PK
+    }
+    project_tags {
+        uuid id PK
+    }
+    projects {
+        uuid id PK
+    }
+    role_permissions {
+        uuid id PK
+    }
+    roles {
+        uuid id PK
+    }
+    workspace_members {
+        uuid id PK
+    }
+    workspaces {
+        uuid id PK
+    }
+    workspace_members ||--o{ project_status_histories : "workspace_id, changed_by"
+    workspaces ||--o{ project_status_histories : "workspace_id"
+    projects ||--o{ project_status_histories : "workspace_id, project_id"
+    workspaces ||--o{ project_tag_assignments : "workspace_id"
+    projects ||--o{ project_tag_assignments : "workspace_id, project_id"
+    project_tags ||--o{ project_tag_assignments : "workspace_id, project_tag_id"
+    workspaces ||--o{ project_tags : "workspace_id"
+    workspace_members ||--o{ projects : "workspace_id, created_by"
+    workspaces ||--o{ projects : "workspace_id"
+    permissions ||--o{ role_permissions : "permission_id"
+    workspaces ||--o{ role_permissions : "workspace_id"
+    roles ||--o{ role_permissions : "workspace_id, role_id"
+    workspaces |o--o{ roles : "workspace_id"
+```
+
+```mermaid
+erDiagram
+    roles {
+        uuid id PK
     }
     sessions {
         character_varying id PK
-        character_varying ip_address
-        integer last_activity
-        text payload
-        text user_agent
-        bigint user_id
+    }
+    user_profiles {
+        uuid id PK
     }
     users {
-        timestamp created_at
-        timestamp email_verified_at
-        character_varying email UK
         bigint id PK
-        character_varying name
-        character_varying password
-        character_varying remember_token
-        timestamp updated_at
+    }
+    workspace_invitations {
+        uuid id PK
+    }
+    workspace_member_roles {
+        uuid id PK
+    }
+    workspace_members {
+        uuid id PK
+    }
+    workspaces {
+        uuid id PK
+    }
+    users ||--o| user_profiles : "user_id"
+    workspaces ||--o{ workspace_invitations : "workspace_id"
+    workspace_members ||--o{ workspace_invitations : "workspace_id, invited_by"
+    workspaces ||--o{ workspace_member_roles : "workspace_id"
+    roles ||--o{ workspace_member_roles : "workspace_id, role_id"
+    workspace_members ||--o{ workspace_member_roles : "workspace_id, workspace_member_id"
+    users ||--o{ workspace_members : "user_id"
+    workspaces ||--o{ workspace_members : "workspace_id"
+```
+
+```mermaid
+erDiagram
+    users {
+        bigint id PK
+    }
+    workspace_members {
+        uuid id PK
+    }
+    workspace_settings {
+        uuid id PK
+    }
+    workspaces {
+        uuid id PK
+    }
+    workspace_members |o--o| workspaces : "id, owner_id, owner_active"
+    workspaces ||--o| workspace_settings : "workspace_id"
+    users ||--o{ workspaces : "owner_id"
+```
+
+
+## cineku_engine
+
+```mermaid
+erDiagram
+    processed_events {
+        uuid event_id PK
+    }
+    processing_jobs {
+        uuid id PK
+    }
+    schema_versions {
+        integer version PK
     }
 ```

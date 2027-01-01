@@ -1,0 +1,350 @@
+# Batasan PostgreSQL
+
+Kunci, pemeriksaan dan referensi tervalidasi. NOT NULL tercantum dalam kamus data.
+
+## cineku_studio
+
+### activity_logs
+
+```sql
+CONSTRAINT activity_logs_action_check CHECK ((action = ANY (ARRAY['created'::text, 'updated'::text, 'deleted'::text, 'restored'::text, 'assigned'::text, 'revoked'::text])))
+CONSTRAINT activity_logs_entity_id_check CHECK ((entity_id ~ '^([0-9]{1,19}|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})$'::text))
+CONSTRAINT activity_logs_entity_type_check CHECK ((entity_type = ANY (ARRAY['workspace'::text, 'project'::text, 'member'::text, 'role'::text, 'invitation'::text, 'milestone'::text, 'user'::text])))
+CONSTRAINT activity_logs_metadata_check CHECK (((jsonb_typeof(metadata) = 'object'::text) AND ((metadata - 'status'::text) = '{}'::jsonb) AND ((NOT (metadata ? 'status'::text)) OR ((metadata ->> 'status'::text) = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text, 'suspended'::text, 'pending'::text, 'revoked'::text, 'accepted'::text, 'expired'::text, 'left'::text, 'in_progress'::text])))))
+CONSTRAINT activity_logs_new_values_check CHECK (((jsonb_typeof(new_values) = 'object'::text) AND ((new_values - 'status'::text) = '{}'::jsonb) AND ((NOT (new_values ? 'status'::text)) OR ((new_values ->> 'status'::text) = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text, 'suspended'::text, 'pending'::text, 'revoked'::text, 'accepted'::text, 'expired'::text, 'left'::text, 'in_progress'::text])))))
+CONSTRAINT activity_logs_pkey PRIMARY KEY (id)
+CONSTRAINT activity_logs_previous_values_check CHECK (((jsonb_typeof(previous_values) = 'object'::text) AND ((previous_values - 'status'::text) = '{}'::jsonb) AND ((NOT (previous_values ? 'status'::text)) OR ((previous_values ->> 'status'::text) = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text, 'suspended'::text, 'pending'::text, 'revoked'::text, 'accepted'::text, 'expired'::text, 'left'::text, 'in_progress'::text])))))
+CONSTRAINT activity_logs_workspace_id_actor_id_fkey FOREIGN KEY (workspace_id, actor_id) REFERENCES workspace_members(workspace_id, user_id)
+CONSTRAINT activity_logs_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
+```
+
+### audit_logs
+
+```sql
+CONSTRAINT audit_logs_action_check CHECK ((action = ANY (ARRAY['created'::text, 'updated'::text, 'deleted'::text, 'restored'::text, 'assigned'::text, 'revoked'::text])))
+CONSTRAINT audit_logs_entity_id_check CHECK ((entity_id ~ '^([0-9]{1,19}|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})$'::text))
+CONSTRAINT audit_logs_entity_type_check CHECK ((entity_type = ANY (ARRAY['workspace'::text, 'project'::text, 'member'::text, 'role'::text, 'invitation'::text, 'milestone'::text, 'user'::text])))
+CONSTRAINT audit_logs_metadata_check CHECK (((jsonb_typeof(metadata) = 'object'::text) AND ((metadata - 'status'::text) = '{}'::jsonb) AND ((NOT (metadata ? 'status'::text)) OR ((metadata ->> 'status'::text) = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text, 'suspended'::text, 'pending'::text, 'revoked'::text, 'accepted'::text, 'expired'::text, 'left'::text, 'in_progress'::text])))))
+CONSTRAINT audit_logs_new_values_check CHECK (((jsonb_typeof(new_values) = 'object'::text) AND ((new_values - 'status'::text) = '{}'::jsonb) AND ((NOT (new_values ? 'status'::text)) OR ((new_values ->> 'status'::text) = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text, 'suspended'::text, 'pending'::text, 'revoked'::text, 'accepted'::text, 'expired'::text, 'left'::text, 'in_progress'::text])))))
+CONSTRAINT audit_logs_pkey PRIMARY KEY (id)
+CONSTRAINT audit_logs_previous_values_check CHECK (((jsonb_typeof(previous_values) = 'object'::text) AND ((previous_values - 'status'::text) = '{}'::jsonb) AND ((NOT (previous_values ? 'status'::text)) OR ((previous_values ->> 'status'::text) = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text, 'suspended'::text, 'pending'::text, 'revoked'::text, 'accepted'::text, 'expired'::text, 'left'::text, 'in_progress'::text])))))
+CONSTRAINT audit_logs_workspace_id_actor_id_fkey FOREIGN KEY (workspace_id, actor_id) REFERENCES workspace_members(workspace_id, user_id)
+CONSTRAINT audit_logs_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
+```
+
+### cache
+
+```sql
+CONSTRAINT cache_pkey PRIMARY KEY (key)
+```
+
+### cache_locks
+
+```sql
+CONSTRAINT cache_locks_pkey PRIMARY KEY (key)
+```
+
+### crew_positions
+
+```sql
+CONSTRAINT crew_positions_department_id_name_key UNIQUE (department_id, name)
+CONSTRAINT crew_positions_pkey PRIMARY KEY (id)
+CONSTRAINT crew_positions_workspace_id_department_id_fkey FOREIGN KEY (workspace_id, department_id) REFERENCES departments(workspace_id, id)
+CONSTRAINT crew_positions_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
+```
+
+### departments
+
+```sql
+CONSTRAINT departments_pkey PRIMARY KEY (id)
+CONSTRAINT departments_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
+CONSTRAINT departments_workspace_id_id_key UNIQUE (workspace_id, id)
+CONSTRAINT departments_workspace_id_name_key UNIQUE (workspace_id, name)
+```
+
+### failed_jobs
+
+```sql
+CONSTRAINT failed_jobs_pkey PRIMARY KEY (id)
+CONSTRAINT failed_jobs_uuid_unique UNIQUE (uuid)
+```
+
+### job_batches
+
+```sql
+CONSTRAINT job_batches_pkey PRIMARY KEY (id)
+```
+
+### jobs
+
+```sql
+CONSTRAINT jobs_pkey PRIMARY KEY (id)
+```
+
+### migrations
+
+```sql
+CONSTRAINT migrations_pkey PRIMARY KEY (id)
+```
+
+### outbox_events
+
+```sql
+CONSTRAINT outbox_events_check CHECK (((status = 'published'::text) = (published_at IS NOT NULL)))
+CONSTRAINT outbox_events_event_id_key UNIQUE (event_id)
+CONSTRAINT outbox_events_payload_check CHECK ((jsonb_typeof(payload) = 'object'::text))
+CONSTRAINT outbox_events_pkey PRIMARY KEY (id)
+CONSTRAINT outbox_events_retry_count_check CHECK ((retry_count >= 0))
+CONSTRAINT outbox_events_schema_version_check CHECK ((schema_version > 0))
+CONSTRAINT outbox_events_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'publishing'::text, 'published'::text, 'failed'::text])))
+CONSTRAINT outbox_events_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
+CONSTRAINT outbox_events_workspace_id_project_id_fkey FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)
+```
+
+### password_reset_tokens
+
+```sql
+CONSTRAINT password_reset_tokens_pkey PRIMARY KEY (email)
+```
+
+### permissions
+
+```sql
+CONSTRAINT permissions_code_key UNIQUE (code)
+CONSTRAINT permissions_pkey PRIMARY KEY (id)
+```
+
+### personal_access_tokens
+
+```sql
+CONSTRAINT personal_access_tokens_pkey PRIMARY KEY (id)
+CONSTRAINT personal_access_tokens_token_unique UNIQUE (token)
+```
+
+### production_phases
+
+```sql
+CONSTRAINT production_phases_check CHECK ((end_date >= start_date))
+CONSTRAINT production_phases_code_check CHECK ((code = ANY (ARRAY['development'::text, 'pre_production'::text, 'production'::text, 'post_production'::text, 'distribution'::text, 'completed'::text])))
+CONSTRAINT production_phases_pkey PRIMARY KEY (id)
+CONSTRAINT production_phases_project_id_code_key UNIQUE (project_id, code)
+CONSTRAINT production_phases_sort_order_check CHECK ((sort_order >= 0))
+CONSTRAINT production_phases_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
+CONSTRAINT production_phases_workspace_id_project_id_fkey FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)
+CONSTRAINT production_phases_workspace_id_project_id_id_key UNIQUE (workspace_id, project_id, id)
+```
+
+### project_members
+
+```sql
+CONSTRAINT project_members_pkey PRIMARY KEY (id)
+CONSTRAINT project_members_project_id_workspace_member_id_key UNIQUE (project_id, workspace_member_id)
+CONSTRAINT project_members_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
+CONSTRAINT project_members_workspace_id_project_id_fkey FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)
+CONSTRAINT project_members_workspace_id_workspace_member_id_fkey FOREIGN KEY (workspace_id, workspace_member_id) REFERENCES workspace_members(workspace_id, id)
+```
+
+### project_milestones
+
+```sql
+CONSTRAINT project_milestones_check CHECK (((status = 'completed'::text) = (completed_at IS NOT NULL)))
+CONSTRAINT project_milestones_pkey PRIMARY KEY (id)
+CONSTRAINT project_milestones_sort_order_check CHECK ((sort_order >= 0))
+CONSTRAINT project_milestones_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'in_progress'::text, 'completed'::text, 'cancelled'::text])))
+CONSTRAINT project_milestones_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
+CONSTRAINT project_milestones_workspace_id_project_id_fkey FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)
+CONSTRAINT project_milestones_workspace_id_project_id_production_phas_fkey FOREIGN KEY (workspace_id, project_id, production_phase_id) REFERENCES production_phases(workspace_id, project_id, id)
+```
+
+### project_settings
+
+```sql
+CONSTRAINT project_settings_frame_rate_check CHECK (((frame_rate >= (1)::numeric) AND (frame_rate <= (240)::numeric)))
+CONSTRAINT project_settings_pkey PRIMARY KEY (id)
+CONSTRAINT project_settings_project_id_key UNIQUE (project_id)
+CONSTRAINT project_settings_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
+CONSTRAINT project_settings_workspace_id_project_id_fkey FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)
+```
+
+### project_status_histories
+
+```sql
+CONSTRAINT project_status_histories_check CHECK ((from_status <> to_status))
+CONSTRAINT project_status_histories_from_status_check CHECK ((from_status = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text])))
+CONSTRAINT project_status_histories_pkey PRIMARY KEY (id)
+CONSTRAINT project_status_histories_to_status_check CHECK ((to_status = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text])))
+CONSTRAINT project_status_histories_workspace_id_changed_by_fkey FOREIGN KEY (workspace_id, changed_by) REFERENCES workspace_members(workspace_id, user_id)
+CONSTRAINT project_status_histories_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
+CONSTRAINT project_status_histories_workspace_id_project_id_fkey FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)
+```
+
+### project_tag_assignments
+
+```sql
+CONSTRAINT project_tag_assignments_pkey PRIMARY KEY (id)
+CONSTRAINT project_tag_assignments_project_id_project_tag_id_key UNIQUE (project_id, project_tag_id)
+CONSTRAINT project_tag_assignments_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
+CONSTRAINT project_tag_assignments_workspace_id_project_id_fkey FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)
+CONSTRAINT project_tag_assignments_workspace_id_project_tag_id_fkey FOREIGN KEY (workspace_id, project_tag_id) REFERENCES project_tags(workspace_id, id)
+```
+
+### project_tags
+
+```sql
+CONSTRAINT project_tags_pkey PRIMARY KEY (id)
+CONSTRAINT project_tags_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
+CONSTRAINT project_tags_workspace_id_id_key UNIQUE (workspace_id, id)
+CONSTRAINT project_tags_workspace_id_name_key UNIQUE (workspace_id, name)
+```
+
+### projects
+
+```sql
+CONSTRAINT projects_check CHECK ((target_completion_date >= start_date))
+CONSTRAINT projects_currency_check CHECK ((currency ~ '^[A-Z]{3}$'::text))
+CONSTRAINT projects_estimated_budget_check CHECK (((estimated_budget >= (0)::numeric) AND (estimated_budget <> 'NaN'::numeric)))
+CONSTRAINT projects_metadata_check CHECK ((jsonb_typeof(metadata) = 'object'::text))
+CONSTRAINT projects_pkey PRIMARY KEY (id)
+CONSTRAINT projects_priority_check CHECK ((priority = ANY (ARRAY['normal'::text, 'low'::text, 'high'::text, 'urgent'::text])))
+CONSTRAINT projects_project_code_check CHECK ((btrim(project_code) <> ''::text))
+CONSTRAINT projects_slug_check CHECK ((slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text))
+CONSTRAINT projects_status_check CHECK ((status = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text])))
+CONSTRAINT projects_title_check CHECK ((btrim(title) <> ''::text))
+CONSTRAINT projects_workspace_id_created_by_fkey FOREIGN KEY (workspace_id, created_by) REFERENCES workspace_members(workspace_id, user_id)
+CONSTRAINT projects_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
+CONSTRAINT projects_workspace_id_id_key UNIQUE (workspace_id, id)
+CONSTRAINT projects_workspace_id_project_code_key UNIQUE (workspace_id, project_code)
+CONSTRAINT projects_workspace_id_slug_key UNIQUE (workspace_id, slug)
+```
+
+### role_permissions
+
+```sql
+CONSTRAINT role_permissions_permission_id_fkey FOREIGN KEY (permission_id) REFERENCES permissions(id)
+CONSTRAINT role_permissions_pkey PRIMARY KEY (id)
+CONSTRAINT role_permissions_role_id_permission_id_key UNIQUE (role_id, permission_id)
+CONSTRAINT role_permissions_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
+CONSTRAINT role_permissions_workspace_id_role_id_fkey FOREIGN KEY (workspace_id, role_id) REFERENCES roles(workspace_id, id)
+```
+
+### roles
+
+```sql
+CONSTRAINT roles_check CHECK ((is_template = (workspace_id IS NULL)))
+CONSTRAINT roles_pkey PRIMARY KEY (id)
+CONSTRAINT roles_workspace_id_code_key UNIQUE (workspace_id, code)
+CONSTRAINT roles_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
+CONSTRAINT roles_workspace_id_id_key UNIQUE (workspace_id, id)
+```
+
+### sessions
+
+```sql
+CONSTRAINT sessions_pkey PRIMARY KEY (id)
+```
+
+### user_profiles
+
+```sql
+CONSTRAINT user_profiles_pkey PRIMARY KEY (id)
+CONSTRAINT user_profiles_user_id_fkey FOREIGN KEY (user_id) REFERENCES users(id)
+CONSTRAINT user_profiles_user_id_key UNIQUE (user_id)
+```
+
+### users
+
+```sql
+CONSTRAINT users_email_unique UNIQUE (email)
+CONSTRAINT users_pkey PRIMARY KEY (id)
+```
+
+### workspace_invitations
+
+```sql
+CONSTRAINT workspace_invitations_check CHECK ((expires_at > created_at))
+CONSTRAINT workspace_invitations_check1 CHECK ((((status = 'accepted'::text) = (accepted_at IS NOT NULL)) AND ((accepted_at IS NULL) OR ((accepted_at >= created_at) AND (accepted_at <= expires_at)))))
+CONSTRAINT workspace_invitations_email_check CHECK ((POSITION(('@'::text) IN (email)) > 1))
+CONSTRAINT workspace_invitations_pkey PRIMARY KEY (id)
+CONSTRAINT workspace_invitations_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'accepted'::text, 'revoked'::text, 'expired'::text])))
+CONSTRAINT workspace_invitations_token_hash_check CHECK ((token_hash ~ '^[0-9a-f]{64}$'::text))
+CONSTRAINT workspace_invitations_token_hash_key UNIQUE (token_hash)
+CONSTRAINT workspace_invitations_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
+CONSTRAINT workspace_invitations_workspace_id_invited_by_fkey FOREIGN KEY (workspace_id, invited_by) REFERENCES workspace_members(workspace_id, user_id)
+```
+
+### workspace_member_roles
+
+```sql
+CONSTRAINT workspace_member_roles_pkey PRIMARY KEY (id)
+CONSTRAINT workspace_member_roles_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
+CONSTRAINT workspace_member_roles_workspace_id_role_id_fkey FOREIGN KEY (workspace_id, role_id) REFERENCES roles(workspace_id, id)
+CONSTRAINT workspace_member_roles_workspace_id_workspace_member_id_fkey FOREIGN KEY (workspace_id, workspace_member_id) REFERENCES workspace_members(workspace_id, id)
+CONSTRAINT workspace_member_roles_workspace_member_id_role_id_key UNIQUE (workspace_member_id, role_id)
+```
+
+### workspace_members
+
+```sql
+CONSTRAINT workspace_members_pkey PRIMARY KEY (id)
+CONSTRAINT workspace_members_status_check CHECK ((status = ANY (ARRAY['active'::text, 'suspended'::text, 'left'::text])))
+CONSTRAINT workspace_members_user_id_fkey FOREIGN KEY (user_id) REFERENCES users(id)
+CONSTRAINT workspace_members_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
+CONSTRAINT workspace_members_workspace_id_id_key UNIQUE (workspace_id, id)
+CONSTRAINT workspace_members_workspace_id_user_id_is_active_key UNIQUE (workspace_id, user_id, is_active)
+CONSTRAINT workspace_members_workspace_id_user_id_key UNIQUE (workspace_id, user_id)
+```
+
+### workspace_settings
+
+```sql
+CONSTRAINT workspace_settings_pkey PRIMARY KEY (id)
+CONSTRAINT workspace_settings_week_start_check CHECK (((week_start >= 1) AND (week_start <= 7)))
+CONSTRAINT workspace_settings_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
+CONSTRAINT workspace_settings_workspace_id_key UNIQUE (workspace_id)
+```
+
+### workspaces
+
+```sql
+CONSTRAINT active_owner FOREIGN KEY (id, owner_id, owner_active) REFERENCES workspace_members(workspace_id, user_id, is_active) DEFERRABLE INITIALLY DEFERRED
+CONSTRAINT workspaces_default_currency_check CHECK ((default_currency ~ '^[A-Z]{3}$'::text))
+CONSTRAINT workspaces_metadata_check CHECK ((jsonb_typeof(metadata) = 'object'::text))
+CONSTRAINT workspaces_name_check CHECK ((btrim(name) <> ''::text))
+CONSTRAINT workspaces_owner_id_fkey FOREIGN KEY (owner_id) REFERENCES users(id)
+CONSTRAINT workspaces_pkey PRIMARY KEY (id)
+CONSTRAINT workspaces_slug_check CHECK ((slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text))
+CONSTRAINT workspaces_slug_key UNIQUE (slug)
+CONSTRAINT workspaces_status_check CHECK ((status = ANY (ARRAY['active'::text, 'suspended'::text, 'archived'::text])))
+```
+
+
+## cineku_engine
+
+### processed_events
+
+```sql
+CONSTRAINT processed_events_event_type_check CHECK ((btrim(event_type) <> ''::text))
+CONSTRAINT processed_events_metadata_check CHECK ((metadata = ANY (ARRAY['{}'::jsonb, '{"result": "ok"}'::jsonb, '{"result": "ignored"}'::jsonb])))
+CONSTRAINT processed_events_pkey PRIMARY KEY (event_id)
+CONSTRAINT processed_events_schema_version_check CHECK ((schema_version > 0))
+```
+
+### processing_jobs
+
+```sql
+CONSTRAINT processing_jobs_attempt_count_check CHECK ((attempt_count >= 0))
+CONSTRAINT processing_jobs_check CHECK (((status = 'completed'::text) = (completed_at IS NOT NULL)))
+CONSTRAINT processing_jobs_check1 CHECK (((status <> ALL (ARRAY['running'::text, 'completed'::text])) OR (started_at IS NOT NULL)))
+CONSTRAINT processing_jobs_check2 CHECK ((completed_at >= started_at))
+CONSTRAINT processing_jobs_error_code_check CHECK ((error_code = ANY (ARRAY['timeout'::text, 'unavailable'::text, 'invalid_input'::text, 'internal'::text])))
+CONSTRAINT processing_jobs_job_type_check CHECK ((btrim(job_type) <> ''::text))
+CONSTRAINT processing_jobs_pkey PRIMARY KEY (id)
+CONSTRAINT processing_jobs_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'running'::text, 'completed'::text, 'failed'::text])))
+```
+
+### schema_versions
+
+```sql
+CONSTRAINT schema_versions_pkey PRIMARY KEY (version)
+CONSTRAINT schema_versions_version_check CHECK ((version > 0))
+```

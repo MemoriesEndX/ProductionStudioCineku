@@ -45,6 +45,7 @@ function api() {
 }
 function setup() {
   api()
+  run('api','php','artisan','db:seed','--no-interaction')
   mkdirSync('apps/web/node_modules', {recursive:true})
   compose('build','web')
   if (!existsSync('apps/web/package-lock.json')) run('web','npm','install','--package-lock-only')
@@ -52,6 +53,7 @@ function setup() {
   if (!existsSync(engine+'/go.sum')) go('go mod tidy && go fmt ./...')
   go('go mod tidy -diff && go mod verify')
   compose('build')
+  compose('run','--rm','--no-deps','production-engine','/migrate')
   compose('up','-d','--wait')
 }
 async function health() {

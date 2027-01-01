@@ -1,5 +1,12 @@
 # Changelog
 
+## Fase 2 — belum dirilis
+
+- Menambah 22 tabel Studio, 22 model baru, 15 factory, tujuh seeder termasuk pengatur dan demo, serta pemeriksaan integritas tenant di PostgreSQL.
+- Menambah migrasi Engine terpisah untuk deduplikasi event dan pekerjaan, dengan versi skema transaksional.
+- Memeriksa migrasi dan rollback terisolasi, menjalankan 33 tes baru dan membandingkan dokumentasi fisik dengan katalog. Lihat [progres](docs/development/PROGRESS.md).
+- Tidak menambahkan endpoint bisnis, autentikasi atau penerbit event.
+
 ## 0.1.0 — belum dirilis
 
 ### Audit kesiapan Fase 2

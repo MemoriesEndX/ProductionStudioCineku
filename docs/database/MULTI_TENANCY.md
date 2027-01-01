@@ -1,0 +1,7 @@
+# Integritas tenant
+
+Setiap proyek terikat satu workspace. UNIQUE(workspace_id,id) menyediakan target FK gabungan. Keanggotaan proyek, peran, departemen, tag serta outbox memakai pasangan ini. Milestone membawa tiga kolom untuk mengikat fase pada proyek yang benar. FK ke workspace_members(workspace_id,user_id) memeriksa konteks pembuat, pengundang dan aktor. Riwayat keanggotaan dipertahankan lewat status.
+
+Saat INSERT workspace, trigger add_owner_membership membuat anggota aktif. FK active_owner yang ditunda sampai commit merujuk kolom is_active yang dihitung dari status. Untuk transfer, dalam satu transaksi kunci baris workspace, pastikan anggota tujuan aktif, ganti owner_id dan verifikasi dengan SET CONSTRAINTS active_owner IMMEDIATE. Baru kemudian nonaktifkan pemilik lama bila diperlukan. Hak akses efektif dan sinkronisasi peran saat transfer menunggu Fase 3. Kolom owner_id adalah acuan tunggal kepemilikan.
+
+Gunakan Project::forWorkspace($workspaceId) dan scope setara untuk data tenant. Uji memakai dua workspace sekaligus. FK menolak referensi silang, tetapi koneksi pemilik dapat membaca seluruh data. Scope eksplisit bisa diabaikan oleh pemanggil. Fase 3 harus memverifikasi identitas, akses, status anggota, workspace aktif dan hak per aksi sebelum kueri. Belum tersedia RLS, middleware tenant atau policy. Penghapusan lunak induk tidak memfilter semua kueri anak secara otomatis.

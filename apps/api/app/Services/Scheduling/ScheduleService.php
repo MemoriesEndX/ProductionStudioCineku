@@ -28,11 +28,79 @@ class ScheduleService
     ) {}
 
     /**
+     * Compute a deterministic SHA-256 fingerprint covering every scheduling-relevant
+     * input so apply() can reject stale proposals even when schedule_version has not changed.
+     */
+    public function computeFingerprint(Project $project, ProjectScheduleSetting $settings, WorkingCalendar $calendar): string
+    {
+        $calendar->loadMissing('exceptions');
+
+        $tasks = Task::forWorkspace($project->workspace_id)
+            ->where('project_id', $project->id)
+            ->orderBy('id')
+            ->get([
+                'id', 'version', 'start_date', 'due_date', 'duration_days',
+                'scheduling_mode', 'is_milestone', 'completed_at', 'archived_at',
+            ])
+            ->map(fn (Task $t) => [
+                'id' => $t->id,
+                'v' => (int) $t->version,
+                's' => $t->start_date?->toDateString(),
+                'd' => $t->due_date?->toDateString(),
+                'dur' => $t->duration_days,
+                'm' => $t->scheduling_mode instanceof SchedulingMode ? $t->scheduling_mode->value : (string) $t->scheduling_mode,
+                'ms' => (bool) $t->is_milestone,
+                'c' => $t->completed_at?->toIso8601String(),
+                'a' => $t->archived_at?->toIso8601String(),
+            ])
+            ->values()
+            ->all();
+
+        $deps = TaskDependency::forWorkspace($project->workspace_id)
+            ->where('project_id', $project->id)
+            ->orderBy('task_id')
+            ->orderBy('depends_on_task_id')
+            ->get(['task_id', 'depends_on_task_id'])
+            ->map(fn (TaskDependency $d) => [$d->depends_on_task_id, $d->task_id])
+            ->values()
+            ->all();
+
+        $exceptions = $calendar->exceptions
+            ->sortBy('exception_date')
+            ->map(fn ($ex) => [
+                $ex->exception_date->toDateString(),
+                is_object($ex->exception_type) ? $ex->exception_type->value : (string) $ex->exception_type,
+            ])
+            ->values()
+            ->all();
+
+        $payload = [
+            'settings' => [
+                'v' => (int) $settings->schedule_version,
+                'cal' => $settings->working_calendar_id,
+                'mode' => $settings->default_mode instanceof SchedulingMode ? $settings->default_mode->value : (string) $settings->default_mode,
+                'bounds' => (bool) $settings->enforce_project_bounds,
+            ],
+            'calendar' => [
+                'tz' => $calendar->timezone,
+                'days' => array_values(array_map('intval', $calendar->working_days ?? [])),
+                'archived' => $calendar->archived_at?->toIso8601String(),
+                'ex' => $exceptions,
+            ],
+            'tasks' => $tasks,
+            'deps' => $deps,
+        ];
+
+        return hash('sha256', json_encode($payload, JSON_THROW_ON_ERROR));
+    }
+
+    /**
      * Build a non-persistent scheduling preview comparing current task dates
      * against calculated earliest start/finish dates. Completed tasks are never mutated.
      */
     public function preview(Project $project, ProjectScheduleSetting $settings, WorkingCalendar $calendar, ?string $anchorStart = null): array
     {
+        $fingerprint = $this->computeFingerprint($project, $settings, $calendar);
         $cpm = $this->criticalPathService->calculate($project, $calendar, $anchorStart);
         $tasks = Task::forWorkspace($project->workspace_id)
             ->where('project_id', $project->id)
@@ -79,6 +147,7 @@ class ScheduleService
 
         return [
             'schedule_version' => (int) $settings->schedule_version,
+            'state_fingerprint' => $fingerprint,
             'calculated_start' => $cpm['calculated_start'],
             'calculated_finish' => $cpm['calculated_finish'],
             'critical_task_ids' => $cpm['critical_task_ids'],
@@ -99,9 +168,17 @@ class ScheduleService
         WorkingCalendar $calendar,
         int $expectedVersion,
         ?string $anchorStart = null,
+        ?string $expectedFingerprint = null,
     ): array {
         if ((int) $settings->schedule_version !== $expectedVersion) {
             abort(409, 'Schedule version conflict. Please refresh the preview before applying.');
+        }
+
+        if ($expectedFingerprint !== null) {
+            $currentFingerprint = $this->computeFingerprint($project, $settings, $calendar);
+            if (! hash_equals($currentFingerprint, $expectedFingerprint)) {
+                abort(409, 'Schedule inputs changed since preview was generated. Please refresh the preview before applying.');
+            }
         }
 
         $preview = $this->preview($project, $settings, $calendar, $anchorStart);

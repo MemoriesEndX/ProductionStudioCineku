@@ -148,6 +148,7 @@ export interface SchedulePreviewChange {
 
 export interface SchedulePreview {
   schedule_version: number
+  state_fingerprint: string
   calculated_start: string | null
   calculated_finish: string | null
   critical_task_ids: string[]

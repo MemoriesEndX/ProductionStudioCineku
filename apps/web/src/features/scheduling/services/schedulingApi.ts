@@ -30,9 +30,16 @@ export const schedulingApi = {
     return data.data
   },
 
-  async apply(workspaceId: string, projectId: string, expectedVersion: number, anchorStart?: string) {
+  async apply(
+    workspaceId: string,
+    projectId: string,
+    expectedVersion: number,
+    anchorStart?: string,
+    expectedFingerprint?: string,
+  ) {
     const { data } = await api.post(`/workspaces/${workspaceId}/projects/${projectId}/schedule/apply`, {
       expected_schedule_version: expectedVersion,
+      expected_fingerprint: expectedFingerprint || undefined,
       anchor_start: anchorStart || undefined,
     })
     return data.data

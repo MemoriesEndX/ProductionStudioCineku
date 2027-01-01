@@ -40,8 +40,8 @@ Tasks missing usable dates or duration are reported explicitly in `unscheduled_t
 
 ## Preview & Apply Concurrency
 
-- `POST .../schedule/preview` is strictly non-persistent.
-- `POST .../schedule/apply` runs inside `DB::transaction()`, acquires `lockForUpdate()` on `projects` and `project_schedule_settings`, authorizes inside the transaction, verifies `expected_schedule_version` (`409 Conflict` if stale), increments task `version` and `schedule_version`, and writes `audit_logs`, `activity_logs`, and `outbox_events`.
+- `POST .../schedule/preview` is strictly non-persistent and returns both `schedule_version` and a SHA-256 `state_fingerprint` covering settings, working calendar + exceptions, active task versions/dates/durations/modes/completion/archive state, and dependencies.
+- `POST .../schedule/apply` runs inside `DB::transaction()`, acquires `lockForUpdate()` on `projects` and `project_schedule_settings`, authorizes inside the transaction, verifies `expected_schedule_version` and optional `expected_fingerprint` (`409 Conflict` if stale), increments task `version` and `schedule_version`, and writes `audit_logs`, `activity_logs`, and `outbox_events`.
 - Completed tasks are never overwritten during automatic schedule application.
 
 ## Privacy & Isolation

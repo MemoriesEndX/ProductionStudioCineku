@@ -122,7 +122,13 @@ async function applySchedule() {
   if (!previewData.value) return
   applying.value = true
   try {
-    await schedulingApi.apply(workspaceId.value, projectId.value, previewData.value.schedule_version)
+    await schedulingApi.apply(
+      workspaceId.value,
+      projectId.value,
+      previewData.value.schedule_version,
+      undefined,
+      previewData.value.state_fingerprint,
+    )
     previewOpen.value = false
     previewData.value = null
     toastMsg.value = t('scheduling.toasts.applied')

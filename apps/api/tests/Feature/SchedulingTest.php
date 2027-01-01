@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Models\WorkspaceMember;
 use App\Services\Scheduling\WorkingCalendarService;
 use App\Services\WorkspaceProvisioning;
 use Carbon\CarbonImmutable;
@@ -236,4 +237,180 @@ it('enforces working calendar rules, calendar event bounds, archived project loc
         'starts_at' => '2027-02-11T02:00:00Z',
         'ends_at' => '2027-02-11T03:00:00Z',
     ])->assertStatus(409);
+});
+
+it('matches the mandatory Phase 8.1 reference CPM graph across C durations 2, 5, and 6', function () {
+    $owner = makeSchedUser('CPM Ref Owner');
+    $ws = app(WorkspaceProvisioning::class)->create($owner, ['name' => 'Ref Studio', 'slug' => 'ref-'.strtolower(Str::random(6))]);
+
+    $pid = asSchedUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects", [
+        'title' => 'Reference Graph Film',
+        'project_code' => 'RGF',
+        'project_type' => 'feature_film',
+    ])->assertCreated()->json('data.id');
+
+    $makeTask = function (string $title, int $duration) use ($owner, $ws, $pid) {
+        $id = asSchedUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/tasks", [
+            'title' => $title,
+            'start_date' => '2027-01-04',
+            'due_date' => '2027-01-04',
+        ])->assertCreated()->json('data.id');
+
+        asSchedUser($owner)->patchJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/tasks/{$id}", [
+            'duration_days' => $duration,
+        ])->assertOk();
+
+        return $id;
+    };
+
+    $a = $makeTask('A', 3);
+    $b = $makeTask('B', 5);
+    $c = $makeTask('C', 2);
+    $d = $makeTask('D', 4);
+    $e = $makeTask('E', 6);
+
+    asSchedUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/tasks/{$b}/dependencies", ['depends_on_task_id' => $a])->assertCreated();
+    asSchedUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/tasks/{$c}/dependencies", ['depends_on_task_id' => $a])->assertCreated();
+    asSchedUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/tasks/{$d}/dependencies", ['depends_on_task_id' => $b])->assertCreated();
+    asSchedUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/tasks/{$d}/dependencies", ['depends_on_task_id' => $c])->assertCreated();
+    asSchedUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/tasks/{$e}/dependencies", ['depends_on_task_id' => $d])->assertCreated();
+
+    $calSvc = app(WorkingCalendarService::class);
+    $monFri = [1, 2, 3, 4, 5];
+
+    // Case 1: C = 2 -> duration 18 working days, critical A->B->D->E, C float = 3
+    $r1 = asSchedUser($owner)->getJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/schedule/critical-path")->assertOk()->json('data');
+    $dur1 = $calSvc->countWorkingDays(CarbonImmutable::parse($r1['calculated_start']), CarbonImmutable::parse($r1['calculated_finish']), $monFri);
+    expect($dur1)->toBe(18);
+    $i1 = collect($r1['items'])->keyBy('task_id');
+    expect($i1[$a]['is_critical'])->toBeTrue();
+    expect($i1[$b]['is_critical'])->toBeTrue();
+    expect($i1[$c]['is_critical'])->toBeFalse();
+    expect($i1[$c]['total_float'])->toBe(3);
+    expect($i1[$d]['is_critical'])->toBeTrue();
+    expect($i1[$e]['is_critical'])->toBeTrue();
+
+    // Case 2: C = 5 -> duration remains 18 working days, both branches critical
+    asSchedUser($owner)->patchJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/tasks/{$c}", ['duration_days' => 5])->assertOk();
+    $r2 = asSchedUser($owner)->getJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/schedule/critical-path")->assertOk()->json('data');
+    $dur2 = $calSvc->countWorkingDays(CarbonImmutable::parse($r2['calculated_start']), CarbonImmutable::parse($r2['calculated_finish']), $monFri);
+    expect($dur2)->toBe(18);
+    $i2 = collect($r2['items'])->keyBy('task_id');
+    expect($i2[$b]['is_critical'])->toBeTrue();
+    expect($i2[$c]['is_critical'])->toBeTrue();
+    expect($i2[$c]['total_float'])->toBe(0);
+
+    // Case 3: C = 6 -> duration becomes 19 working days, branch through C is critical, B float = 1
+    asSchedUser($owner)->patchJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/tasks/{$c}", ['duration_days' => 6])->assertOk();
+    $r3 = asSchedUser($owner)->getJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/schedule/critical-path")->assertOk()->json('data');
+    $dur3 = $calSvc->countWorkingDays(CarbonImmutable::parse($r3['calculated_start']), CarbonImmutable::parse($r3['calculated_finish']), $monFri);
+    expect($dur3)->toBe(19);
+    $i3 = collect($r3['items'])->keyBy('task_id');
+    expect($i3[$c]['is_critical'])->toBeTrue();
+    expect($i3[$b]['is_critical'])->toBeFalse();
+    expect($i3[$b]['total_float'])->toBe(1);
+});
+
+it('rejects stale preview fingerprints with 409 when task inputs change between preview and apply', function () {
+    $owner = makeSchedUser('FP Owner');
+    $ws = app(WorkspaceProvisioning::class)->create($owner, ['name' => 'FP Studio', 'slug' => 'fp-'.strtolower(Str::random(6))]);
+
+    $pid = asSchedUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects", [
+        'title' => 'Fingerprint Film',
+        'project_code' => 'FPF',
+        'project_type' => 'short_film',
+    ])->assertCreated()->json('data.id');
+
+    $t1 = asSchedUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/tasks", [
+        'title' => 'Step 1',
+        'start_date' => '2027-01-04',
+        'due_date' => '2027-01-05',
+    ])->assertCreated()->json('data.id');
+
+    $preview = asSchedUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/schedule/preview")
+        ->assertOk()
+        ->json('data');
+
+    expect($preview['state_fingerprint'])->toBeString()->toHaveLength(64);
+
+    // Mutate task duration WITHOUT incrementing schedule_version
+    asSchedUser($owner)->patchJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/tasks/{$t1}", [
+        'duration_days' => 5,
+    ])->assertOk();
+
+    // Apply with stale fingerprint must fail with 409 Conflict
+    asSchedUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/schedule/apply", [
+        'expected_schedule_version' => $preview['schedule_version'],
+        'expected_fingerprint' => $preview['state_fingerprint'],
+    ])->assertStatus(409);
+
+    // Fresh preview fingerprint succeeds atomically
+    $fresh = asSchedUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/schedule/preview")
+        ->assertOk()
+        ->json('data');
+    expect($fresh['state_fingerprint'])->not->toBe($preview['state_fingerprint']);
+
+    asSchedUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/schedule/apply", [
+        'expected_schedule_version' => $fresh['schedule_version'],
+        'expected_fingerprint' => $fresh['state_fingerprint'],
+    ])->assertOk();
+});
+
+it('hides restricted projects in unified calendar feed while keeping workspace projects visible', function () {
+    $owner = makeSchedUser('Cal Owner');
+    $ws = app(WorkspaceProvisioning::class)->create($owner, ['name' => 'Cal Vis Studio', 'slug' => 'cvs-'.strtolower(Str::random(6))]);
+
+    $viewer = makeSchedUser('Cal Viewer');
+    $viewerRole = $ws->roles()->where('code', 'producer')->sole();
+    $member = new WorkspaceMember;
+    $member->forceFill([
+        'workspace_id' => $ws->id,
+        'user_id' => $viewer->id,
+        'status' => 'active',
+        'joined_at' => now(),
+    ])->save();
+    DB::table('workspace_member_roles')->insert([
+        'id' => Str::uuid7()->toString(),
+        'workspace_id' => $ws->id,
+        'workspace_member_id' => $member->id,
+        'role_id' => $viewerRole->id,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    $wsProj = asSchedUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects", [
+        'title' => 'Open Workspace Film',
+        'project_code' => 'OWF',
+        'project_type' => 'short_film',
+        'visibility' => 'workspace',
+    ])->assertCreated()->json('data.id');
+
+    $secretProj = asSchedUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects", [
+        'title' => 'Top Secret Film',
+        'project_code' => 'TSF',
+        'project_type' => 'feature_film',
+        'visibility' => 'restricted',
+    ])->assertCreated()->json('data.id');
+
+    asSchedUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/calendar-events", [
+        'project_id' => $wsProj,
+        'title' => 'Open Table Read',
+        'starts_at' => '2027-03-05T02:00:00Z',
+        'ends_at' => '2027-03-05T04:00:00Z',
+    ])->assertCreated();
+
+    asSchedUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/calendar-events", [
+        'project_id' => $secretProj,
+        'title' => 'Secret Casting',
+        'starts_at' => '2027-03-06T02:00:00Z',
+        'ends_at' => '2027-03-06T04:00:00Z',
+    ])->assertCreated();
+
+    $feed = asSchedUser($viewer)->getJson("/api/v1/workspaces/{$ws->id}/calendar?start=2027-03-01&end=2027-03-31")
+        ->assertOk()
+        ->json('data');
+
+    $titles = collect($feed['events'])->pluck('title')->all();
+    expect($titles)->toContain('Open Table Read');
+    expect($titles)->not->toContain('Secret Casting');
 });

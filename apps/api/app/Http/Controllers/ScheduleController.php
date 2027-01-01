@@ -267,6 +267,7 @@ class ScheduleController
     {
         $validated = $r->validate([
             'expected_schedule_version' => ['required', 'integer', 'min:1'],
+            'expected_fingerprint' => ['nullable', 'string', 'size:64'],
             'anchor_start' => ['nullable', 'date_format:Y-m-d'],
         ]);
 
@@ -289,6 +290,7 @@ class ScheduleController
                 $settings->workingCalendar,
                 (int) $validated['expected_schedule_version'],
                 $validated['anchor_start'] ?? null,
+                $validated['expected_fingerprint'] ?? null,
             );
         });
 

@@ -47,14 +47,22 @@ class ProductionCalendarController
         abort_if($rangeStart->diffInDays($rangeEnd) > 120, 422, 'Calendar date range cannot exceed 120 days.');
 
         $wsId = $this->c->workspace->id;
-        $canViewAll = Gate::allows('perform', [$this->c->workspace, 'projects.manage'])
-            || Gate::allows('perform', [$this->c->workspace, 'projects.view_all']);
+        $userId = (int) auth()->id();
+        $isOwner = $this->c->workspace->owner_id === $userId;
+        $canViewProjects = Gate::allows('perform', [$this->c->workspace, 'projects.view']);
 
-        $visibleProjectIds = Project::forWorkspace($wsId)
-            ->whereNull('archived_at')
-            ->when(! $canViewAll, fn ($q) => $q->whereHas('members', fn ($m) => $m->where('workspace_member_id', $this->c->member->id)))
-            ->when(! empty($validated['project_id']), fn ($q) => $q->where('id', $validated['project_id']))
-            ->pluck('id');
+        $visibleProjectIds = $canViewProjects
+            ? Project::forWorkspace($wsId)
+                ->whereNull('archived_at')
+                ->when(! $isOwner, function ($q) {
+                    $q->where(function ($sub) {
+                        $sub->where('visibility', '!=', 'restricted')
+                            ->orWhereHas('members', fn ($m) => $m->where('workspace_member_id', $this->c->member->id));
+                    });
+                })
+                ->when(! empty($validated['project_id']), fn ($q) => $q->where('id', $validated['project_id']))
+                ->pluck('id')
+            : collect();
 
         $events = ProductionCalendarEvent::forWorkspace($wsId)
             ->whereNull('archived_at')
@@ -276,6 +284,11 @@ class ProductionCalendarController
                 ->findOrFail($eventId);
 
             abort_if($event->archived_at !== null, 409, 'Calendar event is already archived.');
+            if ($event->project_id) {
+                $project = $this->resolveProject($this->c, $event->project_id, true);
+                Gate::authorize('view', $project);
+                abort_if($project->archived_at !== null, 409, 'Cannot archive events for an archived project.');
+            }
             $event->archived_at = now();
             $event->archived_by = auth()->id();
             $event->save();

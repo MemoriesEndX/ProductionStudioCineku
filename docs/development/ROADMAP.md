@@ -1,6 +1,6 @@
 # Roadmap
 
-Implementasi Fase 2 telah diuji lokal pada cabang fitur. Merge dan Fase 3 memerlukan persetujuan eksplisit terpisah.
+Fase 2 masuk ke main melalui [PR #1](https://github.com/MemoriesEndX/ProductionStudioCineku/pull/1). [Verifikasi Fase 2.1](PROGRESS.md) lulus lokal. Fase 3 menunggu persetujuan eksplisit.
 
 - Phase 1 — Initial setup and infrastructure
 - Phase 2 — PostgreSQL database architecture and ERD

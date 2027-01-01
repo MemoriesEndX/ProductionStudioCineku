@@ -1,3 +1,12 @@
+# Fase 2.1 — Verifikasi setelah merge
+
+[PR #1](https://github.com/MemoriesEndX/ProductionStudioCineku/pull/1) masuk ke main melalui commit `fe5a37cfc6e85ea19c59e32625a0465aea731f13` setelah [empat job PR](https://github.com/MemoriesEndX/ProductionStudioCineku/actions/runs/53088849967) lulus. Isi commit sama dengan 5ba1c0e. Cabang fitur dan audit dipertahankan.
+
+- Katalog cocok dengan dokumentasi untuk 32 tabel Studio dan 3 Engine, 278 kolom, 43 FK, 29 UNIQUE, 60 CHECK dan 101 indeks.
+- Regresi lokal setelah merge lulus 8 tes dasar, 5 tes status Laravel dengan 16 asersi dan 4 tes Playwright. Pemeriksaan rahasia workspace dan runtime tanpa temuan.
+- Sepuluh layanan inti berjalan. Nginx, HTTP, Redis, probe Go dan penolakan koneksi silang database lulus. Tidak perlu migrasi ulang.
+- Fase 3 belum dimulai dan menunggu persetujuan eksplisit. Integritas FK belum mencakup otorisasi baca per permintaan.
+
 # Fase 2.1 — Pemeriksaan sebelum merge
 
 [GitHub Actions 53086716950](https://github.com/MemoriesEndX/ProductionStudioCineku/actions/runs/53086716950) untuk 5ba1c0ef0547ef6bf66c28668f3d9dd291f9cc6c lulus pada empat job Laravel, Vue, Go dan infrastructure. Saat pemeriksaan, main berada di 39b20fd dan merupakan leluhur commit fitur.

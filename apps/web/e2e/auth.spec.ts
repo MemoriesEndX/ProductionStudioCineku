@@ -19,7 +19,7 @@ async function emailLink(email:string,pattern:string){
  return link
 }
 async function fill(page:Page,name:string,value:string){await page.locator('[name="'+name+'"]').fill(value)}
-async function submit(page:Page){await page.locator('form button').first().click()}
+async function submit(page:Page){await page.locator('form button[type="submit"]').first().click()}
 async function signup(page:Page,name:string,email:string){
  await page.goto('/register')
  await fill(page,'name',name);await fill(page,'email',email);await fill(page,'password',pass);await fill(page,'password_confirmation',pass)
@@ -53,9 +53,9 @@ test('real sessions, tenant boundaries, invitations, roles and password recovery
  await page.goto('/workspaces');await page.getByRole('link',{name:/Senja/}).click()
  await expect(page).toHaveURL(new RegExp(one+'$'))
  await page.reload();await expect(page.getByRole('heading',{name:'Senja'})).toBeVisible()
- await page.getByRole('link',{name:'Undangan'}).click()
+ await page.getByRole('link',{name:'Undangan'}).first().click()
  await fill(page,'email',b);await page.locator('select').selectOption({label:'Viewer'})
- await submit(page);await expect(page.getByText('Undangan dikirim.')).toBeVisible()
+ await submit(page);await expect(page.getByText('Undangan dikirim.').first()).toBeVisible()
  const invite=await emailLink(b,'/invitations/accept')
  await other.goto(invite);await submit(other)
  await expect(other).toHaveURL(new RegExp(one+'$'))
@@ -64,11 +64,11 @@ test('real sessions, tenant boundaries, invitations, roles and password recovery
  expect(await post(other,'/invitations/accept',{token:invite.split('token=')[1]})).toBe(404)
  expect(await post(other,root+'/invitations',{email:a})).toBe(403)
  await other.goto(two+'/settings/members');await expect(other).toHaveURL(/403$/)
- await page.getByRole('link',{name:'Anggota',exact:true}).click()
- const member=page.locator('article').filter({hasText:'Anggota Uji'})
+ await page.getByRole('link',{name:'Anggota',exact:true}).first().click()
+ const member=page.locator('tbody tr').filter({hasText:'Anggota Uji'})
  await member.getByLabel('Reviewer',{exact:true}).check()
  await member.getByRole('button',{name:'Simpan peran'}).click()
- await expect(page.getByText('Perubahan disimpan.')).toBeVisible()
+ await expect(page.getByText('Perubahan disimpan.').first()).toBeVisible()
  await page.getByRole('button',{name:'Keluar'}).click();await expect(page).toHaveURL(/login$/)
  await login(page,a,pass)
  const old=await browser.newPage();await login(old,a,pass)

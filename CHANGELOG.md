@@ -1,5 +1,14 @@
 # Changelog
 
+## Fase 4 — belum dirilis
+
+- Memperbaiki potensi race condition *in-flight cache population* pada invalidasi cache izin Redis `TenantContext` menggunakan *versioned cache key* (`studio:perms:ver:{workspace}:{user}`) + regresi Pest `TenantTest`.
+- Menambahkan sistem token desain semantik (`tokens.css` & Tailwind v4 `@theme inline`), tema gelap sinematik default (`#101114` / `#7656E8`), tema terang, mode sistem, skrip anti-FOIT, serta logo dan favicon orisinal CineKU.
+- Membangun pustaka komponen UI berbasis `reka-ui` dan `class-variance-authority` (`Button`, `Input`, `PasswordInput`, `Select`, `Switch`, `Card`, `Badge`, `Avatar`, `Table`, `Dialog`, `DropdownMenu`, `Tooltip`, `ToastContainer`, `ConfirmActionDialog`, `PermissionGate`, `EmptyState`, `ErrorState`, `LoadingState`).
+- Mengimplementasikan `AppShellLayout` responsif (sidebar collapsible 256px/68px, mobile drawer, breadcrumb, `WorkspaceSwitcher` terintegrasi API, `UserMenu`, `CommandPalette` `Ctrl+K`/`Cmd+K`, serta registri navigasi sadar-izin).
+- Mendesain ulang seluruh halaman autentikasi (`AuthPage`), onboarding & pemilihan workspace (`OnboardingPage`), ringkasan workspace (`WorkspaceOverviewPage`), pengaturan workspace (`WorkspaceSettingsPage`), tabel anggota (`MembersPage`), tabel undangan (`InvitationsPage`), profil (`ProfileSettingsPage`), pengaturan tampilan (`AppearanceSettingsPage`), halaman galat (`403`/`404`), dan showcase dev-only (`/dev/design-system`).
+- Menambahkan lokalisasi lengkap `id-ID` dan `en-US` beserta utilitas `Intl`, memperluas Vitest menjadi 26 tes, Playwright E2E menjadi 7 tes (termasuk visual QA 16 screenshot), serta dokumentasi `docs/frontend/` dan `docs/design-system/`.
+
 ## Fase 3 — belum dirilis
 
 - Menambahkan autentikasi stateful Sanctum SPA (registrasi, login, logout, verifikasi email, pemulihan dan ganti kata sandi, profil pengguna) dengan sesi Redis, `session_version`, dan validasi `BrowserOrigin`.

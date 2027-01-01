@@ -14,16 +14,36 @@ class TenantContext
 
     public WorkspaceMember $member;
 
-    public static function cacheKey(string $workspaceId, int $userId): string
+    public static function versionKey(string $workspaceId, int $userId): string
     {
-        return "studio:perms:{$workspaceId}:{$userId}";
+        return "studio:perms:ver:{$workspaceId}:{$userId}";
+    }
+
+    public static function cacheKey(string $workspaceId, int $userId, ?string $version = null): string
+    {
+        if ($version === null) {
+            $verKey = self::versionKey($workspaceId, $userId);
+            $version = Cache::get($verKey);
+            if (! is_string($version) || $version === '') {
+                $candidate = bin2hex(random_bytes(8));
+                Cache::add($verKey, $candidate);
+                $stored = Cache::get($verKey);
+                $version = is_string($stored) && $stored !== '' ? $stored : $candidate;
+            }
+        }
+
+        return "studio:perms:{$workspaceId}:{$userId}:v{$version}";
+    }
+
+    private static function bumpVersion(string $workspaceId, int $userId): void
+    {
+        Cache::forever(self::versionKey($workspaceId, $userId), bin2hex(random_bytes(8)));
     }
 
     public static function forget(string $workspaceId, int $userId): void
     {
-        $key = self::cacheKey($workspaceId, $userId);
-        Cache::forget($key);
-        DB::afterCommit(fn () => Cache::forget($key));
+        self::bumpVersion($workspaceId, $userId);
+        DB::afterCommit(fn () => self::bumpVersion($workspaceId, $userId));
     }
 
     public function bind(Workspace $w, int $user): void

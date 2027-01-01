@@ -11,6 +11,7 @@ use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RoleTemplateSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Notifications\AnonymousNotifiable;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
@@ -192,3 +193,66 @@ it('rejects revoked expired and superseded invitations', function ($mode) {
     $this->postJson('/api/v1/invitations/accept', compact('token'))->assertNotFound();
     expect($this->other->memberships()->count())->toBe(0);
 })->with(['expired', 'revoked', 'resent']);
+
+it('prevents in-flight cache population from restoring revoked permissions after commit', function () {
+    $m = joinStudio($this->w, $this->other);
+    $this->putJson($this->url.'/members/'.$m->id.'/roles', [
+        'roles' => [$this->w->roles()->whereCode('finance')->sole()->id],
+    ])->assertOk();
+
+    $staleKey = TenantContext::cacheKey($this->w->id, $m->user_id);
+    // Simulate an in-flight read capturing the pre-commit cache key and old permissions,
+    // then a concurrent transaction revoking the role via the API and committing,
+    // followed by the in-flight read writing stale data to its captured key.
+    $this->putJson($this->url.'/members/'.$m->id.'/roles', [
+        'roles' => [$this->viewer->id],
+    ])->assertOk();
+    Cache::put($staleKey, ['budgets.manage'], 300);
+
+    $context = new TenantContext;
+    $context->bind($this->w, $m->user_id);
+    expect($context->permissions($m->fresh()))->not->toContain('budgets.manage');
+});
+
+it('never re-enables old cache generations when the Redis version key is evicted', function () {
+    $m = joinStudio($this->w, $this->other);
+    $this->putJson($this->url.'/members/'.$m->id.'/roles', [
+        'roles' => [$this->w->roles()->whereCode('finance')->sole()->id],
+    ])->assertOk();
+
+    $oldKey = TenantContext::cacheKey($this->w->id, $m->user_id);
+    Cache::put($oldKey, ['budgets.manage'], 300);
+
+    $this->putJson($this->url.'/members/'.$m->id.'/roles', [
+        'roles' => [$this->viewer->id],
+    ])->assertOk();
+
+    // Simulate Redis evicting the version key while the old permission entry still has TTL.
+    Cache::forget(TenantContext::versionKey($this->w->id, $m->user_id));
+
+    $newKey = TenantContext::cacheKey($this->w->id, $m->user_id);
+    expect($newKey)->not->toBe($oldKey);
+
+    $context = new TenantContext;
+    $context->bind($this->w, $m->user_id);
+    expect($context->permissions($m->fresh()))->not->toContain('budgets.manage');
+});
+
+it('keeps permissions accurate when a database transaction rolls back', function () {
+    $m = joinStudio($this->w, $this->other);
+    $this->putJson($this->url.'/members/'.$m->id.'/roles', [
+        'roles' => [$this->w->roles()->whereCode('finance')->sole()->id],
+    ])->assertOk();
+
+    try {
+        DB::transaction(function () use ($m) {
+            TenantContext::forget($this->w->id, $m->user_id);
+            throw new RuntimeException('simulated rollback');
+        });
+    } catch (RuntimeException) {
+    }
+
+    $context = new TenantContext;
+    $context->bind($this->w, $m->user_id);
+    expect($context->permissions($m->fresh()))->toContain('budgets.manage');
+});

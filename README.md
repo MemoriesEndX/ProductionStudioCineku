@@ -1,6 +1,6 @@
 # CineKU Production Studio
 
-Platform SaaS untuk pengelolaan produksi film. Fase 3 menambahkan autentikasi Sanctum SPA, pemulihan kata sandi, verifikasi email, manajemen workspace multi-tenant, undangan, keanggotaan, RBAC 11 peran/27 izin, dan transfer kepemilikan. Lihat [hasil verifikasi lokal](docs/development/PROGRESS.md).
+Platform SaaS untuk pengelolaan produksi film. Fase 3 menambahkan autentikasi Sanctum SPA, RBAC 11 peran/27 izin, dan multi-tenancy; Fase 4 membangun fondasi frontend sinematik, design system, dan application shell Vue 3. Lihat [hasil verifikasi lokal](docs/development/PROGRESS.md), [dokumentasi frontend](docs/frontend/README.md), dan [design system](docs/design-system/README.md).
 
 Vue 3, TypeScript dan Vite memakai API Laravel 13 melalui Nginx. Gin dan pgx menjalankan layanan Go internal. PostgreSQL memisahkan dua pemilik data. Redis mendukung sesi, cache dan antrean. RabbitMQ dan MinIO opsional.
 

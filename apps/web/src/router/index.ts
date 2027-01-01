@@ -3,58 +3,88 @@ import { useAuth } from '@/stores/auth'
 import { useWorkspace } from '@/stores/workspace'
 import { destination } from './guard'
 import { ApiError } from '@/services/api'
-const account = () => import('@/pages/AccountPage.vue')
-const workspace = () => import('@/pages/WorkspacePage.vue')
+
+const authPage = () => import('@/pages/auth/AuthPage.vue')
+const onboardingPage = () => import('@/pages/workspace/OnboardingPage.vue')
+const overviewPage = () => import('@/pages/workspace/WorkspaceOverviewPage.vue')
+const workspaceSettingsPage = () => import('@/pages/workspace/WorkspaceSettingsPage.vue')
+const membersPage = () => import('@/pages/workspace/MembersPage.vue')
+const invitationsPage = () => import('@/pages/workspace/InvitationsPage.vue')
+const profileSettingsPage = () => import('@/pages/settings/ProfileSettingsPage.vue')
+const appearanceSettingsPage = () => import('@/pages/settings/AppearanceSettingsPage.vue')
+const forbiddenPage = () => import('@/pages/errors/ForbiddenPage.vue')
+
+const devRoutes = import.meta.env.DEV
+  ? [
+      {
+        path: '/dev/design-system',
+        component: () => import('@/pages/dev/DesignSystemPage.vue'),
+        meta: { public: true, layout: 'public' },
+      },
+    ]
+  : []
+
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', component: () => import('@/pages/StatusPage.vue'), meta: { public: true } },
-    ...[
-      'login',
-      'register',
-      'verify-email',
-      'forgot-password',
-      'reset-password',
-      'settings/profile',
-      'invitations/accept',
-      '403',
-    ].map((p) => ({ path: '/' + p, component: account })),
-    ...[
-      'onboarding',
-      'workspaces',
-      'workspaces/new',
-      'w/:workspace',
-      'w/:workspace/settings',
-      'w/:workspace/settings/members',
-      'w/:workspace/settings/invitations',
-    ].map((p) => ({ path: '/' + p, component: workspace })),
+    {
+      path: '/',
+      component: () => import('@/pages/StatusPage.vue'),
+      meta: { public: true, layout: 'public' },
+    },
+    ...['login', 'register', 'verify-email', 'forgot-password', 'reset-password', 'invitations/accept'].map(
+      (p) => ({
+        path: '/' + p,
+        component: authPage,
+        meta: { layout: 'auth' },
+      }),
+    ),
+    { path: '/settings/profile', component: profileSettingsPage },
+    { path: '/settings/appearance', component: appearanceSettingsPage },
+    { path: '/403', component: forbiddenPage },
+    ...['onboarding', 'workspaces', 'workspaces/new'].map((p) => ({
+      path: '/' + p,
+      component: onboardingPage,
+    })),
+    { path: '/w/:workspace', component: overviewPage },
+    { path: '/w/:workspace/settings', component: workspaceSettingsPage },
+    { path: '/w/:workspace/settings/members', component: membersPage },
+    { path: '/w/:workspace/settings/invitations', component: invitationsPage },
+    ...devRoutes,
     {
       path: '/:pathMatch(.*)*',
       component: () => import('@/pages/NotFound.vue'),
-      meta: { public: true },
+      meta: { public: true, layout: 'public' },
     },
   ],
 })
+
 router.beforeEach(async (to) => {
-  const auth = useAuth(),
-    studio = useWorkspace()
+  const auth = useAuth()
+  const studio = useWorkspace()
+
   if (to.meta.public) {
     studio.clear()
     return true
   }
-  if (!auth.ready)
+
+  if (!auth.ready) {
     try {
       await auth.restore()
     } catch {
       auth.clear()
       return to.path === '/login' ? true : '/login'
     }
+  }
+
   const next = destination(to.path, auth.user)
   if (next !== true) return next
+
   if (!to.params.workspace) {
     studio.clear()
     return true
   }
+
   try {
     await studio.select(String(to.params.workspace))
     if (to.path.endsWith('/members') || to.path.endsWith('/invitations')) {
@@ -62,8 +92,9 @@ router.beforeEach(async (to) => {
     } else if (
       to.path.endsWith('/settings') &&
       !studio.current?.permissions.includes('workspace.update')
-    )
+    ) {
       return '/403'
+    }
     return true
   } catch (e) {
     if (e instanceof ApiError && [401, 419].includes(e.status)) {
@@ -73,4 +104,5 @@ router.beforeEach(async (to) => {
     return '/403'
   }
 })
+
 export default router

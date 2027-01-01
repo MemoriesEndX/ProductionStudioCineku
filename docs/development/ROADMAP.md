@@ -1,6 +1,6 @@
 # Roadmap
 
-Hanya Fase 1 yang diizinkan. Setiap fase berikutnya memerlukan persetujuan.
+Implementasi Fase 2 telah diuji lokal pada cabang fitur. Merge dan Fase 3 memerlukan persetujuan eksplisit terpisah.
 
 - Phase 1 — Initial setup and infrastructure
 - Phase 2 — PostgreSQL database architecture and ERD
@@ -22,4 +22,4 @@ Hanya Fase 1 yang diizinkan. Setiap fase berikutnya memerlukan persetujuan.
 - Phase 18 — Deployment and CI/CD
 - Phase 19 — CineKU ecosystem integration
 
-Syarat masuk Fase 2 meliputi audit dan push Fase 1, persetujuan pemilik, serta kesepakatan batas tenant dan kepemilikan data. Rencana Fase 2 meliputi ERD, migrasi, model, relasi, factory dan seeder.
+Lihat [matriks aktual](../database/IMPLEMENTATION_MATRIX.md) dan [rancangan modul mendatang](../database/SCHEMA.md).

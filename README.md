@@ -1,6 +1,6 @@
 # CineKU Production Studio
 
-Platform SaaS untuk pengelolaan produksi film. Fase 1 menyediakan lingkungan pengembangan, tabel framework dan diagnostik. Ketiga lockfile disertakan. Lihat [hasil verifikasi lokal](docs/development/PROGRESS.md).
+Platform SaaS untuk pengelolaan produksi film. Fase 2 menambahkan fondasi workspace, peran, proyek, audit dan outbox. Antarmuka tetap menampilkan diagnostik Fase 1. Ketiga lockfile disertakan. Lihat [hasil verifikasi lokal](docs/development/PROGRESS.md).
 
 Vue 3, TypeScript dan Vite memakai API Laravel 13 melalui Nginx. Gin dan pgx menjalankan layanan Go internal. PostgreSQL memisahkan dua pemilik data. Redis mendukung sesi, cache dan antrean. RabbitMQ dan MinIO opsional.
 
@@ -25,13 +25,19 @@ docker compose ps
 node scripts/dev.mjs health
 ```
 
-Setup membuat berkas .env yang belum ada dari templat, memasang paket, membangun image, menjalankan migrasi dan menyalakan layanan. Simpan empat .env hanya secara lokal. Setelah setup awal, jalankan `docker compose up -d --build` dan hentikan dengan `docker compose down`. Tambahkan `--profile extras` setelah compose untuk layanan opsional. Lihat [panduan instalasi](docs/development/SETUP.md).
+Setup membuat berkas .env yang belum ada dari templat, memasang paket, membangun image, menjalankan migrasi Laravel dan Go, mengisi data referensi tanpa demo dan menyalakan layanan. Simpan empat .env hanya secara lokal. Setelah setup awal, jalankan `docker compose up -d --build` dan hentikan dengan `docker compose down`. Tambahkan `--profile extras` setelah compose untuk layanan opsional. Lihat [panduan instalasi](docs/development/SETUP.md).
 
 Buka [status](http://localhost:8080), [health](http://localhost:8080/api/v1/health) dan [versi](http://localhost:8080/api/v1/version) setelah pemeriksaan berhasil. Port lain hanya di jaringan Docker.
+
+## Upgrade dari Fase 1
+
+Ikuti [strategi migrasi](docs/database/MIGRATION_STRATEGY.md) untuk instalasi yang sudah berisi data. Laravel memiliki 32 tabel dan Go memiliki 3 termasuk pencatatan versi. Periksa [integritas tenant](docs/database/MULTI_TENANCY.md) sebelum menggunakan model. Belum ada otorisasi permintaan.
 
 ## Verifikasi
 
 ```sh
+scripts/verify-database.sh
+python3 scripts/catalog.py --check
 node --test scripts/foundation.test.mjs
 node scripts/audit.mjs
 node scripts/dev.mjs lint
@@ -50,4 +56,4 @@ Setelah layanan inti lulus, jalankan `node scripts/dev.mjs extras` dari root unt
 
 Remote tujuan [MemoriesEndX/ProductionStudioCineku](https://github.com/MemoriesEndX/ProductionStudioCineku). Untuk inisialisasi repo kosong gunakan `node scripts/origin.mjs`. Periksa referensi remote sebelum commit pertama di main. Jika ada riwayat, sinkronkan terlebih dahulu. Tinjau diff, rahasia, composer.lock, package-lock.json dan go.sum. Push hanya sesudah semua pemeriksaan lulus, tanpa force. Perubahan berikutnya melalui branch topik dan pull request.
 
-[Fase 2](docs/development/ROADMAP.md) mencakup rancangan basis data setelah persetujuan. Baca [arsitektur](docs/architecture/OVERVIEW.md), [database](docs/database/README.md), [API](docs/api/README.md) dan [panduan agen](AGENTS.md).
+Lihat [hasil Fase 2](docs/database/IMPLEMENTATION_MATRIX.md) dan [roadmap](docs/development/ROADMAP.md). Fase 3 menunggu persetujuan eksplisit. Baca [arsitektur](docs/architecture/OVERVIEW.md), [database](docs/database/README.md), [API](docs/api/README.md) dan [panduan agen](AGENTS.md).

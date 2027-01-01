@@ -1,4 +1,4 @@
-name: Phase 1
+name: CineKU database and regression
 on: [push, pull_request]
 permissions:
   contents: read
@@ -55,6 +55,7 @@ jobs:
       - run: echo "LOCAL_UID=$(id -u)" >> "$GITHUB_ENV"
       - run: node scripts/env.mjs && node --test scripts/foundation.test.mjs && docker compose --profile extras config --quiet
       - run: test -f services/production-engine/go.sum && node scripts/dev.mjs setup
+      - run: scripts/verify-database.sh && python3 scripts/catalog.py --check
       - run: node scripts/dev.mjs health && node scripts/dev.mjs test
       - run: |
           cd apps/web

@@ -1,0 +1,291 @@
+# Kamus data
+
+Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT NULL.
+
+## cineku_studio
+
+| Tabel | Kolom | Tipe | Wajib | Default atau ekspresi | Kelas |
+|---|---|---|---|---|---|
+| activity_logs | id | `uuid` | Ya | `—` | Rahasia |
+| activity_logs | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| activity_logs | actor_id | `bigint` | Tidak | `—` | Pribadi |
+| activity_logs | action | `text` | Ya | `—` | Rahasia |
+| activity_logs | entity_type | `text` | Ya | `—` | Rahasia |
+| activity_logs | entity_id | `text` | Ya | `—` | Rahasia |
+| activity_logs | correlation_id | `uuid` | Ya | `—` | Rahasia |
+| activity_logs | request_id | `uuid` | Ya | `—` | Rahasia |
+| activity_logs | previous_values | `jsonb` | Ya | `'{}'::jsonb` | Rahasia |
+| activity_logs | new_values | `jsonb` | Ya | `'{}'::jsonb` | Rahasia |
+| activity_logs | metadata | `jsonb` | Ya | `'{}'::jsonb` | Rahasia |
+| activity_logs | occurred_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| activity_logs | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| activity_logs | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| audit_logs | id | `uuid` | Ya | `—` | Rahasia |
+| audit_logs | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| audit_logs | actor_id | `bigint` | Tidak | `—` | Pribadi |
+| audit_logs | action | `text` | Ya | `—` | Rahasia |
+| audit_logs | entity_type | `text` | Ya | `—` | Rahasia |
+| audit_logs | entity_id | `text` | Ya | `—` | Rahasia |
+| audit_logs | correlation_id | `uuid` | Ya | `—` | Rahasia |
+| audit_logs | request_id | `uuid` | Ya | `—` | Rahasia |
+| audit_logs | previous_values | `jsonb` | Ya | `'{}'::jsonb` | Rahasia |
+| audit_logs | new_values | `jsonb` | Ya | `'{}'::jsonb` | Rahasia |
+| audit_logs | metadata | `jsonb` | Ya | `'{}'::jsonb` | Rahasia |
+| audit_logs | occurred_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| audit_logs | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| audit_logs | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| cache | key | `character varying(255)` | Ya | `—` | Terbatas |
+| cache | value | `text` | Ya | `—` | Terbatas |
+| cache | expiration | `integer` | Ya | `—` | Terbatas |
+| cache_locks | key | `character varying(255)` | Ya | `—` | Terbatas |
+| cache_locks | owner | `character varying(255)` | Ya | `—` | Terbatas |
+| cache_locks | expiration | `integer` | Ya | `—` | Terbatas |
+| crew_positions | id | `uuid` | Ya | `—` | Rahasia |
+| crew_positions | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| crew_positions | department_id | `uuid` | Ya | `—` | Rahasia |
+| crew_positions | name | `text` | Ya | `—` | Rahasia |
+| crew_positions | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| crew_positions | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| departments | id | `uuid` | Ya | `—` | Rahasia |
+| departments | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| departments | name | `text` | Ya | `—` | Rahasia |
+| departments | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| departments | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| failed_jobs | id | `bigint` | Ya | `nextval('failed_jobs_id_seq'::regclass)` | Terbatas |
+| failed_jobs | uuid | `character varying(255)` | Ya | `—` | Terbatas |
+| failed_jobs | connection | `text` | Ya | `—` | Terbatas |
+| failed_jobs | queue | `text` | Ya | `—` | Terbatas |
+| failed_jobs | payload | `text` | Ya | `—` | Terbatas |
+| failed_jobs | exception | `text` | Ya | `—` | Terbatas |
+| failed_jobs | failed_at | `timestamp(0) without time zone` | Ya | `CURRENT_TIMESTAMP` | Terbatas |
+| job_batches | id | `character varying(255)` | Ya | `—` | Terbatas |
+| job_batches | name | `character varying(255)` | Ya | `—` | Terbatas |
+| job_batches | total_jobs | `integer` | Ya | `—` | Terbatas |
+| job_batches | pending_jobs | `integer` | Ya | `—` | Terbatas |
+| job_batches | failed_jobs | `integer` | Ya | `—` | Terbatas |
+| job_batches | failed_job_ids | `text` | Ya | `—` | Terbatas |
+| job_batches | options | `text` | Tidak | `—` | Terbatas |
+| job_batches | cancelled_at | `integer` | Tidak | `—` | Terbatas |
+| job_batches | created_at | `integer` | Ya | `—` | Terbatas |
+| job_batches | finished_at | `integer` | Tidak | `—` | Terbatas |
+| jobs | id | `bigint` | Ya | `nextval('jobs_id_seq'::regclass)` | Terbatas |
+| jobs | queue | `character varying(255)` | Ya | `—` | Terbatas |
+| jobs | payload | `text` | Ya | `—` | Terbatas |
+| jobs | attempts | `smallint` | Ya | `—` | Terbatas |
+| jobs | reserved_at | `integer` | Tidak | `—` | Terbatas |
+| jobs | available_at | `integer` | Ya | `—` | Terbatas |
+| jobs | created_at | `integer` | Ya | `—` | Terbatas |
+| migrations | id | `integer` | Ya | `nextval('migrations_id_seq'::regclass)` | Internal |
+| migrations | migration | `character varying(255)` | Ya | `—` | Internal |
+| migrations | batch | `integer` | Ya | `—` | Internal |
+| outbox_events | id | `uuid` | Ya | `—` | Rahasia |
+| outbox_events | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| outbox_events | event_id | `uuid` | Ya | `—` | Rahasia |
+| outbox_events | event_type | `text` | Ya | `—` | Rahasia |
+| outbox_events | schema_version | `integer` | Ya | `1` | Rahasia |
+| outbox_events | project_id | `uuid` | Tidak | `—` | Rahasia |
+| outbox_events | aggregate_id | `uuid` | Ya | `—` | Rahasia |
+| outbox_events | payload | `jsonb` | Ya | `—` | Rahasia |
+| outbox_events | status | `text` | Ya | `'pending'::text` | Rahasia |
+| outbox_events | retry_count | `integer` | Ya | `0` | Rahasia |
+| outbox_events | available_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| outbox_events | occurred_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| outbox_events | published_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| outbox_events | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| outbox_events | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| password_reset_tokens | email | `character varying(255)` | Ya | `—` | Terbatas |
+| password_reset_tokens | token | `character varying(255)` | Ya | `—` | Terbatas |
+| password_reset_tokens | created_at | `timestamp(0) without time zone` | Tidak | `—` | Terbatas |
+| permissions | id | `uuid` | Ya | `—` | Internal |
+| permissions | code | `text` | Ya | `—` | Internal |
+| permissions | name | `text` | Ya | `—` | Internal |
+| permissions | created_at | `timestamp with time zone` | Ya | `now()` | Internal |
+| permissions | updated_at | `timestamp with time zone` | Ya | `now()` | Internal |
+| personal_access_tokens | id | `bigint` | Ya | `nextval('personal_access_tokens_id_seq'::regclass)` | Rahasia |
+| personal_access_tokens | tokenable_type | `character varying(255)` | Ya | `—` | Rahasia |
+| personal_access_tokens | tokenable_id | `bigint` | Ya | `—` | Rahasia |
+| personal_access_tokens | name | `text` | Ya | `—` | Rahasia |
+| personal_access_tokens | token | `character varying(64)` | Ya | `—` | Terbatas |
+| personal_access_tokens | abilities | `text` | Tidak | `—` | Rahasia |
+| personal_access_tokens | last_used_at | `timestamp(0) without time zone` | Tidak | `—` | Rahasia |
+| personal_access_tokens | expires_at | `timestamp(0) without time zone` | Tidak | `—` | Rahasia |
+| personal_access_tokens | created_at | `timestamp(0) without time zone` | Tidak | `—` | Rahasia |
+| personal_access_tokens | updated_at | `timestamp(0) without time zone` | Tidak | `—` | Rahasia |
+| production_phases | id | `uuid` | Ya | `—` | Rahasia |
+| production_phases | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| production_phases | project_id | `uuid` | Ya | `—` | Rahasia |
+| production_phases | code | `text` | Ya | `'development'::text` | Rahasia |
+| production_phases | sort_order | `integer` | Ya | `0` | Rahasia |
+| production_phases | start_date | `date` | Tidak | `—` | Rahasia |
+| production_phases | end_date | `date` | Tidak | `—` | Rahasia |
+| production_phases | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| production_phases | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| project_members | id | `uuid` | Ya | `—` | Rahasia |
+| project_members | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| project_members | project_id | `uuid` | Ya | `—` | Rahasia |
+| project_members | workspace_member_id | `uuid` | Ya | `—` | Rahasia |
+| project_members | joined_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| project_members | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| project_members | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| project_milestones | id | `uuid` | Ya | `—` | Rahasia |
+| project_milestones | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| project_milestones | project_id | `uuid` | Ya | `—` | Rahasia |
+| project_milestones | production_phase_id | `uuid` | Tidak | `—` | Rahasia |
+| project_milestones | title | `text` | Ya | `—` | Rahasia |
+| project_milestones | description | `text` | Tidak | `—` | Rahasia |
+| project_milestones | due_date | `date` | Ya | `—` | Rahasia |
+| project_milestones | status | `text` | Ya | `'pending'::text` | Rahasia |
+| project_milestones | completed_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| project_milestones | sort_order | `integer` | Ya | `0` | Rahasia |
+| project_milestones | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| project_milestones | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| project_settings | id | `uuid` | Ya | `—` | Rahasia |
+| project_settings | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| project_settings | project_id | `uuid` | Ya | `—` | Rahasia |
+| project_settings | frame_rate | `numeric(6,3)` | Ya | `24` | Rahasia |
+| project_settings | aspect_ratio | `text` | Ya | `'16:9'::text` | Rahasia |
+| project_settings | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| project_settings | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| project_status_histories | id | `uuid` | Ya | `—` | Rahasia |
+| project_status_histories | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| project_status_histories | project_id | `uuid` | Ya | `—` | Rahasia |
+| project_status_histories | changed_by | `bigint` | Ya | `—` | Pribadi |
+| project_status_histories | from_status | `text` | Ya | `'draft'::text` | Rahasia |
+| project_status_histories | to_status | `text` | Ya | `'draft'::text` | Rahasia |
+| project_status_histories | changed_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| project_status_histories | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| project_status_histories | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| project_tag_assignments | id | `uuid` | Ya | `—` | Rahasia |
+| project_tag_assignments | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| project_tag_assignments | project_id | `uuid` | Ya | `—` | Rahasia |
+| project_tag_assignments | project_tag_id | `uuid` | Ya | `—` | Rahasia |
+| project_tag_assignments | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| project_tag_assignments | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| project_tags | id | `uuid` | Ya | `—` | Rahasia |
+| project_tags | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| project_tags | name | `text` | Ya | `—` | Rahasia |
+| project_tags | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| project_tags | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| projects | id | `uuid` | Ya | `—` | Rahasia |
+| projects | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| projects | created_by | `bigint` | Ya | `—` | Pribadi |
+| projects | title | `text` | Ya | `—` | Rahasia |
+| projects | slug | `text` | Ya | `—` | Rahasia |
+| projects | project_code | `text` | Ya | `—` | Rahasia |
+| projects | logline | `text` | Tidak | `—` | Rahasia |
+| projects | synopsis | `text` | Tidak | `—` | Rahasia |
+| projects | project_type | `text` | Ya | `'film'::text` | Rahasia |
+| projects | genre | `text` | Tidak | `—` | Rahasia |
+| projects | status | `text` | Ya | `'draft'::text` | Rahasia |
+| projects | priority | `text` | Ya | `'normal'::text` | Rahasia |
+| projects | start_date | `date` | Tidak | `—` | Rahasia |
+| projects | target_completion_date | `date` | Tidak | `—` | Rahasia |
+| projects | estimated_budget | `numeric(20,2)` | Tidak | `—` | Rahasia |
+| projects | currency | `character(3)` | Ya | `'IDR'::bpchar` | Rahasia |
+| projects | metadata | `jsonb` | Ya | `'{}'::jsonb` | Rahasia |
+| projects | archived_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| projects | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| projects | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| projects | deleted_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| role_permissions | id | `uuid` | Ya | `—` | Rahasia |
+| role_permissions | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| role_permissions | role_id | `uuid` | Ya | `—` | Rahasia |
+| role_permissions | permission_id | `uuid` | Ya | `—` | Rahasia |
+| role_permissions | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| role_permissions | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| roles | id | `uuid` | Ya | `—` | Rahasia |
+| roles | workspace_id | `uuid` | Tidak | `—` | Rahasia |
+| roles | code | `text` | Ya | `—` | Rahasia |
+| roles | name | `text` | Ya | `—` | Rahasia |
+| roles | is_template | `boolean` | Ya | `false` | Rahasia |
+| roles | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| roles | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| sessions | id | `character varying(255)` | Ya | `—` | Terbatas |
+| sessions | user_id | `bigint` | Tidak | `—` | Terbatas |
+| sessions | ip_address | `character varying(45)` | Tidak | `—` | Terbatas |
+| sessions | user_agent | `text` | Tidak | `—` | Terbatas |
+| sessions | payload | `text` | Ya | `—` | Terbatas |
+| sessions | last_activity | `integer` | Ya | `—` | Terbatas |
+| user_profiles | id | `uuid` | Ya | `—` | Pribadi |
+| user_profiles | user_id | `bigint` | Ya | `—` | Pribadi |
+| user_profiles | display_name | `character varying(120)` | Ya | `—` | Pribadi |
+| user_profiles | bio | `text` | Tidak | `—` | Pribadi |
+| user_profiles | locale | `text` | Ya | `'id-ID'::text` | Pribadi |
+| user_profiles | created_at | `timestamp with time zone` | Ya | `now()` | Pribadi |
+| user_profiles | updated_at | `timestamp with time zone` | Ya | `now()` | Pribadi |
+| users | id | `bigint` | Ya | `nextval('users_id_seq'::regclass)` | Pribadi |
+| users | name | `character varying(255)` | Ya | `—` | Pribadi |
+| users | email | `character varying(255)` | Ya | `—` | Pribadi |
+| users | email_verified_at | `timestamp(0) without time zone` | Tidak | `—` | Pribadi |
+| users | password | `character varying(255)` | Ya | `—` | Terbatas |
+| users | remember_token | `character varying(100)` | Tidak | `—` | Terbatas |
+| users | created_at | `timestamp(0) without time zone` | Tidak | `—` | Pribadi |
+| users | updated_at | `timestamp(0) without time zone` | Tidak | `—` | Pribadi |
+| workspace_invitations | id | `uuid` | Ya | `—` | Pribadi |
+| workspace_invitations | workspace_id | `uuid` | Ya | `—` | Pribadi |
+| workspace_invitations | email | `text` | Ya | `—` | Pribadi |
+| workspace_invitations | token_hash | `text` | Ya | `—` | Terbatas |
+| workspace_invitations | invited_by | `bigint` | Ya | `—` | Pribadi |
+| workspace_invitations | status | `text` | Ya | `'pending'::text` | Pribadi |
+| workspace_invitations | expires_at | `timestamp with time zone` | Ya | `—` | Pribadi |
+| workspace_invitations | accepted_at | `timestamp with time zone` | Tidak | `—` | Pribadi |
+| workspace_invitations | created_at | `timestamp with time zone` | Ya | `now()` | Pribadi |
+| workspace_invitations | updated_at | `timestamp with time zone` | Ya | `now()` | Pribadi |
+| workspace_member_roles | id | `uuid` | Ya | `—` | Rahasia |
+| workspace_member_roles | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| workspace_member_roles | workspace_member_id | `uuid` | Ya | `—` | Rahasia |
+| workspace_member_roles | role_id | `uuid` | Ya | `—` | Rahasia |
+| workspace_member_roles | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| workspace_member_roles | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| workspace_members | id | `uuid` | Ya | `—` | Rahasia |
+| workspace_members | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| workspace_members | user_id | `bigint` | Ya | `—` | Pribadi |
+| workspace_members | status | `text` | Ya | `'active'::text` | Rahasia |
+| workspace_members | joined_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| workspace_members | is_active | `boolean` | Tidak | `GENERATED (status = 'active'::text)` | Rahasia |
+| workspace_members | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| workspace_members | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| workspace_settings | id | `uuid` | Ya | `—` | Rahasia |
+| workspace_settings | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| workspace_settings | week_start | `smallint` | Ya | `1` | Rahasia |
+| workspace_settings | allow_invitations | `boolean` | Ya | `true` | Rahasia |
+| workspace_settings | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| workspace_settings | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| workspaces | id | `uuid` | Ya | `—` | Rahasia |
+| workspaces | owner_id | `bigint` | Ya | `—` | Pribadi |
+| workspaces | name | `text` | Ya | `—` | Rahasia |
+| workspaces | slug | `text` | Ya | `—` | Rahasia |
+| workspaces | description | `text` | Tidak | `—` | Rahasia |
+| workspaces | status | `text` | Ya | `'active'::text` | Rahasia |
+| workspaces | locale | `text` | Ya | `'id-ID'::text` | Rahasia |
+| workspaces | timezone | `text` | Ya | `'Asia/Jakarta'::text` | Rahasia |
+| workspaces | default_currency | `character(3)` | Ya | `'IDR'::bpchar` | Rahasia |
+| workspaces | metadata | `jsonb` | Ya | `'{}'::jsonb` | Rahasia |
+| workspaces | owner_active | `boolean` | Tidak | `GENERATED true` | Rahasia |
+| workspaces | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| workspaces | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| workspaces | deleted_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+
+## cineku_engine
+
+| Tabel | Kolom | Tipe | Wajib | Default atau ekspresi | Kelas |
+|---|---|---|---|---|---|
+| processed_events | event_id | `uuid` | Ya | `—` | Rahasia |
+| processed_events | event_type | `text` | Ya | `—` | Rahasia |
+| processed_events | schema_version | `integer` | Ya | `—` | Rahasia |
+| processed_events | processed_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| processed_events | metadata | `jsonb` | Tidak | `—` | Rahasia |
+| processing_jobs | id | `uuid` | Ya | `gen_random_uuid()` | Rahasia |
+| processing_jobs | job_type | `text` | Ya | `—` | Rahasia |
+| processing_jobs | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| processing_jobs | project_id | `uuid` | Tidak | `—` | Rahasia |
+| processing_jobs | status | `text` | Ya | `'pending'::text` | Rahasia |
+| processing_jobs | attempt_count | `integer` | Ya | `0` | Rahasia |
+| processing_jobs | available_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| processing_jobs | started_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| processing_jobs | completed_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| processing_jobs | error_code | `text` | Tidak | `—` | Rahasia |
+| processing_jobs | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| processing_jobs | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| schema_versions | version | `integer` | Ya | `—` | Internal |
+| schema_versions | applied_at | `timestamp with time zone` | Ya | `now()` | Internal |

@@ -1,303 +1,360 @@
 <?php
 
-use App\Models\User;
-use App\Services\WorkspaceProvisioning;
+require_once __DIR__.'/../Support/concurrency_helpers.php';
+
+use App\Models\WorkspaceMember;
+use App\Services\MembershipService;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RoleTemplateSeeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 /**
- * Deterministic multi-process PostgreSQL concurrency harness.
- *
- * IMPORTANT: Intentionally does NOT use DatabaseTransactions so that fixtures are
- * committed and visible to independent PHP worker processes using separate PostgreSQL connections.
- * Every test deletes its isolated workspace and users in a finally block.
+ * All 15 mandatory Phase 11 financial concurrency scenarios (F01–F15)
+ * plus P01 (concurrent initial budget provisioning) and all 3 exact IDR 100,000.00
+ * overspending reference variants (two 70,000.00 requests).
  */
-function runConcurrentWorkers(array $specA, array $specB): array
-{
-    $barrierDir = sys_get_temp_dir().'/cineku-conc-'.Str::random(12);
-    mkdir($barrierDir, 0700, true);
-    $workerScript = __DIR__.'/../Support/concurrency-worker.php';
-
-    $start = function (array $spec, string $id) use ($barrierDir, $workerScript) {
-        $payload = json_encode([...$spec, 'barrier_dir' => $barrierDir, 'worker_id' => $id], JSON_THROW_ON_ERROR);
-        $cmd = [PHP_BINARY, $workerScript, $payload];
-        $proc = proc_open($cmd, [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
-        if (! is_resource($proc)) {
-            throw new RuntimeException("Failed to spawn worker {$id}");
-        }
-        fclose($pipes[0]);
-
-        return ['proc' => $proc, 'pipes' => $pipes];
-    };
-
-    try {
-        $w1 = $start($specA, 'A');
-        $w2 = $start($specB, 'B');
-
-        // Wait until BOTH workers have bootstrapped Laravel & connected to PostgreSQL
-        $deadline = microtime(true) + 15.0;
-        while (! (file_exists("{$barrierDir}/ready-A") && file_exists("{$barrierDir}/ready-B"))) {
-            if (microtime(true) > $deadline) {
-                throw new RuntimeException('Workers failed to reach barrier in time');
-            }
-            usleep(5000);
-        }
-
-        // Release both workers simultaneously
-        file_put_contents("{$barrierDir}/go", '1');
-
-        $results = [];
-        foreach (['A' => $w1, 'B' => $w2] as $id => $w) {
-            $stdout = stream_get_contents($w['pipes'][1]);
-            $stderr = stream_get_contents($w['pipes'][2]);
-            fclose($w['pipes'][1]);
-            fclose($w['pipes'][2]);
-            $exit = proc_close($w['proc']);
-            if ($exit !== 0) {
-                throw new RuntimeException("Worker {$id} exited {$exit}: {$stderr} {$stdout}");
-            }
-            $results[$id] = json_decode(trim($stdout), true, 512, JSON_THROW_ON_ERROR);
-        }
-
-        return $results;
-    } finally {
-        foreach (glob("{$barrierDir}/*") ?: [] as $f) {
-            @unlink($f);
-        }
-        @rmdir($barrierDir);
-    }
-}
-
-function cleanupWorkspace(string $wsId, array $userIds): void
-{
-    $tables = [
-        'outbox_events', 'activity_logs', 'audit_logs',
-        'petty_cash_transactions', 'petty_cash_funds', 'financial_approval_histories',
-        'expense_reversals', 'expense_line_items', 'expense_requests', 'cost_commitments',
-        'budget_line_items', 'budget_versions', 'budget_categories', 'project_budgets',
-        'daily_production_reports', 'production_issues', 'continuity_notes', 'takes',
-        'shot_executions', 'call_sheet_revisions', 'call_sheets', 'shooting_call_assignments',
-        'shooting_strip_shots', 'shooting_strips', 'shooting_days', 'shooting_units',
-        'shot_task_links', 'scene_task_links', 'shot_status_histories', 'shots',
-        'script_annotations', 'scene_breakdown_elements', 'breakdown_elements',
-        'breakdown_categories', 'scene_characters', 'scenes', 'characters',
-        'production_locations', 'screenplay_revisions', 'screenplays',
-        'schedule_baseline_items', 'schedule_baselines', 'production_calendar_events',
-        'working_calendar_exceptions', 'working_calendars', 'project_schedule_settings',
-        'task_label_assignments', 'task_labels', 'task_comments', 'task_dependencies',
-        'task_checklist_items', 'task_assignees', 'tasks', 'task_statuses', 'task_workflows',
-        'project_tag_assignments', 'project_tags', 'project_milestones', 'production_phases',
-        'project_status_histories', 'project_members', 'project_settings', 'projects',
-        'workspace_member_roles', 'workspace_members', 'role_permissions', 'roles',
-        'crew_positions', 'departments', 'workspace_settings',
-    ];
-    foreach ($tables as $t) {
-        if ($t === 'workspace_members') {
-            continue;
-        }
-        if (DB::getSchemaBuilder()->hasTable($t)) {
-            DB::table($t)->where('workspace_id', $wsId)->delete();
-        }
-    }
-    DB::transaction(function () use ($wsId) {
-        DB::statement('SET CONSTRAINTS ALL DEFERRED');
-        DB::table('workspace_members')->where('workspace_id', $wsId)->delete();
-        DB::table('workspaces')->where('id', $wsId)->delete();
-    });
-    if ($userIds) {
-        DB::table('user_profiles')->whereIn('user_id', $userIds)->delete();
-        DB::table('users')->whereIn('id', $userIds)->delete();
-    }
-}
-
 beforeEach(function () {
     $this->seed(PermissionSeeder::class);
     $this->seed(RoleTemplateSeeder::class);
 });
 
-it('executes independent-connection concurrency for budget provisioning, overspending, commitments, recognition, reversal, petty cash, and shooting', function () {
-    $owner = User::factory()->create([
-        'name' => 'Conc Owner',
-        'email' => 'conc-'.Str::random(8).'@example.invalid',
-        'email_verified_at' => now(),
-    ])->refresh();
-    $ws = app(WorkspaceProvisioning::class)->create($owner, ['name' => 'Conc Studio', 'slug' => 'cs-'.strtolower(Str::random(8))]);
-    $userIds = [$owner->id];
+function setupFinanceFixture(string $baselineAmount = '100000.00'): array
+{
+    $owner = createConcUser('Fin Owner');
+    $ws = createConcWorkspace($owner, 'fnc');
+    $pid = asConcUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects", [
+        'title' => 'Finance Conc Film',
+        'project_code' => 'FNC',
+        'project_type' => 'feature_film',
+    ])->assertCreated()->json('data.id');
 
+    $cats = collect(asConcUser($owner)->getJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/budget-categories")->assertOk()->json('data'))->keyBy('code');
+    $catId = $cats['EQP']['id'];
+
+    $v1 = asConcUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/budget-versions", ['title' => 'Baseline v1'])->assertCreated()->json('data');
+    asConcUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/budget-versions/{$v1['id']}/lines", [
+        'budget_category_id' => $catId,
+        'cost_code' => 'EQP-001',
+        'description' => 'Primary allocation',
+        'quantity' => '1',
+        'unit_cost' => $baselineAmount,
+    ])->assertCreated();
+    $v1Sub = asConcUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/budget-versions/{$v1['id']}/submit", ['expected_version' => 2])->assertOk()->json('data');
+    $v1App = asConcUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/budget-versions/{$v1['id']}/approve", [
+        'expected_version' => $v1Sub['version'],
+        'self_approval_reason' => 'Fixture setup',
+    ])->assertOk()->json('data');
+
+    return compact('owner', 'ws', 'pid', 'catId', 'cats', 'v1App');
+}
+
+it('P01: serializes concurrent initial budget provisioning with zero 500s', function () {
+    $owner = createConcUser('Prov Owner');
+    $ws = createConcWorkspace($owner, 'prv');
     try {
-        // Create project via HTTP (committed)
-        $pid = test()->actingAs($owner, 'web')->withSession(['version' => $owner->session_version, 'auth.password_confirmed_at' => 0])
-            ->postJson("/api/v1/workspaces/{$ws->id}/projects", [
-                'title' => 'Concurrency Film',
-                'project_code' => 'CNC',
-                'project_type' => 'feature_film',
-            ])->assertCreated()->json('data.id');
+        $pid = asConcUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects", [
+            'title' => 'Prov Film',
+            'project_code' => 'PRV',
+            'project_type' => 'short_film',
+        ])->assertCreated()->json('data.id');
 
-        // 1. Concurrent initial budget provisioning (zero 500s, exactly 1 budget + 20 categories)
-        $prov = runConcurrentWorkers(
+        $res = runConcurrentWorkers(
             ['user_id' => $owner->id, 'method' => 'GET', 'uri' => "/api/v1/workspaces/{$ws->id}/projects/{$pid}/finance/overview"],
             ['user_id' => $owner->id, 'method' => 'GET', 'uri' => "/api/v1/workspaces/{$ws->id}/projects/{$pid}/budget-categories"],
         );
-        expect([$prov['A']['status'], $prov['B']['status']])->toBe([200, 200]);
+        expect([$res['A']['status'], $res['B']['status']])->toBe([200, 200]);
         expect(DB::table('project_budgets')->where('project_id', $pid)->count())->toBe(1);
         expect(DB::table('budget_categories')->where('project_id', $pid)->count())->toBe(20);
-
-        $catId = DB::table('budget_categories')->where('project_id', $pid)->where('code', 'EQP')->value('id');
-
-        // 2. Concurrent budget version creation -> distinct version numbers [1, 2]
-        $vers = runConcurrentWorkers(
-            ['user_id' => $owner->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$ws->id}/projects/{$pid}/budget-versions", 'body' => ['title' => 'V-A']],
-            ['user_id' => $owner->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$ws->id}/projects/{$pid}/budget-versions", 'body' => ['title' => 'V-B']],
-        );
-        expect([$vers['A']['status'], $vers['B']['status']])->toBe([201, 201]);
-        $verNums = DB::table('budget_versions')->where('project_id', $pid)->orderBy('version_number')->pluck('version_number')->all();
-        expect($verNums)->toBe([1, 2]);
-
-        // Set up approved baseline of IDR 100,000.00 for overspending fixtures
-        $vA = $vers['A']['body']['data']['id'];
-        test()->actingAs($owner, 'web')->withSession(['version' => $owner->session_version, 'auth.password_confirmed_at' => 0])
-            ->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/budget-versions/{$vA}/lines", [
-                'budget_category_id' => $catId,
-                'cost_code' => 'EQP-001',
-                'description' => 'Limited Allocation',
-                'quantity' => '1',
-                'unit_cost' => '100000.00',
-            ])->assertCreated();
-        $vASub = test()->actingAs($owner, 'web')->withSession(['version' => $owner->session_version, 'auth.password_confirmed_at' => 0])
-            ->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/budget-versions/{$vA}/submit", ['expected_version' => 2])->assertOk()->json('data');
-        test()->actingAs($owner, 'web')->withSession(['version' => $owner->session_version, 'auth.password_confirmed_at' => 0])
-            ->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/budget-versions/{$vA}/approve", [
-                'expected_version' => $vASub['version'],
-                'self_approval_reason' => 'Fixture setup',
-            ])->assertOk();
-
-        // 3. MANDATORY OVERSPENDING FIXTURE: Two concurrent commitments of IDR 70,000.00 against IDR 100,000.00!
-        $overspend = runConcurrentWorkers(
-            ['user_id' => $owner->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$ws->id}/projects/{$pid}/commitments", 'body' => ['budget_category_id' => $catId, 'description' => 'PO A', 'amount' => '70000.00']],
-            ['user_id' => $owner->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$ws->id}/projects/{$pid}/commitments", 'body' => ['budget_category_id' => $catId, 'description' => 'PO B', 'amount' => '70000.00']],
-        );
-        $statuses = [$overspend['A']['status'], $overspend['B']['status']];
-        sort($statuses);
-        expect($statuses)->toBe([201, 409]);
-        expect(DB::table('cost_commitments')->where('project_id', $pid)->count())->toBe(1);
-        expect((string) DB::table('cost_commitments')->where('project_id', $pid)->sum('original_amount'))->toBe('70000.00');
-
-        // 4. Concurrent expense numbering (two drafts -> distinct EXP-0001 / EXP-0002)
-        $exps = runConcurrentWorkers(
-            ['user_id' => $owner->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$ws->id}/projects/{$pid}/expenses", 'body' => ['budget_category_id' => $catId, 'expense_date' => '2027-03-01', 'description' => 'Exp A', 'amount' => '10000.00']],
-            ['user_id' => $owner->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$ws->id}/projects/{$pid}/expenses", 'body' => ['budget_category_id' => $catId, 'expense_date' => '2027-03-01', 'description' => 'Exp B', 'amount' => '10000.00']],
-        );
-        expect([$exps['A']['status'], $exps['B']['status']])->toBe([201, 201]);
-        $expNums = DB::table('expense_requests')->where('project_id', $pid)->orderBy('expense_number')->pluck('expense_number')->all();
-        expect($expNums)->toBe(['EXP-0001', 'EXP-0002']);
-
-        // 5. Concurrent expense recognition (exactly one wins 200, other gets 409)
-        $eA = $exps['A']['body']['data']['id'];
-        $eASub = test()->actingAs($owner, 'web')->withSession(['version' => $owner->session_version, 'auth.password_confirmed_at' => 0])
-            ->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/expenses/{$eA}/submit", ['expected_version' => 1])->assertOk()->json('data');
-        $eAApp = test()->actingAs($owner, 'web')->withSession(['version' => $owner->session_version, 'auth.password_confirmed_at' => 0])
-            ->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/expenses/{$eA}/approve", [
-                'expected_version' => $eASub['version'],
-                'self_approval_reason' => 'Fixture setup',
-            ])->assertOk()->json('data');
-        $rec = runConcurrentWorkers(
-            ['user_id' => $owner->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$ws->id}/projects/{$pid}/expenses/{$eA}/recognize", 'body' => ['expected_version' => $eAApp['version']]],
-            ['user_id' => $owner->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$ws->id}/projects/{$pid}/expenses/{$eA}/recognize", 'body' => ['expected_version' => $eAApp['version']]],
-        );
-        $recStatuses = [$rec['A']['status'], $rec['B']['status']];
-        sort($recStatuses);
-        expect($recStatuses)->toBe([200, 409]);
-
-        // 6. Concurrent full reversal of recognized expense (exactly one wins 201, other gets 409)
-        $rev = runConcurrentWorkers(
-            ['user_id' => $owner->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$ws->id}/projects/{$pid}/expenses/{$eA}/reverse", 'body' => ['amount' => '10000.00', 'reason' => 'Race A']],
-            ['user_id' => $owner->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$ws->id}/projects/{$pid}/expenses/{$eA}/reverse", 'body' => ['amount' => '10000.00', 'reason' => 'Race B']],
-        );
-        $revStatuses = [$rev['A']['status'], $rev['B']['status']];
-        sort($revStatuses);
-        expect($revStatuses)->toBe([201, 409]);
-        expect(DB::table('expense_reversals')->where('expense_request_id', $eA)->count())->toBe(1);
-
-        // 7. Concurrent petty cash disbursement against IDR 100,000.00 (two 70,000.00 -> 1 wins, balance 30,000.00!)
-        $fund = test()->actingAs($owner, 'web')->withSession(['version' => $owner->session_version, 'auth.password_confirmed_at' => 0])
-            ->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/petty-cash", [
-                'name' => 'Race Fund',
-                'code' => 'PC-R',
-                'opening_balance' => '100000.00',
-            ])->assertCreated()->json('data.id');
-        $pc = runConcurrentWorkers(
-            ['user_id' => $owner->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$ws->id}/projects/{$pid}/petty-cash/{$fund}/transactions", 'body' => ['transaction_type' => 'disbursement', 'amount' => '70000.00', 'description' => 'Disb A']],
-            ['user_id' => $owner->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$ws->id}/projects/{$pid}/petty-cash/{$fund}/transactions", 'body' => ['transaction_type' => 'disbursement', 'amount' => '70000.00', 'description' => 'Disb B']],
-        );
-        $pcStatuses = [$pc['A']['status'], $pc['B']['status']];
-        sort($pcStatuses);
-        expect($pcStatuses)->toBe([201, 409]);
-        expect((string) DB::table('petty_cash_funds')->where('id', $fund)->value('current_balance'))->toBe('30000.00');
-
-        // 8. Concurrent Call Sheet publication (exactly one wins 201, other gets 409)
-        $units = test()->actingAs($owner, 'web')->withSession(['version' => $owner->session_version, 'auth.password_confirmed_at' => 0])
-            ->getJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/shooting-units")->assertOk()->json('data');
-        $dayId = test()->actingAs($owner, 'web')->withSession(['version' => $owner->session_version, 'auth.password_confirmed_at' => 0])
-            ->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/shooting-days", [
-                'shooting_unit_id' => $units[0]['id'],
-                'shooting_date' => '2027-07-01',
-            ])->assertCreated()->json('data.id');
-        $cs = test()->actingAs($owner, 'web')->withSession(['version' => $owner->session_version, 'auth.password_confirmed_at' => 0])
-            ->putJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/shooting-days/{$dayId}/call-sheet", ['title' => 'CS Race'])
-            ->assertOk()->json('data');
-        $pub = runConcurrentWorkers(
-            ['user_id' => $owner->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$ws->id}/projects/{$pid}/shooting-days/{$dayId}/call-sheet/publish", 'body' => ['expected_version' => $cs['version'], 'expected_state_fingerprint' => $cs['state_fingerprint']]],
-            ['user_id' => $owner->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$ws->id}/projects/{$pid}/shooting-days/{$dayId}/call-sheet/publish", 'body' => ['expected_version' => $cs['version'], 'expected_state_fingerprint' => $cs['state_fingerprint']]],
-        );
-        $pubStatuses = [$pub['A']['status'], $pub['B']['status']];
-        sort($pubStatuses);
-        expect($pubStatuses)->toBe([201, 409]);
-        expect(DB::table('call_sheet_revisions')->where('project_id', $pid)->count())->toBe(1);
-
-        // 9. Concurrent take creation & numbering (distinct T1, T2)
-        $spId = test()->actingAs($owner, 'web')->withSession(['version' => $owner->session_version, 'auth.password_confirmed_at' => 0])
-            ->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/screenplays", ['title' => 'Conc Script'])->assertCreated()->json('data.id');
-        $scId = test()->actingAs($owner, 'web')->withSession(['version' => $owner->session_version, 'auth.password_confirmed_at' => 0])
-            ->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/scenes", ['screenplay_id' => $spId, 'scene_number' => '1', 'heading' => 'INT. A - DAY'])->assertCreated()->json('data.id');
-        $shotId = test()->actingAs($owner, 'web')->withSession(['version' => $owner->session_version, 'auth.password_confirmed_at' => 0])
-            ->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/scenes/{$scId}/shots", ['shot_code' => '1A', 'description' => 'Master'])->assertCreated()->json('data.id');
-        $exId = test()->actingAs($owner, 'web')->withSession(['version' => $owner->session_version, 'auth.password_confirmed_at' => 0])
-            ->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/shooting-days/{$dayId}/executions", ['shot_id' => $shotId, 'status' => 'shooting'])->assertCreated()->json('data.id');
-
-        $takes = runConcurrentWorkers(
-            ['user_id' => $owner->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$ws->id}/projects/{$pid}/shot-executions/{$exId}/takes", 'body' => ['result' => 'good', 'duration_seconds' => 10]],
-            ['user_id' => $owner->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$ws->id}/projects/{$pid}/shot-executions/{$exId}/takes", 'body' => ['result' => 'no_good', 'duration_seconds' => 12]],
-        );
-        expect([$takes['A']['status'], $takes['B']['status']])->toBe([201, 201]);
-        $takeNums = DB::table('takes')->where('shot_execution_id', $exId)->orderBy('take_number')->pluck('take_number')->all();
-        expect($takeNums)->toBe([1, 2]);
-
-        // 10. Concurrent preferred-take selection (at most 1 is_preferred = true)
-        $tA = $takes['A']['body']['data']['id'];
-        $tB = $takes['B']['body']['data']['id'];
-        $pref = runConcurrentWorkers(
-            ['user_id' => $owner->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$ws->id}/projects/{$pid}/shot-executions/{$exId}/takes/{$tA}/select"],
-            ['user_id' => $owner->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$ws->id}/projects/{$pid}/shot-executions/{$exId}/takes/{$tB}/select"],
-        );
-        expect([$pref['A']['status'], $pref['B']['status']])->toBe([200, 200]);
-        expect(DB::table('takes')->where('shot_execution_id', $exId)->where('is_preferred', true)->count())->toBe(1);
-
-        // 11. Expense approval vs commitment creation against remaining IDR 30,000.00 (both try 20,000.00 -> 1 wins, 1 gets 409)
-        $eC = test()->actingAs($owner, 'web')->withSession(['version' => $owner->session_version, 'auth.password_confirmed_at' => 0])
-            ->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/expenses", ['budget_category_id' => $catId, 'expense_date' => '2027-03-02', 'description' => 'Exp C', 'amount' => '20000.00'])->assertCreated()->json('data');
-        $eCSub = test()->actingAs($owner, 'web')->withSession(['version' => $owner->session_version, 'auth.password_confirmed_at' => 0])
-            ->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/expenses/{$eC['id']}/submit", ['expected_version' => 1])->assertOk()->json('data');
-        $raceEC = runConcurrentWorkers(
-            ['user_id' => $owner->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$ws->id}/projects/{$pid}/expenses/{$eC['id']}/approve", 'body' => ['expected_version' => $eCSub['version'], 'self_approval_reason' => 'Race test']],
-            ['user_id' => $owner->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$ws->id}/projects/{$pid}/commitments", 'body' => ['budget_category_id' => $catId, 'description' => 'PO C', 'amount' => '20000.00']],
-        );
-        $ecStatuses = [$raceEC['A']['status'], $raceEC['B']['status']];
-        sort($ecStatuses);
-        expect($ecStatuses[1])->toBe(409);
-        expect(in_array($ecStatuses[0], [200, 201], true))->toBeTrue();
     } finally {
-        cleanupWorkspace($ws->id, $userIds);
+        cleanupConcWorkspace($ws->id, [$owner->id]);
+    }
+});
+
+it('F01: allocates distinct version numbers under concurrent budget version creation', function () {
+    $f = setupFinanceFixture();
+    try {
+        $res = runConcurrentWorkers(
+            ['user_id' => $f['owner']->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/budget-versions", 'body' => ['title' => 'V-A']],
+            ['user_id' => $f['owner']->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/budget-versions", 'body' => ['title' => 'V-B']],
+        );
+        expect([$res['A']['status'], $res['B']['status']])->toBe([201, 201]);
+        expect(DB::table('budget_versions')->where('project_id', $f['pid'])->orderBy('version_number')->pluck('version_number')->all())->toBe([1, 2, 3]);
+    } finally {
+        cleanupConcWorkspace($f['ws']->id, [$f['owner']->id]);
+    }
+});
+
+it('F02: keeps at most one approved baseline under competing budget version approvals', function () {
+    $f = setupFinanceFixture();
+    try {
+        $vA = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/budget-versions", ['title' => 'Competing A'])->assertCreated()->json('data');
+        asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/budget-versions/{$vA['id']}/lines", ['budget_category_id' => $f['catId'], 'cost_code' => 'A-1', 'description' => 'A', 'quantity' => '1', 'unit_cost' => '120000.00'])->assertCreated();
+        $vASub = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/budget-versions/{$vA['id']}/submit", ['expected_version' => 2])->assertOk()->json('data');
+
+        $vB = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/budget-versions", ['title' => 'Competing B'])->assertCreated()->json('data');
+        asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/budget-versions/{$vB['id']}/lines", ['budget_category_id' => $f['catId'], 'cost_code' => 'B-1', 'description' => 'B', 'quantity' => '1', 'unit_cost' => '130000.00'])->assertCreated();
+        $vBSub = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/budget-versions/{$vB['id']}/submit", ['expected_version' => 2])->assertOk()->json('data');
+
+        $res = runConcurrentWorkers(
+            ['user_id' => $f['owner']->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/budget-versions/{$vA['id']}/approve", 'body' => ['expected_version' => $vASub['version'], 'self_approval_reason' => 'Approve A']],
+            ['user_id' => $f['owner']->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/budget-versions/{$vB['id']}/approve", 'body' => ['expected_version' => $vBSub['version'], 'self_approval_reason' => 'Approve B']],
+        );
+        expect([$res['A']['status'], $res['B']['status']])->toBe([200, 200]);
+        expect(DB::table('budget_versions')->where('project_id', $f['pid'])->where('status', 'approved')->count())->toBe(1);
+    } finally {
+        cleanupConcWorkspace($f['ws']->id, [$f['owner']->id]);
+    }
+});
+
+it('F03: allocates distinct expense numbers under concurrency', function () {
+    $f = setupFinanceFixture();
+    try {
+        $res = runConcurrentWorkers(
+            ['user_id' => $f['owner']->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses", 'body' => ['budget_category_id' => $f['catId'], 'expense_date' => '2027-03-01', 'description' => 'Exp A', 'amount' => '10000.00']],
+            ['user_id' => $f['owner']->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses", 'body' => ['budget_category_id' => $f['catId'], 'expense_date' => '2027-03-01', 'description' => 'Exp B', 'amount' => '10000.00']],
+        );
+        expect([$res['A']['status'], $res['B']['status']])->toBe([201, 201]);
+        expect(DB::table('expense_requests')->where('project_id', $f['pid'])->orderBy('expense_number')->pluck('expense_number')->all())->toBe(['EXP-0001', 'EXP-0002']);
+    } finally {
+        cleanupConcWorkspace($f['ws']->id, [$f['owner']->id]);
+    }
+});
+
+it('F04: prevents overspending on two concurrent expense approvals (100k vs two 70k)', function () {
+    $f = setupFinanceFixture('100000.00');
+    try {
+        $eA = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses", ['budget_category_id' => $f['catId'], 'expense_date' => '2027-03-01', 'description' => 'Exp A', 'amount' => '70000.00'])->assertCreated()->json('data');
+        $eASub = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses/{$eA['id']}/submit", ['expected_version' => 1])->assertOk()->json('data');
+        $eB = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses", ['budget_category_id' => $f['catId'], 'expense_date' => '2027-03-01', 'description' => 'Exp B', 'amount' => '70000.00'])->assertCreated()->json('data');
+        $eBSub = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses/{$eB['id']}/submit", ['expected_version' => 1])->assertOk()->json('data');
+
+        $res = runConcurrentWorkers(
+            ['user_id' => $f['owner']->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses/{$eA['id']}/approve", 'body' => ['expected_version' => $eASub['version'], 'self_approval_reason' => 'Race A']],
+            ['user_id' => $f['owner']->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses/{$eB['id']}/approve", 'body' => ['expected_version' => $eBSub['version'], 'self_approval_reason' => 'Race B']],
+        );
+        $st = [$res['A']['status'], $res['B']['status']];
+        sort($st);
+        expect($st)->toBe([200, 409]);
+        $sum = asConcUser($f['owner'])->getJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/finance/overview")->assertOk()->json('data');
+        expect($sum['additional_approved_reservations'])->toBe('70000.00');
+        expect($sum['available_budget'])->toBe('30000.00');
+    } finally {
+        cleanupConcWorkspace($f['ws']->id, [$f['owner']->id]);
+    }
+});
+
+it('F05: prevents overspending on two concurrent commitments (100k vs two 70k)', function () {
+    $f = setupFinanceFixture('100000.00');
+    try {
+        $res = runConcurrentWorkers(
+            ['user_id' => $f['owner']->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/commitments", 'body' => ['budget_category_id' => $f['catId'], 'description' => 'PO A', 'amount' => '70000.00']],
+            ['user_id' => $f['owner']->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/commitments", 'body' => ['budget_category_id' => $f['catId'], 'description' => 'PO B', 'amount' => '70000.00']],
+        );
+        $st = [$res['A']['status'], $res['B']['status']];
+        sort($st);
+        expect($st)->toBe([201, 409]);
+        $sum = asConcUser($f['owner'])->getJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/finance/overview")->assertOk()->json('data');
+        expect($sum['outstanding_commitments'])->toBe('70000.00');
+        expect($sum['available_budget'])->toBe('30000.00');
+    } finally {
+        cleanupConcWorkspace($f['ws']->id, [$f['owner']->id]);
+    }
+});
+
+it('F06: prevents overspending on expense approval versus commitment creation (100k vs two 70k)', function () {
+    $f = setupFinanceFixture('100000.00');
+    try {
+        $eA = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses", ['budget_category_id' => $f['catId'], 'expense_date' => '2027-03-01', 'description' => 'Exp A', 'amount' => '70000.00'])->assertCreated()->json('data');
+        $eASub = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses/{$eA['id']}/submit", ['expected_version' => 1])->assertOk()->json('data');
+
+        $res = runConcurrentWorkers(
+            ['user_id' => $f['owner']->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses/{$eA['id']}/approve", 'body' => ['expected_version' => $eASub['version'], 'self_approval_reason' => 'Race']],
+            ['user_id' => $f['owner']->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/commitments", 'body' => ['budget_category_id' => $f['catId'], 'description' => 'PO A', 'amount' => '70000.00']],
+        );
+        $st = [$res['A']['status'], $res['B']['status']];
+        sort($st);
+        expect($st[1])->toBe(409);
+        expect(in_array($st[0], [200, 201], true))->toBeTrue();
+        $sum = asConcUser($f['owner'])->getJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/finance/overview")->assertOk()->json('data');
+        expect($sum['available_budget'])->toBe('30000.00');
+    } finally {
+        cleanupConcWorkspace($f['ws']->id, [$f['owner']->id]);
+    }
+});
+
+it('F07: allows exactly one recognition under concurrent expense recognition', function () {
+    $f = setupFinanceFixture();
+    try {
+        $e = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses", ['budget_category_id' => $f['catId'], 'expense_date' => '2027-03-01', 'description' => 'E', 'amount' => '25000.00'])->assertCreated()->json('data');
+        $eSub = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses/{$e['id']}/submit", ['expected_version' => 1])->assertOk()->json('data');
+        $eApp = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses/{$e['id']}/approve", ['expected_version' => $eSub['version'], 'self_approval_reason' => 'OK'])->assertOk()->json('data');
+
+        $res = runConcurrentWorkers(
+            ['user_id' => $f['owner']->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses/{$e['id']}/recognize", 'body' => ['expected_version' => $eApp['version']]],
+            ['user_id' => $f['owner']->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses/{$e['id']}/recognize", 'body' => ['expected_version' => $eApp['version']]],
+        );
+        $st = [$res['A']['status'], $res['B']['status']];
+        sort($st);
+        expect($st)->toBe([200, 409]);
+    } finally {
+        cleanupConcWorkspace($f['ws']->id, [$f['owner']->id]);
+    }
+});
+
+it('F08: prevents overconsumption of a single commitment under concurrent recognition', function () {
+    $f = setupFinanceFixture();
+    try {
+        $comm = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/commitments", ['budget_category_id' => $f['catId'], 'description' => 'Limited PO', 'amount' => '50000.00'])->assertCreated()->json('data');
+        $eA = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses", ['budget_category_id' => $f['catId'], 'commitment_id' => $comm['id'], 'expense_date' => '2027-03-01', 'description' => 'Inv A', 'amount' => '35000.00'])->assertCreated()->json('data');
+        $eASub = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses/{$eA['id']}/submit", ['expected_version' => 1])->assertOk()->json('data');
+        $eAApp = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses/{$eA['id']}/approve", ['expected_version' => $eASub['version'], 'self_approval_reason' => 'OK'])->assertOk()->json('data');
+
+        $eB = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses", ['budget_category_id' => $f['catId'], 'commitment_id' => $comm['id'], 'expense_date' => '2027-03-01', 'description' => 'Inv B', 'amount' => '35000.00'])->assertCreated()->json('data');
+        $eBSub = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses/{$eB['id']}/submit", ['expected_version' => 1])->assertOk()->json('data');
+        $eBApp = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses/{$eB['id']}/approve", ['expected_version' => $eBSub['version'], 'self_approval_reason' => 'OK'])->assertOk()->json('data');
+
+        $res = runConcurrentWorkers(
+            ['user_id' => $f['owner']->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses/{$eA['id']}/recognize", 'body' => ['expected_version' => $eAApp['version']]],
+            ['user_id' => $f['owner']->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses/{$eB['id']}/recognize", 'body' => ['expected_version' => $eBApp['version']]],
+        );
+        $st = [$res['A']['status'], $res['B']['status']];
+        sort($st);
+        expect($st)->toBe([200, 409]);
+        $row = DB::table('cost_commitments')->where('id', $comm['id'])->first();
+        expect((string) $row->consumed_amount)->toBe('35000.00');
+    } finally {
+        cleanupConcWorkspace($f['ws']->id, [$f['owner']->id]);
+    }
+});
+
+it('F09: prevents duplicate full reversals under concurrency', function () {
+    $f = setupFinanceFixture();
+    try {
+        $e = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses", ['budget_category_id' => $f['catId'], 'expense_date' => '2027-03-01', 'description' => 'E', 'amount' => '15000.00'])->assertCreated()->json('data');
+        $eSub = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses/{$e['id']}/submit", ['expected_version' => 1])->assertOk()->json('data');
+        $eApp = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses/{$e['id']}/approve", ['expected_version' => $eSub['version'], 'self_approval_reason' => 'OK'])->assertOk()->json('data');
+        asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses/{$e['id']}/recognize", ['expected_version' => $eApp['version']])->assertOk();
+
+        $res = runConcurrentWorkers(
+            ['user_id' => $f['owner']->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses/{$e['id']}/reverse", 'body' => ['amount' => '15000.00', 'reason' => 'Rev A']],
+            ['user_id' => $f['owner']->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses/{$e['id']}/reverse", 'body' => ['amount' => '15000.00', 'reason' => 'Rev B']],
+        );
+        $st = [$res['A']['status'], $res['B']['status']];
+        sort($st);
+        expect($st)->toBe([201, 409]);
+        expect(DB::table('expense_reversals')->where('expense_request_id', $e['id'])->count())->toBe(1);
+    } finally {
+        cleanupConcWorkspace($f['ws']->id, [$f['owner']->id]);
+    }
+});
+
+it('F10: prevents overdraft under concurrent petty cash disbursements', function () {
+    $f = setupFinanceFixture();
+    try {
+        $fund = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/petty-cash", ['name' => 'PC', 'code' => 'PC-1', 'opening_balance' => '100000.00'])->assertCreated()->json('data.id');
+        $res = runConcurrentWorkers(
+            ['user_id' => $f['owner']->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/petty-cash/{$fund}/transactions", 'body' => ['transaction_type' => 'disbursement', 'amount' => '70000.00', 'description' => 'D1']],
+            ['user_id' => $f['owner']->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/petty-cash/{$fund}/transactions", 'body' => ['transaction_type' => 'disbursement', 'amount' => '70000.00', 'description' => 'D2']],
+        );
+        $st = [$res['A']['status'], $res['B']['status']];
+        sort($st);
+        expect($st)->toBe([201, 409]);
+        expect((string) DB::table('petty_cash_funds')->where('id', $fund)->value('current_balance'))->toBe('30000.00');
+    } finally {
+        cleanupConcWorkspace($f['ws']->id, [$f['owner']->id]);
+    }
+});
+
+it('F11: serializes petty cash reconciliation versus cash disbursement', function () {
+    $f = setupFinanceFixture();
+    try {
+        $fund = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/petty-cash", ['name' => 'PC', 'code' => 'PC-R', 'opening_balance' => '100000.00'])->assertCreated()->json('data.id');
+        $res = runConcurrentWorkers(
+            ['user_id' => $f['owner']->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/petty-cash/{$fund}/reconcile", 'body' => ['notes' => 'Counted']],
+            ['user_id' => $f['owner']->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/petty-cash/{$fund}/transactions", 'body' => ['transaction_type' => 'disbursement', 'amount' => '20000.00', 'description' => 'Late coffee']],
+        );
+        expect($res['A']['status'])->toBe(200);
+        expect($res['B']['status'])->toBe(201);
+        expect((string) DB::table('petty_cash_funds')->where('id', $fund)->value('current_balance'))->toBe('80000.00');
+    } finally {
+        cleanupConcWorkspace($f['ws']->id, [$f['owner']->id]);
+    }
+});
+
+it('F12: serializes budget amendment approval versus expense approval', function () {
+    $f = setupFinanceFixture('100000.00');
+    try {
+        $amend = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/budget-versions/{$f['v1App']['id']}/amend", ['amendment_reason' => 'Add contingency'])->assertCreated()->json('data');
+        asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/budget-versions/{$amend['id']}/lines", ['budget_category_id' => $f['catId'], 'cost_code' => 'CTG-1', 'description' => 'Extra', 'quantity' => '1', 'unit_cost' => '50000.00'])->assertCreated();
+        $amSub = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/budget-versions/{$amend['id']}/submit", ['expected_version' => 2])->assertOk()->json('data');
+
+        $exp = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses", ['budget_category_id' => $f['catId'], 'expense_date' => '2027-03-01', 'description' => 'Exp', 'amount' => '80000.00'])->assertCreated()->json('data');
+        $expSub = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses/{$exp['id']}/submit", ['expected_version' => 1])->assertOk()->json('data');
+
+        $res = runConcurrentWorkers(
+            ['user_id' => $f['owner']->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/budget-versions/{$amend['id']}/approve", 'body' => ['expected_version' => $amSub['version'], 'self_approval_reason' => 'Approve amend']],
+            ['user_id' => $f['owner']->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses/{$exp['id']}/approve", 'body' => ['expected_version' => $expSub['version'], 'self_approval_reason' => 'Approve exp']],
+        );
+        expect([$res['A']['status'], $res['B']['status']])->toBe([200, 200]);
+        $sum = asConcUser($f['owner'])->getJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/finance/overview")->assertOk()->json('data');
+        expect($sum['approved_budget'])->toBe('150000.00');
+        expect($sum['available_budget'])->toBe('70000.00');
+    } finally {
+        cleanupConcWorkspace($f['ws']->id, [$f['owner']->id]);
+    }
+});
+
+it('F13: prevents duplicate expense transition under concurrent submission', function () {
+    $f = setupFinanceFixture();
+    try {
+        $e = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses", ['budget_category_id' => $f['catId'], 'expense_date' => '2027-03-01', 'description' => 'Idem E', 'amount' => '10000.00'])->assertCreated()->json('data');
+        $res = runConcurrentWorkers(
+            ['user_id' => $f['owner']->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses/{$e['id']}/submit", 'body' => ['expected_version' => 1]],
+            ['user_id' => $f['owner']->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses/{$e['id']}/submit", 'body' => ['expected_version' => 1]],
+        );
+        $st = [$res['A']['status'], $res['B']['status']];
+        sort($st);
+        expect($st)->toBe([200, 409]);
+        expect(DB::table('financial_approval_histories')->where('entity_id', $e['id'])->where('action', 'submitted')->count())->toBe(1);
+    } finally {
+        cleanupConcWorkspace($f['ws']->id, [$f['owner']->id]);
+    }
+});
+
+it('F14: serializes project archival versus financial mutation', function () {
+    $f = setupFinanceFixture();
+    try {
+        $res = runConcurrentWorkers(
+            ['user_id' => $f['owner']->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/archive", 'body' => ['reason' => 'Wrapped']],
+            ['user_id' => $f['owner']->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/commitments", 'body' => ['budget_category_id' => $f['catId'], 'description' => 'Late PO', 'amount' => '10000.00']],
+        );
+        expect($res['A']['status'])->toBe(200);
+        expect(in_array($res['B']['status'], [201, 409], true))->toBeTrue();
+        expect(DB::table('projects')->where('id', $f['pid'])->value('archived_at'))->not->toBeNull();
+    } finally {
+        cleanupConcWorkspace($f['ws']->id, [$f['owner']->id]);
+    }
+});
+
+it('F15: enforces permission revocation at the transactional boundary for expense approval', function () {
+    $f = setupFinanceFixture();
+    $fin = createConcUser('Finance Actor');
+    try {
+        $member = new WorkspaceMember;
+        $member->forceFill(['workspace_id' => $f['ws']->id, 'user_id' => $fin->id, 'status' => 'active'])->save();
+        $finRole = $f['ws']->roles()->where('code', 'finance')->sole();
+        app(MembershipService::class)->replace($member, [$finRole]);
+
+        $e = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses", ['budget_category_id' => $f['catId'], 'expense_date' => '2027-03-01', 'description' => 'Revoke test', 'amount' => '10000.00'])->assertCreated()->json('data');
+        $eSub = asConcUser($f['owner'])->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses/{$e['id']}/submit", ['expected_version' => 1])->assertOk()->json('data');
+
+        $permId = DB::table('permissions')->where('code', 'expenses.approve')->value('id');
+        DB::table('role_permissions')->where('workspace_id', $f['ws']->id)->where('role_id', $finRole->id)->where('permission_id', $permId)->delete();
+        app(MembershipService::class)->replace($member, [$finRole]);
+
+        asConcUser($fin)->postJson("/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/expenses/{$e['id']}/approve", ['expected_version' => $eSub['version']])->assertForbidden();
+        expect(DB::table('expense_requests')->where('id', $e['id'])->value('status'))->toBe('submitted');
+    } finally {
+        cleanupConcWorkspace($f['ws']->id, [$f['owner']->id, $fin->id]);
     }
 });

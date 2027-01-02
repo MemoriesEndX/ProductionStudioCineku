@@ -53,8 +53,8 @@ async function load() {
   loading.value = true
   errorMsg.value = ''
   try {
-    const [cats, comms, exps, pcs] = await Promise.all([
-      financeApi.categories(wsId.value, projectId.value),
+    const cats = await financeApi.categories(wsId.value, projectId.value)
+    const [comms, exps, pcs] = await Promise.all([
       financeApi.commitments(wsId.value, projectId.value),
       financeApi.expenses(wsId.value, projectId.value),
       financeApi.pettyCash(wsId.value, projectId.value),

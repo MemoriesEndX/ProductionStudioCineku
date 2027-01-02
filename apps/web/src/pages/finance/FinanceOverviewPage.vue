@@ -47,8 +47,9 @@ async function load() {
   loading.value = true
   errorMsg.value = ''
   try {
-    const [sum, cats, vers] = await Promise.all([
-      financeApi.overview(wsId.value, projectId.value),
+    // Provision project budget & default categories sequentially to avoid parallel first-load races
+    const sum = await financeApi.overview(wsId.value, projectId.value)
+    const [cats, vers] = await Promise.all([
       financeApi.categories(wsId.value, projectId.value),
       financeApi.versions(wsId.value, projectId.value),
     ])

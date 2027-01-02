@@ -45,6 +45,9 @@ const financeOverviewPage = () => import('@/pages/finance/FinanceOverviewPage.vu
 const financeExpensesPage = () => import('@/pages/finance/ExpensesPage.vue')
 const postProductionOverviewPage = () => import('@/pages/postproduction/PostProductionOverviewPage.vue')
 const deliverablesPage = () => import('@/pages/postproduction/DeliverablesPage.vue')
+const assetLibraryPage = () => import('@/pages/assets/AssetLibraryPage.vue')
+const assetDetailPage = () => import('@/pages/assets/AssetDetailPage.vue')
+const storageSettingsPage = () => import('@/pages/assets/StorageSettingsPage.vue')
 
 const devRoutes = import.meta.env.DEV
   ? [
@@ -109,6 +112,9 @@ const router = createRouter({
     { path: '/w/:workspace/projects/:project/finance/expenses', component: financeExpensesPage },
     { path: '/w/:workspace/projects/:project/postproduction', component: postProductionOverviewPage },
     { path: '/w/:workspace/projects/:project/postproduction/deliverables', component: deliverablesPage },
+    { path: '/w/:workspace/projects/:project/assets', component: assetLibraryPage },
+    { path: '/w/:workspace/projects/:project/assets/:asset', component: assetDetailPage },
+    { path: '/w/:workspace/storage', component: storageSettingsPage },
     { path: '/w/:workspace/calendar', component: productionCalendarPage },
     { path: '/w/:workspace/settings/working-calendars', component: workingCalendarsPage },
     { path: '/w/:workspace/my-tasks', component: myTasksPage },
@@ -188,6 +194,10 @@ router.beforeEach(async (to) => {
       if (!studio.current?.permissions.includes('projects.view') || !studio.current?.permissions.includes('budgets.view')) return '/403'
     } else if (to.path.includes('/projects/') && to.path.includes('/postproduction')) {
       if (!studio.current?.permissions.includes('projects.view') || !studio.current?.permissions.includes('postproduction.view')) return '/403'
+    } else if (to.path.includes('/projects/') && to.path.includes('/assets')) {
+      if (!studio.current?.permissions.includes('projects.view') || !studio.current?.permissions.includes('assets.view')) return '/403'
+    } else if (to.path.endsWith('/storage')) {
+      if (!studio.current?.permissions.includes('assets.view')) return '/403'
     } else if (to.path.endsWith('/my-tasks')) {
       if (!studio.current?.permissions.includes('tasks.view')) return '/403'
     } else if (to.path.includes('/projects')) {

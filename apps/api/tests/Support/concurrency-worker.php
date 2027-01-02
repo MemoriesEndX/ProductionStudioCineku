@@ -32,16 +32,20 @@ DB::statement("SET statement_timeout = '10s'");
 $user = User::query()->findOrFail((int) $payload['user_id']);
 Auth::guard('web')->setUser($user);
 
+$server = [
+    'CONTENT_TYPE' => 'application/json',
+    'HTTP_ACCEPT' => 'application/json',
+];
+foreach (($payload['headers'] ?? []) as $hk => $hv) {
+    $server['HTTP_'.strtoupper(str_replace('-', '_', (string) $hk))] = (string) $hv;
+}
 $request = Request::create(
     (string) $payload['uri'],
     (string) $payload['method'],
     [],
     [],
     [],
-    [
-        'CONTENT_TYPE' => 'application/json',
-        'HTTP_ACCEPT' => 'application/json',
-    ],
+    $server,
     json_encode($payload['body'] ?? new stdClass, JSON_THROW_ON_ERROR),
 );
 

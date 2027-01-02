@@ -1,6 +1,10 @@
 <?php
 
 use App\Http\Controllers\AccountController as Account;
+use App\Http\Controllers\AssetAccessController as AssetAccess;
+use App\Http\Controllers\AssetController as AssetCtrl;
+use App\Http\Controllers\AssetFolderController as AssetFolder;
+use App\Http\Controllers\AssetUploadController as AssetUpload;
 use App\Http\Controllers\BreakdownController as Breakdown;
 use App\Http\Controllers\BudgetController as Budget;
 use App\Http\Controllers\CallSheetController as CallSheet;
@@ -358,6 +362,40 @@ Route::prefix('api/v1')->group(function () {
                 Route::patch('projects/{project}/deliverables/{deliverable}/checks/{check}', [Deliverable::class, 'updateQc']);
                 Route::post('projects/{project}/deliverables/{deliverable}/deliver', [Deliverable::class, 'deliver']);
                 Route::post('projects/{project}/deliverables/{deliverable}/deliveries/{delivery}/accept', [Deliverable::class, 'acceptDelivery']);
+
+                // Phase 13: Digital Asset Management, Secure Object Storage & Media Library
+                Route::get('storage/quota', [AssetAccess::class, 'quota']);
+                Route::patch('storage/quota', [AssetAccess::class, 'updateQuota']);
+                Route::get('storage/reconciliation', [AssetAccess::class, 'reconciliation']);
+
+                Route::get('projects/{project}/asset-folders', [AssetFolder::class, 'index']);
+                Route::post('projects/{project}/asset-folders', [AssetFolder::class, 'store']);
+                Route::patch('projects/{project}/asset-folders/{folder}', [AssetFolder::class, 'update']);
+                Route::post('projects/{project}/asset-folders/{folder}/archive', [AssetFolder::class, 'archive']);
+                Route::post('projects/{project}/asset-folders/{folder}/restore', [AssetFolder::class, 'restore']);
+
+                Route::get('projects/{project}/assets', [AssetCtrl::class, 'index']);
+                Route::get('projects/{project}/assets/{asset}', [AssetCtrl::class, 'show']);
+                Route::patch('projects/{project}/assets/{asset}', [AssetCtrl::class, 'update']);
+                Route::put('projects/{project}/assets/{asset}/tags', [AssetCtrl::class, 'syncTags']);
+                Route::get('projects/{project}/assets/{asset}/versions', [AssetCtrl::class, 'versions']);
+                Route::post('projects/{project}/assets/{asset}/versions/{version}/promote', [AssetCtrl::class, 'promoteVersion']);
+                Route::post('projects/{project}/assets/{asset}/links', [AssetCtrl::class, 'addLink']);
+                Route::delete('projects/{project}/assets/{asset}/links/{link}', [AssetCtrl::class, 'removeLink']);
+                Route::post('projects/{project}/assets/{asset}/lifecycle/{action}', [AssetCtrl::class, 'transitionLifecycle'])->whereIn('action', ['archive', 'trash', 'restore']);
+                Route::post('projects/{project}/assets/{asset}/purge', [AssetCtrl::class, 'purge']);
+
+                Route::get('projects/{project}/assets/{asset}/preview', [AssetAccess::class, 'preview']);
+                Route::get('projects/{project}/assets/{asset}/download', [AssetAccess::class, 'download']);
+                Route::get('projects/{project}/assets/{asset}/stream', [AssetAccess::class, 'stream']);
+
+                Route::get('projects/{project}/asset-uploads', [AssetUpload::class, 'index']);
+                Route::post('projects/{project}/asset-uploads', [AssetUpload::class, 'initiate']);
+                Route::put('projects/{project}/asset-uploads/{session}/content', [AssetUpload::class, 'uploadDirect']);
+                Route::post('projects/{project}/asset-uploads/{session}/parts/sign', [AssetUpload::class, 'signParts']);
+                Route::get('projects/{project}/asset-uploads/{session}/status', [AssetUpload::class, 'multipartStatus']);
+                Route::post('projects/{project}/asset-uploads/{session}/finalize', [AssetUpload::class, 'finalize']);
+                Route::post('projects/{project}/asset-uploads/{session}/abort', [AssetUpload::class, 'abort']);
             });
         });
     });

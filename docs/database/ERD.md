@@ -12,19 +12,22 @@ erDiagram
     activity_logs {
         uuid id PK
     }
-    audit_logs {
+    asset_folders {
         uuid id PK
     }
-    breakdown_categories {
+    asset_lifecycle_histories {
         uuid id PK
     }
-    breakdown_elements {
+    asset_links {
         uuid id PK
     }
-    budget_categories {
+    asset_objects {
         uuid id PK
     }
-    departments {
+    asset_versions {
+        uuid id PK
+    }
+    assets {
         uuid id PK
     }
     projects {
@@ -42,6 +45,137 @@ erDiagram
     users |o--o{ account_events : "user_id"
     workspace_members |o--o{ activity_logs : "workspace_id, actor_id"
     workspaces ||--o{ activity_logs : "workspace_id"
+    users |o--o{ asset_folders : "archived_by"
+    users |o--o{ asset_folders : "created_by"
+    workspaces ||--o{ asset_folders : "workspace_id"
+    projects ||--o{ asset_folders : "workspace_id, project_id"
+    asset_folders |o--o{ asset_folders : "workspace_id, project_id, parent_id"
+    users |o--o{ asset_lifecycle_histories : "actor_id"
+    workspaces ||--o{ asset_lifecycle_histories : "workspace_id"
+    assets ||--o{ asset_lifecycle_histories : "workspace_id, project_id, asset_id"
+    users |o--o{ asset_links : "created_by"
+    workspaces ||--o{ asset_links : "workspace_id"
+    assets ||--o{ asset_links : "workspace_id, project_id, asset_id"
+    asset_versions ||--o{ asset_links : "workspace_id, project_id, asset_version_id"
+    projects ||--o{ asset_links : "workspace_id, project_id"
+    workspaces ||--o{ asset_objects : "workspace_id"
+    projects ||--o{ asset_objects : "workspace_id, project_id"
+```
+
+```mermaid
+erDiagram
+    asset_folders {
+        uuid id PK
+    }
+    asset_objects {
+        uuid id PK
+    }
+    asset_purge_requests {
+        uuid id PK
+    }
+    asset_tag_assignments {
+        uuid asset_id PK
+    }
+    asset_tags {
+        uuid id PK
+    }
+    asset_upload_parts {
+        uuid id PK
+    }
+    asset_upload_sessions {
+        uuid id PK
+    }
+    asset_versions {
+        uuid id PK
+    }
+    assets {
+        uuid id PK
+    }
+    projects {
+        uuid id PK
+    }
+    users {
+        bigint id PK
+    }
+    workspaces {
+        uuid id PK
+    }
+    users ||--o{ asset_purge_requests : "requested_by"
+    workspaces ||--o{ asset_purge_requests : "workspace_id"
+    assets ||--o{ asset_purge_requests : "workspace_id, project_id, asset_id"
+    asset_objects ||--o{ asset_purge_requests : "workspace_id, project_id, object_id"
+    workspaces ||--o{ asset_tag_assignments : "workspace_id"
+    assets ||--o{ asset_tag_assignments : "workspace_id, project_id, asset_id"
+    asset_tags ||--o{ asset_tag_assignments : "workspace_id, project_id, tag_id"
+    workspaces ||--o{ asset_tags : "workspace_id"
+    projects ||--o{ asset_tags : "workspace_id, project_id"
+    workspaces ||--o{ asset_upload_parts : "workspace_id"
+    asset_upload_sessions ||--o{ asset_upload_parts : "workspace_id, project_id, session_id"
+    users ||--o{ asset_upload_sessions : "actor_id"
+    workspaces ||--o{ asset_upload_sessions : "workspace_id"
+    assets |o--o{ asset_upload_sessions : "workspace_id, project_id, asset_id"
+    asset_versions |o--o{ asset_upload_sessions : "workspace_id, project_id, asset_version_id"
+    projects ||--o{ asset_upload_sessions : "workspace_id, project_id"
+    asset_folders |o--o{ asset_upload_sessions : "workspace_id, project_id, folder_id"
+    asset_objects ||--o{ asset_upload_sessions : "workspace_id, project_id, object_id"
+    users |o--o{ asset_versions : "uploaded_by"
+    workspaces ||--o{ asset_versions : "workspace_id"
+    assets ||--o{ asset_versions : "workspace_id, project_id, asset_id"
+    projects ||--o{ asset_versions : "workspace_id, project_id"
+    asset_objects ||--o{ asset_versions : "workspace_id, project_id, object_id"
+```
+
+```mermaid
+erDiagram
+    asset_folders {
+        uuid id PK
+    }
+    asset_versions {
+        uuid id PK
+    }
+    assets {
+        uuid id PK
+    }
+    audit_logs {
+        uuid id PK
+    }
+    breakdown_categories {
+        uuid id PK
+    }
+    breakdown_elements {
+        uuid id PK
+    }
+    budget_categories {
+        uuid id PK
+    }
+    budget_line_items {
+        uuid id PK
+    }
+    budget_versions {
+        uuid id PK
+    }
+    departments {
+        uuid id PK
+    }
+    projects {
+        uuid id PK
+    }
+    users {
+        bigint id PK
+    }
+    workspace_members {
+        uuid id PK
+    }
+    workspaces {
+        uuid id PK
+    }
+    users |o--o{ assets : "archived_by"
+    users |o--o{ assets : "created_by"
+    asset_versions |o--o{ assets : "workspace_id, project_id, current_version_id"
+    users |o--o{ assets : "trashed_by"
+    workspaces ||--o{ assets : "workspace_id"
+    projects ||--o{ assets : "workspace_id, project_id"
+    asset_folders |o--o{ assets : "workspace_id, project_id, folder_id"
     workspace_members |o--o{ audit_logs : "workspace_id, actor_id"
     workspaces ||--o{ audit_logs : "workspace_id"
     departments |o--o{ breakdown_categories : "department_id"
@@ -53,16 +187,12 @@ erDiagram
     breakdown_categories ||--o{ breakdown_elements : "workspace_id, project_id, category_id"
     users |o--o{ budget_categories : "created_by"
     projects ||--o{ budget_categories : "workspace_id, project_id"
+    budget_categories ||--o{ budget_line_items : "workspace_id, project_id, budget_category_id"
+    budget_versions ||--o{ budget_line_items : "workspace_id, project_id, budget_version_id"
 ```
 
 ```mermaid
 erDiagram
-    budget_categories {
-        uuid id PK
-    }
-    budget_line_items {
-        uuid id PK
-    }
     budget_versions {
         uuid id PK
     }
@@ -78,7 +208,16 @@ erDiagram
     call_sheets {
         uuid id PK
     }
+    characters {
+        uuid id PK
+    }
+    crew_profiles {
+        uuid id PK
+    }
     project_budgets {
+        uuid id PK
+    }
+    projects {
         uuid id PK
     }
     shooting_days {
@@ -90,8 +229,6 @@ erDiagram
     workspaces {
         uuid id PK
     }
-    budget_categories ||--o{ budget_line_items : "workspace_id, project_id, budget_category_id"
-    budget_versions ||--o{ budget_line_items : "workspace_id, project_id, budget_version_id"
     users |o--o{ budget_versions : "approved_by"
     project_budgets ||--o{ budget_versions : "workspace_id, project_id, project_budget_id"
     users |o--o{ budget_versions : "created_by"
@@ -104,14 +241,16 @@ erDiagram
     users ||--o{ call_sheets : "created_by"
     workspaces ||--o{ call_sheets : "workspace_id"
     shooting_days ||--o| call_sheets : "workspace_id, project_id, shooting_day_id"
+    users |o--o{ characters : "archived_by"
+    users ||--o{ characters : "created_by"
+    crew_profiles |o--o{ characters : "workspace_id, crew_profile_id"
+    workspaces ||--o{ characters : "workspace_id"
+    projects ||--o{ characters : "workspace_id, project_id"
 ```
 
 ```mermaid
 erDiagram
     budget_categories {
-        uuid id PK
-    }
-    characters {
         uuid id PK
     }
     continuity_notes {
@@ -159,11 +298,6 @@ erDiagram
     workspaces {
         uuid id PK
     }
-    users |o--o{ characters : "archived_by"
-    users ||--o{ characters : "created_by"
-    crew_profiles |o--o{ characters : "workspace_id, crew_profile_id"
-    workspaces ||--o{ characters : "workspace_id"
-    projects ||--o{ characters : "workspace_id, project_id"
     users ||--o{ continuity_notes : "created_by"
     workspaces ||--o{ continuity_notes : "workspace_id"
     scenes |o--o{ continuity_notes : "workspace_id, project_id, scene_id"
@@ -187,6 +321,9 @@ erDiagram
     workspaces ||--o{ crew_contracts : "workspace_id"
     crew_assignments ||--o{ crew_contracts : "workspace_id, project_id, crew_assignment_id"
     projects ||--o{ crew_contracts : "workspace_id, project_id"
+    users |o--o{ crew_positions : "archived_by"
+    departments ||--o{ crew_positions : "workspace_id, department_id"
+    workspaces ||--o{ crew_positions : "workspace_id"
 ```
 
 ```mermaid
@@ -215,6 +352,12 @@ erDiagram
     departments {
         uuid id PK
     }
+    postproduction_pipelines {
+        uuid id PK
+    }
+    postproduction_versions {
+        uuid id PK
+    }
     shooting_days {
         uuid id PK
     }
@@ -227,9 +370,6 @@ erDiagram
     workspaces {
         uuid id PK
     }
-    users |o--o{ crew_positions : "archived_by"
-    departments ||--o{ crew_positions : "workspace_id, department_id"
-    workspaces ||--o{ crew_positions : "workspace_id"
     users |o--o{ crew_profiles : "archived_by"
     users ||--o{ crew_profiles : "created_by"
     workspaces ||--o{ crew_profiles : "workspace_id"
@@ -248,6 +388,9 @@ erDiagram
     users |o--o{ deliverable_deliveries : "accepted_by"
     users |o--o{ deliverable_deliveries : "delivered_by"
     users |o--o{ deliverable_quality_checks : "checked_by"
+    users |o--o{ deliverables : "created_by"
+    postproduction_pipelines ||--o{ deliverables : "workspace_id, project_id, pipeline_id"
+    postproduction_versions |o--o{ deliverables : "workspace_id, project_id, source_version_id"
     deliverables ||--o{ deliverable_quality_checks : "workspace_id, project_id, deliverable_id"
 ```
 
@@ -257,9 +400,6 @@ erDiagram
         uuid id PK
     }
     cost_commitments {
-        uuid id PK
-    }
-    deliverables {
         uuid id PK
     }
     departments {
@@ -277,13 +417,13 @@ erDiagram
     failed_jobs {
         bigint id PK
     }
-    postproduction_pipelines {
-        uuid id PK
-    }
-    postproduction_versions {
+    financial_approval_histories {
         uuid id PK
     }
     project_budgets {
+        uuid id PK
+    }
+    projects {
         uuid id PK
     }
     users {
@@ -292,9 +432,6 @@ erDiagram
     workspaces {
         uuid id PK
     }
-    users |o--o{ deliverables : "created_by"
-    postproduction_pipelines ||--o{ deliverables : "workspace_id, project_id, pipeline_id"
-    postproduction_versions |o--o{ deliverables : "workspace_id, project_id, source_version_id"
     users |o--o{ departments : "archived_by"
     workspaces ||--o{ departments : "workspace_id"
     expense_requests ||--o{ expense_line_items : "workspace_id, project_id, expense_request_id"
@@ -308,13 +445,12 @@ erDiagram
     users |o--o{ expense_requests : "requester_id"
     users |o--o{ expense_reversals : "created_by"
     expense_requests ||--o{ expense_reversals : "workspace_id, project_id, expense_request_id"
+    users |o--o{ financial_approval_histories : "actor_id"
+    projects ||--o{ financial_approval_histories : "workspace_id, project_id"
 ```
 
 ```mermaid
 erDiagram
-    financial_approval_histories {
-        uuid id PK
-    }
     job_batches {
         character_varying id PK
     }
@@ -330,17 +466,15 @@ erDiagram
     password_reset_tokens {
         character_varying email PK
     }
-    projects {
+    permissions {
         uuid id PK
     }
-    users {
-        bigint id PK
+    projects {
+        uuid id PK
     }
     workspaces {
         uuid id PK
     }
-    users |o--o{ financial_approval_histories : "actor_id"
-    projects ||--o{ financial_approval_histories : "workspace_id, project_id"
     workspaces ||--o{ outbox_events : "workspace_id"
     projects |o--o{ outbox_events : "workspace_id, project_id"
 ```
@@ -348,9 +482,6 @@ erDiagram
 ```mermaid
 erDiagram
     expense_requests {
-        uuid id PK
-    }
-    permissions {
         uuid id PK
     }
     personal_access_tokens {
@@ -368,6 +499,15 @@ erDiagram
     postproduction_pipelines {
         uuid id PK
     }
+    postproduction_review_comments {
+        uuid id PK
+    }
+    postproduction_review_rounds {
+        uuid id PK
+    }
+    postproduction_versions {
+        uuid id PK
+    }
     projects {
         uuid id PK
     }
@@ -383,6 +523,9 @@ erDiagram
     users |o--o{ postproduction_handoffs : "accepted_by"
     users |o--o{ postproduction_handoffs : "created_by"
     users |o--o{ postproduction_pipelines : "created_by"
+    users |o--o{ postproduction_review_comments : "author_id"
+    postproduction_review_rounds ||--o{ postproduction_review_comments : "workspace_id, project_id, review_round_id"
+    postproduction_versions ||--o{ postproduction_review_comments : "workspace_id, project_id, version_id"
     postproduction_pipelines ||--o{ postproduction_handoffs : "workspace_id, project_id, pipeline_id"
     projects ||--o| postproduction_pipelines : "workspace_id, project_id"
 ```
@@ -390,9 +533,6 @@ erDiagram
 ```mermaid
 erDiagram
     postproduction_pipelines {
-        uuid id PK
-    }
-    postproduction_review_comments {
         uuid id PK
     }
     postproduction_review_rounds {
@@ -419,15 +559,16 @@ erDiagram
     users {
         bigint id PK
     }
-    users |o--o{ postproduction_review_comments : "author_id"
     users |o--o{ postproduction_review_rounds : "opened_by"
     users ||--o{ postproduction_reviewers : "user_id"
     users |o--o{ postproduction_status_histories : "actor_id"
     users |o--o{ postproduction_versions : "approved_by"
     users |o--o{ postproduction_versions : "submitted_by"
-    postproduction_review_rounds ||--o{ postproduction_review_comments : "workspace_id, project_id, review_round_id"
-    postproduction_versions ||--o{ postproduction_review_comments : "workspace_id, project_id, version_id"
+    users |o--o{ postproduction_work_items : "assignee_id"
+    users |o--o{ postproduction_work_items : "created_by"
     projects ||--o{ postproduction_status_histories : "workspace_id, project_id"
+    postproduction_pipelines ||--o{ postproduction_work_items : "workspace_id, project_id, pipeline_id"
+    postproduction_stages ||--o{ postproduction_work_items : "workspace_id, project_id, stage_id"
     postproduction_review_rounds ||--o{ postproduction_reviewers : "workspace_id, project_id, review_round_id"
     postproduction_work_items ||--o{ postproduction_review_rounds : "workspace_id, project_id, work_item_id"
     postproduction_versions ||--o{ postproduction_review_rounds : "workspace_id, project_id, version_id"
@@ -437,15 +578,6 @@ erDiagram
 
 ```mermaid
 erDiagram
-    postproduction_pipelines {
-        uuid id PK
-    }
-    postproduction_stages {
-        uuid id PK
-    }
-    postproduction_work_items {
-        uuid id PK
-    }
     production_calendar_events {
         uuid id PK
     }
@@ -461,6 +593,9 @@ erDiagram
     project_budgets {
         uuid id PK
     }
+    project_members {
+        uuid id PK
+    }
     projects {
         uuid id PK
     }
@@ -473,13 +608,12 @@ erDiagram
     users {
         bigint id PK
     }
+    workspace_members {
+        uuid id PK
+    }
     workspaces {
         uuid id PK
     }
-    users |o--o{ postproduction_work_items : "assignee_id"
-    users |o--o{ postproduction_work_items : "created_by"
-    postproduction_pipelines ||--o{ postproduction_work_items : "workspace_id, project_id, pipeline_id"
-    postproduction_stages ||--o{ postproduction_work_items : "workspace_id, project_id, stage_id"
     users |o--o{ production_calendar_events : "archived_by"
     users ||--o{ production_calendar_events : "created_by"
     workspaces ||--o{ production_calendar_events : "workspace_id"
@@ -497,6 +631,9 @@ erDiagram
     projects ||--o{ production_phases : "workspace_id, project_id"
     users |o--o{ project_budgets : "created_by"
     projects ||--o| project_budgets : "workspace_id, project_id"
+    workspaces ||--o{ project_members : "workspace_id"
+    projects ||--o{ project_members : "workspace_id, project_id"
+    workspace_members ||--o{ project_members : "workspace_id, workspace_member_id"
 ```
 
 ```mermaid
@@ -537,9 +674,6 @@ erDiagram
     workspaces {
         uuid id PK
     }
-    workspaces ||--o{ project_members : "workspace_id"
-    projects ||--o{ project_members : "workspace_id, project_id"
-    workspace_members ||--o{ project_members : "workspace_id, workspace_member_id"
     project_members |o--o{ project_milestones : "workspace_id, assigned_project_member_id"
     workspace_members |o--o{ project_milestones : "workspace_id, completed_by"
     workspaces ||--o{ project_milestones : "workspace_id"
@@ -556,6 +690,7 @@ erDiagram
     workspaces ||--o{ project_tag_assignments : "workspace_id"
     projects ||--o{ project_tag_assignments : "workspace_id, project_id"
     project_tags ||--o{ project_tag_assignments : "workspace_id, project_tag_id"
+    workspaces ||--o{ project_tags : "workspace_id"
 ```
 
 ```mermaid
@@ -567,9 +702,6 @@ erDiagram
         uuid id PK
     }
     permissions {
-        uuid id PK
-    }
-    project_tags {
         uuid id PK
     }
     projects {
@@ -587,7 +719,13 @@ erDiagram
     scene_characters {
         uuid id PK
     }
+    scene_task_links {
+        uuid id PK
+    }
     scenes {
+        uuid id PK
+    }
+    tasks {
         uuid id PK
     }
     users {
@@ -599,7 +737,6 @@ erDiagram
     workspaces {
         uuid id PK
     }
-    workspaces ||--o{ project_tags : "workspace_id"
     workspace_members |o--o{ projects : "workspace_id, archived_by"
     workspace_members ||--o{ projects : "workspace_id, created_by"
     workspaces ||--o{ projects : "workspace_id"
@@ -614,10 +751,17 @@ erDiagram
     workspaces ||--o{ scene_characters : "workspace_id"
     characters ||--o{ scene_characters : "workspace_id, project_id, character_id"
     scenes ||--o{ scene_characters : "workspace_id, project_id, scene_id"
+    users ||--o{ scene_task_links : "created_by"
+    workspaces ||--o{ scene_task_links : "workspace_id"
+    scenes ||--o{ scene_task_links : "workspace_id, project_id, scene_id"
+    tasks ||--o{ scene_task_links : "workspace_id, project_id, task_id"
 ```
 
 ```mermaid
 erDiagram
+    breakdown_elements {
+        uuid id PK
+    }
     production_locations {
         uuid id PK
     }
@@ -625,9 +769,6 @@ erDiagram
         uuid id PK
     }
     projects {
-        uuid id PK
-    }
-    scene_task_links {
         uuid id PK
     }
     scenes {
@@ -645,6 +786,9 @@ erDiagram
     screenplays {
         uuid id PK
     }
+    script_annotations {
+        uuid id PK
+    }
     tasks {
         uuid id PK
     }
@@ -654,10 +798,6 @@ erDiagram
     workspaces {
         uuid id PK
     }
-    users ||--o{ scene_task_links : "created_by"
-    workspaces ||--o{ scene_task_links : "workspace_id"
-    scenes ||--o{ scene_task_links : "workspace_id, project_id, scene_id"
-    tasks ||--o{ scene_task_links : "workspace_id, project_id, task_id"
     users |o--o{ scenes : "archived_by"
     users ||--o{ scenes : "created_by"
     workspaces ||--o{ scenes : "workspace_id"
@@ -681,13 +821,15 @@ erDiagram
     users |o--o{ screenplays : "updated_by"
     workspaces ||--o{ screenplays : "workspace_id"
     projects ||--o{ screenplays : "workspace_id, project_id"
+    users ||--o{ script_annotations : "created_by"
+    workspaces ||--o{ script_annotations : "workspace_id"
+    breakdown_elements ||--o{ script_annotations : "workspace_id, project_id, element_id"
+    screenplay_revisions |o--o{ script_annotations : "workspace_id, project_id, revision_id"
+    scenes ||--o{ script_annotations : "workspace_id, project_id, scene_id"
 ```
 
 ```mermaid
 erDiagram
-    breakdown_elements {
-        uuid id PK
-    }
     characters {
         uuid id PK
     }
@@ -701,12 +843,6 @@ erDiagram
         uuid id PK
     }
     scenes {
-        uuid id PK
-    }
-    screenplay_revisions {
-        uuid id PK
-    }
-    script_annotations {
         uuid id PK
     }
     sessions {
@@ -736,11 +872,6 @@ erDiagram
     workspaces {
         uuid id PK
     }
-    users ||--o{ script_annotations : "created_by"
-    workspaces ||--o{ script_annotations : "workspace_id"
-    breakdown_elements ||--o{ script_annotations : "workspace_id, project_id, element_id"
-    screenplay_revisions |o--o{ script_annotations : "workspace_id, project_id, revision_id"
-    scenes ||--o{ script_annotations : "workspace_id, project_id, scene_id"
     users ||--o{ shooting_call_assignments : "created_by"
     crew_profiles |o--o{ shooting_call_assignments : "workspace_id, crew_profile_id"
     workspaces ||--o{ shooting_call_assignments : "workspace_id"
@@ -759,20 +890,21 @@ erDiagram
     workspaces ||--o{ shooting_strips : "workspace_id"
     scenes |o--o{ shooting_strips : "workspace_id, project_id, scene_id"
     shooting_days ||--o{ shooting_strips : "workspace_id, project_id, shooting_day_id"
+    users |o--o{ shooting_units : "archived_by"
+    users ||--o{ shooting_units : "created_by"
+    workspaces ||--o{ shooting_units : "workspace_id"
+    projects ||--o{ shooting_units : "workspace_id, project_id"
 ```
 
 ```mermaid
 erDiagram
-    projects {
+    asset_upload_sessions {
         uuid id PK
     }
     scenes {
         uuid id PK
     }
     shooting_days {
-        uuid id PK
-    }
-    shooting_units {
         uuid id PK
     }
     shot_executions {
@@ -787,6 +919,9 @@ erDiagram
     shots {
         uuid id PK
     }
+    storage_reservations {
+        uuid id PK
+    }
     takes {
         uuid id PK
     }
@@ -799,10 +934,6 @@ erDiagram
     workspaces {
         uuid id PK
     }
-    users |o--o{ shooting_units : "archived_by"
-    users ||--o{ shooting_units : "created_by"
-    workspaces ||--o{ shooting_units : "workspace_id"
-    projects ||--o{ shooting_units : "workspace_id, project_id"
     users ||--o{ shot_executions : "created_by"
     workspaces ||--o{ shot_executions : "workspace_id"
     shooting_days ||--o{ shot_executions : "workspace_id, project_id, shooting_day_id"
@@ -819,6 +950,8 @@ erDiagram
     users ||--o{ shots : "created_by"
     workspaces ||--o{ shots : "workspace_id"
     scenes ||--o{ shots : "workspace_id, project_id, scene_id"
+    workspaces ||--o{ storage_reservations : "workspace_id"
+    asset_upload_sessions ||--o| storage_reservations : "workspace_id, project_id, session_id"
     users |o--o{ takes : "archived_by"
     users ||--o{ takes : "recorded_by"
     workspaces ||--o{ takes : "workspace_id"
@@ -999,10 +1132,15 @@ erDiagram
     workspace_members {
         uuid id PK
     }
+    workspace_storage_quotas {
+        uuid id PK
+    }
     workspaces {
         uuid id PK
     }
     workspace_members |o--o| workspaces : "id, owner_id, owner_active"
+    users |o--o{ workspace_storage_quotas : "updated_by"
+    workspaces ||--o| workspace_storage_quotas : "workspace_id"
     users ||--o{ workspaces : "owner_id"
 ```
 

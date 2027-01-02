@@ -10,6 +10,7 @@ import {
   Clapperboard,
   FileText,
   Film,
+  FolderOpen,
   GitBranch,
   LayoutDashboard,
   Lock,
@@ -71,6 +72,9 @@ const tabs = computed(() => {
       : []),
     ...(studio.current?.permissions.includes('postproduction.view')
       ? [{ id: 'postproduction', to: `${base}/postproduction`, label: t('postprod.tab'), icon: Film }]
+      : []),
+    ...(studio.current?.permissions.includes('assets.view')
+      ? [{ id: 'assets', to: `${base}/assets`, label: t('assets.tab'), icon: FolderOpen }]
       : []),
     { id: 'members', to: `${base}/members`, label: t('projects.nav.members'), icon: Users },
     ...(studio.current?.permissions.includes('crew.view')

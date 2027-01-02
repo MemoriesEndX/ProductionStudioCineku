@@ -95,8 +95,15 @@ function createConcWorkspace(User $owner, string $prefix = 'cw'): object
 
 function cleanupConcWorkspace(string $wsId, array $userIds): void
 {
+    if (DB::getSchemaBuilder()->hasTable('assets')) {
+        DB::table('assets')->where('workspace_id', $wsId)->update(['current_version_id' => null]);
+    }
     $tables = [
         'outbox_events', 'activity_logs', 'audit_logs',
+        'asset_purge_requests', 'asset_lifecycle_histories', 'asset_links',
+        'asset_tag_assignments', 'asset_tags', 'storage_reservations',
+        'asset_upload_parts', 'asset_upload_sessions', 'workspace_storage_quotas',
+        'asset_versions', 'assets', 'asset_objects', 'asset_folders',
         'deliverable_deliveries', 'deliverable_quality_checks', 'deliverables',
         'postproduction_status_histories', 'postproduction_review_comments',
         'postproduction_reviewers', 'postproduction_review_rounds',

@@ -27,6 +27,167 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | activity_logs | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | activity_logs | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | activity_logs | event_name | `text` | Tidak | `—` | Rahasia |
+| asset_folders | id | `uuid` | Ya | `—` | Rahasia |
+| asset_folders | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| asset_folders | project_id | `uuid` | Ya | `—` | Rahasia |
+| asset_folders | parent_id | `uuid` | Tidak | `—` | Rahasia |
+| asset_folders | name | `character varying(160)` | Ya | `—` | Rahasia |
+| asset_folders | normalized_name | `character varying(160)` | Ya | `—` | Rahasia |
+| asset_folders | depth | `integer` | Ya | `0` | Rahasia |
+| asset_folders | version | `integer` | Ya | `1` | Rahasia |
+| asset_folders | created_by | `bigint` | Tidak | `—` | Pribadi |
+| asset_folders | archived_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| asset_folders | archived_by | `bigint` | Tidak | `—` | Rahasia |
+| asset_folders | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| asset_folders | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| asset_lifecycle_histories | id | `uuid` | Ya | `—` | Rahasia |
+| asset_lifecycle_histories | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| asset_lifecycle_histories | project_id | `uuid` | Ya | `—` | Rahasia |
+| asset_lifecycle_histories | asset_id | `uuid` | Ya | `—` | Rahasia |
+| asset_lifecycle_histories | from_state | `character varying(24)` | Tidak | `—` | Rahasia |
+| asset_lifecycle_histories | to_state | `character varying(24)` | Ya | `—` | Rahasia |
+| asset_lifecycle_histories | reason | `character varying(500)` | Tidak | `—` | Rahasia |
+| asset_lifecycle_histories | actor_id | `bigint` | Tidak | `—` | Pribadi |
+| asset_lifecycle_histories | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| asset_links | id | `uuid` | Ya | `—` | Rahasia |
+| asset_links | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| asset_links | project_id | `uuid` | Ya | `—` | Rahasia |
+| asset_links | asset_id | `uuid` | Ya | `—` | Rahasia |
+| asset_links | asset_version_id | `uuid` | Ya | `—` | Rahasia |
+| asset_links | entity_type | `character varying(40)` | Ya | `—` | Rahasia |
+| asset_links | entity_id | `uuid` | Ya | `—` | Rahasia |
+| asset_links | role | `character varying(40)` | Ya | `'reference'::character varying` | Rahasia |
+| asset_links | is_protected_reference | `boolean` | Ya | `false` | Rahasia |
+| asset_links | notes | `character varying(500)` | Tidak | `—` | Rahasia |
+| asset_links | created_by | `bigint` | Tidak | `—` | Pribadi |
+| asset_links | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| asset_objects | id | `uuid` | Ya | `—` | Rahasia |
+| asset_objects | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| asset_objects | project_id | `uuid` | Ya | `—` | Rahasia |
+| asset_objects | object_key | `character varying(512)` | Ya | `—` | Rahasia |
+| asset_objects | storage_disk | `character varying(32)` | Ya | `'s3'::character varying` | Rahasia |
+| asset_objects | expected_byte_size | `bigint` | Ya | `—` | Rahasia |
+| asset_objects | actual_byte_size | `bigint` | Tidak | `—` | Rahasia |
+| asset_objects | declared_mime_type | `character varying(160)` | Ya | `—` | Rahasia |
+| asset_objects | detected_mime_type | `character varying(160)` | Tidak | `—` | Rahasia |
+| asset_objects | extension | `character varying(24)` | Ya | `—` | Rahasia |
+| asset_objects | checksum_algorithm | `character varying(16)` | Ya | `'sha256'::character varying` | Rahasia |
+| asset_objects | expected_checksum | `character varying(128)` | Tidak | `—` | Rahasia |
+| asset_objects | verified_checksum | `character varying(128)` | Tidak | `—` | Rahasia |
+| asset_objects | verification_status | `character varying(24)` | Ya | `'pending'::character varying` | Rahasia |
+| asset_objects | verified_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| asset_objects | scan_status | `character varying(24)` | Ya | `'not_scanned'::character varying` | Rahasia |
+| asset_objects | storage_state | `character varying(24)` | Ya | `'pending'::character varying` | Rahasia |
+| asset_objects | etag | `character varying(128)` | Tidak | `—` | Rahasia |
+| asset_objects | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| asset_objects | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| asset_objects | purged_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| asset_purge_requests | id | `uuid` | Ya | `—` | Rahasia |
+| asset_purge_requests | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| asset_purge_requests | project_id | `uuid` | Ya | `—` | Rahasia |
+| asset_purge_requests | asset_id | `uuid` | Ya | `—` | Rahasia |
+| asset_purge_requests | object_id | `uuid` | Ya | `—` | Rahasia |
+| asset_purge_requests | requested_by | `bigint` | Ya | `—` | Rahasia |
+| asset_purge_requests | reason | `character varying(500)` | Ya | `—` | Rahasia |
+| asset_purge_requests | status | `character varying(24)` | Ya | `'requested'::character varying` | Rahasia |
+| asset_purge_requests | idempotency_key | `character varying(128)` | Tidak | `—` | Rahasia |
+| asset_purge_requests | freed_bytes | `bigint` | Ya | `0` | Rahasia |
+| asset_purge_requests | error_message | `character varying(500)` | Tidak | `—` | Rahasia |
+| asset_purge_requests | executed_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| asset_purge_requests | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| asset_purge_requests | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| asset_tag_assignments | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| asset_tag_assignments | project_id | `uuid` | Ya | `—` | Rahasia |
+| asset_tag_assignments | asset_id | `uuid` | Ya | `—` | Rahasia |
+| asset_tag_assignments | tag_id | `uuid` | Ya | `—` | Rahasia |
+| asset_tag_assignments | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| asset_tags | id | `uuid` | Ya | `—` | Rahasia |
+| asset_tags | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| asset_tags | project_id | `uuid` | Ya | `—` | Rahasia |
+| asset_tags | name | `character varying(64)` | Ya | `—` | Rahasia |
+| asset_tags | normalized_name | `character varying(64)` | Ya | `—` | Rahasia |
+| asset_tags | color | `character varying(24)` | Ya | `'slate'::character varying` | Rahasia |
+| asset_tags | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| asset_upload_parts | id | `uuid` | Ya | `—` | Rahasia |
+| asset_upload_parts | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| asset_upload_parts | project_id | `uuid` | Ya | `—` | Rahasia |
+| asset_upload_parts | session_id | `uuid` | Ya | `—` | Rahasia |
+| asset_upload_parts | part_number | `integer` | Ya | `—` | Rahasia |
+| asset_upload_parts | byte_size | `bigint` | Ya | `—` | Rahasia |
+| asset_upload_parts | etag | `character varying(128)` | Ya | `—` | Rahasia |
+| asset_upload_parts | uploaded_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| asset_upload_sessions | id | `uuid` | Ya | `—` | Rahasia |
+| asset_upload_sessions | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| asset_upload_sessions | project_id | `uuid` | Ya | `—` | Rahasia |
+| asset_upload_sessions | actor_id | `bigint` | Ya | `—` | Pribadi |
+| asset_upload_sessions | asset_id | `uuid` | Tidak | `—` | Rahasia |
+| asset_upload_sessions | folder_id | `uuid` | Tidak | `—` | Rahasia |
+| asset_upload_sessions | object_id | `uuid` | Ya | `—` | Rahasia |
+| asset_upload_sessions | asset_version_id | `uuid` | Tidak | `—` | Rahasia |
+| asset_upload_sessions | display_name | `character varying(200)` | Ya | `—` | Rahasia |
+| asset_upload_sessions | original_filename | `character varying(240)` | Ya | `—` | Rahasia |
+| asset_upload_sessions | category | `character varying(40)` | Ya | `'other'::character varying` | Rahasia |
+| asset_upload_sessions | declared_mime_type | `character varying(160)` | Ya | `—` | Rahasia |
+| asset_upload_sessions | extension | `character varying(24)` | Ya | `—` | Rahasia |
+| asset_upload_sessions | expected_byte_size | `bigint` | Ya | `—` | Rahasia |
+| asset_upload_sessions | expected_checksum | `character varying(128)` | Tidak | `—` | Rahasia |
+| asset_upload_sessions | upload_method | `character varying(24)` | Ya | `—` | Rahasia |
+| asset_upload_sessions | s3_upload_id | `character varying(256)` | Tidak | `—` | Rahasia |
+| asset_upload_sessions | part_size_bytes | `bigint` | Tidak | `—` | Rahasia |
+| asset_upload_sessions | expected_part_count | `integer` | Tidak | `—` | Rahasia |
+| asset_upload_sessions | status | `character varying(24)` | Ya | `'initiated'::character varying` | Rahasia |
+| asset_upload_sessions | idempotency_key | `character varying(128)` | Tidak | `—` | Rahasia |
+| asset_upload_sessions | request_fingerprint | `character varying(64)` | Tidak | `—` | Rahasia |
+| asset_upload_sessions | failure_reason | `character varying(500)` | Tidak | `—` | Rahasia |
+| asset_upload_sessions | notes | `text` | Tidak | `—` | Rahasia |
+| asset_upload_sessions | manual_metadata | `jsonb` | Ya | `'{}'::jsonb` | Rahasia |
+| asset_upload_sessions | expires_at | `timestamp with time zone` | Ya | `—` | Rahasia |
+| asset_upload_sessions | completed_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| asset_upload_sessions | aborted_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| asset_upload_sessions | version | `integer` | Ya | `1` | Rahasia |
+| asset_upload_sessions | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| asset_upload_sessions | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| asset_versions | id | `uuid` | Ya | `—` | Rahasia |
+| asset_versions | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| asset_versions | project_id | `uuid` | Ya | `—` | Rahasia |
+| asset_versions | asset_id | `uuid` | Ya | `—` | Rahasia |
+| asset_versions | object_id | `uuid` | Ya | `—` | Rahasia |
+| asset_versions | version_number | `integer` | Ya | `—` | Rahasia |
+| asset_versions | original_filename | `character varying(240)` | Ya | `—` | Rahasia |
+| asset_versions | byte_size | `bigint` | Ya | `—` | Rahasia |
+| asset_versions | mime_type | `character varying(160)` | Ya | `—` | Rahasia |
+| asset_versions | extension | `character varying(24)` | Ya | `—` | Rahasia |
+| asset_versions | checksum_sha256 | `character varying(128)` | Tidak | `—` | Rahasia |
+| asset_versions | verification_status | `character varying(24)` | Ya | `'verified'::character varying` | Rahasia |
+| asset_versions | scan_status | `character varying(24)` | Ya | `'not_scanned'::character varying` | Rahasia |
+| asset_versions | manual_metadata | `jsonb` | Ya | `'{}'::jsonb` | Rahasia |
+| asset_versions | notes | `text` | Tidak | `—` | Rahasia |
+| asset_versions | uploaded_by | `bigint` | Tidak | `—` | Rahasia |
+| asset_versions | finalized_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| asset_versions | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| assets | id | `uuid` | Ya | `—` | Rahasia |
+| assets | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| assets | project_id | `uuid` | Ya | `—` | Rahasia |
+| assets | folder_id | `uuid` | Tidak | `—` | Rahasia |
+| assets | display_name | `character varying(200)` | Ya | `—` | Rahasia |
+| assets | normalized_name | `character varying(200)` | Ya | `—` | Rahasia |
+| assets | original_filename | `character varying(240)` | Ya | `—` | Rahasia |
+| assets | description | `text` | Tidak | `—` | Rahasia |
+| assets | category | `character varying(40)` | Ya | `'other'::character varying` | Rahasia |
+| assets | lifecycle_state | `character varying(24)` | Ya | `'active'::character varying` | Rahasia |
+| assets | current_version_id | `uuid` | Tidak | `—` | Rahasia |
+| assets | next_version_number | `integer` | Ya | `1` | Rahasia |
+| assets | is_sensitive | `boolean` | Ya | `false` | Rahasia |
+| assets | manual_metadata | `jsonb` | Ya | `'{}'::jsonb` | Rahasia |
+| assets | version | `integer` | Ya | `1` | Rahasia |
+| assets | created_by | `bigint` | Tidak | `—` | Pribadi |
+| assets | archived_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| assets | archived_by | `bigint` | Tidak | `—` | Rahasia |
+| assets | trashed_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| assets | trashed_by | `bigint` | Tidak | `—` | Rahasia |
+| assets | purged_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| assets | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| assets | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | audit_logs | id | `uuid` | Ya | `—` | Rahasia |
 | audit_logs | workspace_id | `uuid` | Ya | `—` | Rahasia |
 | audit_logs | actor_id | `bigint` | Tidak | `—` | Pribadi |
@@ -1106,6 +1267,15 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | shots | created_by | `bigint` | Ya | `—` | Pribadi |
 | shots | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | shots | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| storage_reservations | id | `uuid` | Ya | `—` | Rahasia |
+| storage_reservations | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| storage_reservations | project_id | `uuid` | Ya | `—` | Rahasia |
+| storage_reservations | session_id | `uuid` | Ya | `—` | Rahasia |
+| storage_reservations | reserved_bytes | `bigint` | Ya | `—` | Rahasia |
+| storage_reservations | status | `character varying(24)` | Ya | `'reserved'::character varying` | Rahasia |
+| storage_reservations | settled_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| storage_reservations | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| storage_reservations | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | takes | id | `uuid` | Ya | `—` | Rahasia |
 | takes | workspace_id | `uuid` | Ya | `—` | Rahasia |
 | takes | project_id | `uuid` | Ya | `—` | Rahasia |
@@ -1313,6 +1483,16 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | workspace_settings | allow_invitations | `boolean` | Ya | `true` | Rahasia |
 | workspace_settings | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | workspace_settings | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| workspace_storage_quotas | id | `uuid` | Ya | `—` | Rahasia |
+| workspace_storage_quotas | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| workspace_storage_quotas | quota_bytes | `bigint` | Tidak | `—` | Rahasia |
+| workspace_storage_quotas | committed_bytes | `bigint` | Ya | `0` | Rahasia |
+| workspace_storage_quotas | reserved_bytes | `bigint` | Ya | `0` | Rahasia |
+| workspace_storage_quotas | is_unlimited | `boolean` | Ya | `false` | Rahasia |
+| workspace_storage_quotas | version | `integer` | Ya | `1` | Rahasia |
+| workspace_storage_quotas | updated_by | `bigint` | Tidak | `—` | Rahasia |
+| workspace_storage_quotas | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| workspace_storage_quotas | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | workspaces | id | `uuid` | Ya | `—` | Rahasia |
 | workspaces | owner_id | `bigint` | Ya | `—` | Pribadi |
 | workspaces | name | `text` | Ya | `—` | Rahasia |

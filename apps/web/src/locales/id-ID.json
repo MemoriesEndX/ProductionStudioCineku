@@ -1055,5 +1055,36 @@
       "extension_blocked": "Ekstensi file dilarang oleh kebijakan keamanan.",
       "extension_unsupported": "Ekstensi file belum didukung."
     }
+  },
+  "processing": {
+    "title": "Pusat Pemrosesan Media",
+    "subtitle": "Antrean pemrosesan asinkron, metadata teknis, thumbnail, proxy, dan waveform.",
+    "filterStatus": "Filter status",
+    "allStatuses": "Semua Status",
+    "derivedStorage": "Penyimpanan Turunan",
+    "empty": "Belum ada tugas pemrosesan media.",
+    "indeterminate": "Sedang diproses…",
+    "retry": "Coba Lagi",
+    "cancel": "Batalkan",
+    "loadError": "Gagal memuat daftar tugas pemrosesan.",
+    "retryError": "Gagal menjadwalkan ulang tugas.",
+    "cancelError": "Gagal membatalkan tugas.",
+    "status": {
+      "queued": "Antrean",
+      "running": "Berjalan",
+      "retry_scheduled": "Dijadwalkan Ulang",
+      "succeeded": "Selesai",
+      "failed": "Gagal",
+      "cancellation_requested": "Membatalkan",
+      "cancelled": "Dibatalkan"
+    },
+    "columns": {
+      "type": "Tipe Tugas",
+      "asset": "Aset",
+      "status": "Status",
+      "attempts": "Percobaan",
+      "progress": "Progres",
+      "actions": "Aksi"
+    }
   }
 }

@@ -12,6 +12,7 @@ use App\Models\Project;
 use App\Models\Workspace;
 use App\Services\OutboxService;
 use App\Services\SecurityAudit;
+use Aws\S3\Exception\S3Exception;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -400,7 +401,7 @@ class AssetUploadService
                     $session->declared_mime_type,
                     $verified['etag'] ?? null,
                 ) ?? $etag;
-            } catch (\Aws\S3\Exception\S3Exception $e) {
+            } catch (S3Exception $e) {
                 if ($e->getStatusCode() === 412 || str_contains((string) $e->getAwsErrorCode(), 'PreconditionFailed')) {
                     $this->markFailedAndRelease($workspace, $session->id, 'Staging object changed concurrently during verification and promotion.', 'mismatch');
                     abort(409, 'Staging object changed concurrently during verification. Please retry the upload.');

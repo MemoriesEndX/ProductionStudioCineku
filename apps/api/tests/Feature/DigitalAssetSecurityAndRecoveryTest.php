@@ -8,6 +8,7 @@ use App\Models\Project;
 use App\Models\User;
 use App\Services\Assets\AssetStorageService;
 use App\Services\WorkspaceProvisioning;
+use Aws\S3\Exception\S3Exception;
 use Database\Seeders\PermissionSeeder;
 use Database\Seeders\RoleTemplateSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -199,7 +200,7 @@ it('rejects concurrent staging overwrite between verification and promotion usin
         $failed = false;
         try {
             $storage->copyObject($stageKey, $finalKey, 'image/png', $verified['etag']);
-        } catch (\Aws\S3\Exception\S3Exception $e) {
+        } catch (S3Exception $e) {
             $failed = $e->getStatusCode() === 412 || str_contains((string) $e->getAwsErrorCode(), 'PreconditionFailed');
         }
         expect($failed)->toBeTrue();

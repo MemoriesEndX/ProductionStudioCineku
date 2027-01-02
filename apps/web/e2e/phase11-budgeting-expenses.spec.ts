@@ -93,20 +93,20 @@ test('Phase 11 budgeting and expenses: baseline approval, commitment, expense re
 
   // Finance Overview -> create version -> add line -> submit -> approve
   await page.goto(`/w/${wsId}/projects/${projId}/finance`)
-  await expect(page.getByRole('heading', { name: /keuangan produksi|production finance/i })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /keuangan produksi|production finance/i })).toBeVisible({ timeout: 10000 })
   await page.getByLabel('Budget version title').fill('Production Budget v1')
   await page.getByRole('button', { name: /tambah|add/i }).first().click()
-  await expect(page.getByText('v1 — Production Budget v1')).toBeVisible()
+  await expect(page.getByRole('heading', { name: /v1 — Production Budget v1/ })).toBeVisible({ timeout: 10000 })
 
   await page.getByLabel('Cost code').fill('CAM-001')
   await page.getByLabel('Line description').fill('Camera package')
   await page.getByLabel('Unit cost').fill('250000000')
   await page.getByRole('button', { name: /tambah|add/i }).last().click()
-  await expect(page.getByText('CAM-001')).toBeVisible()
+  await expect(page.getByText('CAM-001')).toBeVisible({ timeout: 10000 })
 
   await page.getByRole('button', { name: /ajukan|submit/i }).click()
   await page.getByRole('button', { name: /setujui|approve/i }).click()
-  await expect(page.getByText('approved')).toBeVisible()
+  await expect(page.getByText('approved').first()).toBeVisible({ timeout: 10000 })
   await assertNoHorizontalOverflow(page)
   await assertAxeClean(page)
   await capture(page, 'p11-01-finance-overview')

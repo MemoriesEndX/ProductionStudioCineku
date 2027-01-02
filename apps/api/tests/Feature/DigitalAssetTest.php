@@ -6,12 +6,19 @@ use App\Models\User;
 use App\Models\WorkspaceStorageQuota;
 use App\Services\Assets\AssetStorageService;
 use App\Services\WorkspaceProvisioning;
+use Database\Seeders\PermissionSeeder;
+use Database\Seeders\RoleTemplateSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 uses(DatabaseTransactions::class);
+
+beforeEach(function () {
+    $this->seed(PermissionSeeder::class);
+    $this->seed(RoleTemplateSeeder::class);
+});
 
 function damSetup(): array
 {

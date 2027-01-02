@@ -14,10 +14,17 @@ use App\Models\WorkspaceMember;
 use App\Models\WorkspaceMemberRole;
 use App\Models\WorkspaceStorageQuota;
 use App\Services\Assets\AssetStorageService;
+use Database\Seeders\PermissionSeeder;
+use Database\Seeders\RoleTemplateSeeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 require_once __DIR__.'/../Support/concurrency_helpers.php';
+
+beforeEach(function () {
+    $this->seed(PermissionSeeder::class);
+    $this->seed(RoleTemplateSeeder::class);
+});
 
 function damConcProject(string $prefix = 'DAM'): array
 {

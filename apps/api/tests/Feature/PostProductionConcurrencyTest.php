@@ -123,7 +123,9 @@ it('PP05: keeps single effective reviewer decision row under concurrency', funct
             ['user_id' => $f['owner']->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/postproduction/review-rounds/{$f['round']['id']}/decisions", 'body' => ['decision' => 'approved']],
             ['user_id' => $f['owner']->id, 'method' => 'POST', 'uri' => "/api/v1/workspaces/{$f['ws']->id}/projects/{$f['pid']}/postproduction/review-rounds/{$f['round']['id']}/decisions", 'body' => ['decision' => 'changes_requested', 'reason' => 'Fix pacing']],
         );
-        expect([$res['A']['status'], $res['B']['status']])->toBe([200, 200]);
+        // Valid serializations: if A commits first -> [200, 200]; if B (changes_requested) closes round first -> [409, 200]
+        expect($res['B']['status'])->toBe(200);
+        expect(in_array($res['A']['status'], [200, 409], true))->toBeTrue();
         expect(DB::table('postproduction_reviewers')->where('review_round_id', $f['round']['id'])->where('user_id', $f['owner']->id)->count())->toBe(1);
     } finally {
         cleanupConcWorkspace($f['ws']->id, [$f['owner']->id]);

@@ -201,6 +201,9 @@ class AssetController
                 $asset->description = $validated['description'];
             }
             if (array_key_exists('category', $validated)) {
+                if ($asset->is_sensitive && ! $this->policy->isSensitiveCategory($validated['category'])) {
+                    abort(409, 'Sensitive asset classification cannot be downgraded.');
+                }
                 $asset->category = $validated['category'];
                 $asset->is_sensitive = $this->policy->isSensitiveCategory($validated['category']);
             }
@@ -684,7 +687,7 @@ class AssetController
             'postproduction_version' => (function () use ($workspaceId, $projectId, $entityId) {
                 $v = PostProductionVersion::forWorkspace($workspaceId)->where('project_id', $projectId)->findOrFail($entityId);
 
-                return in_array($v->status, ['approved', 'locked'], true);
+                return in_array($v->status, ['submitted', 'approved', 'locked'], true);
             })(),
             'deliverable' => (function () use ($workspaceId, $projectId, $entityId) {
                 $d = Deliverable::forWorkspace($workspaceId)->where('project_id', $projectId)->findOrFail($entityId);

@@ -54,6 +54,13 @@ Formula: `available_bytes = quota_bytes - committed_bytes - reserved_bytes` (str
 
 PostgreSQL backups alone cannot recover media binaries. Backups must coordinate PostgreSQL dumps (`cineku_studio`) with MinIO bucket object snapshots. After restore, run storage reconciliation to detect missing objects or quota mismatches before resuming writes.
 
+## Phase 13.1 Security Hardening
+
+- **Staging-to-Final Object Immutability:** Forward migration `2027_01_11_000002_phase13_staging_object_keys.php` adds `staging_object_key`. All client presigned PUT and multipart URLs write exclusively to `staging/{ws}/{project}/{session}`. During `finalize()`, Laravel verifies the staging object via streaming SHA-256, promotes it server-side via `copyObject()` to the immutable key `workspaces/{ws}/projects/{project}/objects/{object_uuid}`, commits PostgreSQL state, and deletes the staging object. Replaying a client upload URL can never overwrite finalized bytes.
+- **Least-Privilege IAM Policy:** Documented in `infrastructure/minio/cineku-app-policy.json` (scoped strictly to object/multipart operations under `cineku/workspaces/*` and `cineku/staging/*`, explicitly denying bucket/policy/admin actions).
+- **Gateway Defense-in-Depth:** Nginx explicitly denies `location ^~ /minio/` with `HTTP 404` alongside private bucket denial on anonymous `/cineku/` requests (`HTTP 403`).
+- **Sensitive Classification Lock:** `contract_document` assets require `crew.contracts.view`, download via authenticated streaming proxy (immediate revocation on subsequent requests), and cannot be downgraded to non-sensitive categories (`409 Conflict`).
+
 ## Verification Summary
 
 - `DigitalAssetTest.php` — real MinIO single-part upload, real 2-part multipart upload (5 MiB + 1 KiB), SHA-256 verification, idempotency, Fixtures A–D, Range streaming, archive, purge, dry-run reconciliation.

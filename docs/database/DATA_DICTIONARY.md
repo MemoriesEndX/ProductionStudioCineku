@@ -147,6 +147,7 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | asset_upload_sessions | version | `integer` | Ya | `1` | Rahasia |
 | asset_upload_sessions | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | asset_upload_sessions | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| asset_upload_sessions | staging_object_key | `character varying(512)` | Tidak | `—` | Rahasia |
 | asset_versions | id | `uuid` | Ya | `—` | Rahasia |
 | asset_versions | workspace_id | `uuid` | Ya | `—` | Rahasia |
 | asset_versions | project_id | `uuid` | Ya | `—` | Rahasia |

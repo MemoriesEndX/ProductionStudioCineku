@@ -98,8 +98,9 @@ class AssetUploadController
         abort_if($size > (int) config('assets.max_single_part_bytes', 25 * 1024 * 1024), 413, 'Payload exceeds direct single-part upload limit.');
 
         $this->storage->ensureBucketExists();
+        $targetKey = $session->staging_object_key ?: $session->object->object_key;
         $etag = $this->storage->putObjectStream(
-            $session->object->object_key,
+            $targetKey,
             $stream,
             $session->declared_mime_type,
             $size > 0 ? $size : (int) $session->expected_byte_size,

@@ -1026,6 +1026,10 @@
     "runDryRun": "Run Check",
     "reconcileIssues": "Discrepancies Detected",
     "reconcileClean": "Storage Consistent",
+    "linkAsset": "Link Asset",
+    "selectAsset": "Select verified asset...",
+    "confirmLink": "Link Version",
+    "linkedSuccess": "Asset version linked successfully.",
     "state": {
       "active": "Active",
       "archived": "Archived",

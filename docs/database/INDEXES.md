@@ -45,6 +45,7 @@ CREATE INDEX audit_logs_workspace_id_actor_id_idx ON public.audit_logs USING btr
 CREATE INDEX audit_logs_workspace_id_occurred_at_idx ON public.audit_logs USING btree (workspace_id, occurred_at);
 CREATE UNIQUE INDEX aus_idempotency_unique ON public.asset_upload_sessions USING btree (workspace_id, project_id, actor_id, idempotency_key) WHERE (idempotency_key IS NOT NULL);
 CREATE INDEX aus_project_status_idx ON public.asset_upload_sessions USING btree (workspace_id, project_id, status, expires_at);
+CREATE UNIQUE INDEX aus_staging_key_unique ON public.asset_upload_sessions USING btree (staging_object_key) WHERE (staging_object_key IS NOT NULL);
 CREATE UNIQUE INDEX breakdown_categories_pkey ON public.breakdown_categories USING btree (id);
 CREATE UNIQUE INDEX breakdown_categories_project_id_code_key ON public.breakdown_categories USING btree (project_id, code);
 CREATE UNIQUE INDEX breakdown_categories_workspace_id_project_id_id_key ON public.breakdown_categories USING btree (workspace_id, project_id, id);

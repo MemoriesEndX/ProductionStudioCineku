@@ -143,6 +143,7 @@ class AssetUploadService
             ])->save();
 
             $sessionId = Str::uuid7()->toString();
+            $stagingKey = $this->policy->generateStagingKey($workspace->id, $lockedProject->id, $sessionId);
             $session = new AssetUploadSession;
             $session->forceFill([
                 'id' => $sessionId,
@@ -152,6 +153,7 @@ class AssetUploadService
                 'asset_id' => $assetId,
                 'folder_id' => $folderId,
                 'object_id' => $object->id,
+                'staging_object_key' => $stagingKey,
                 'display_name' => $displayName,
                 'original_filename' => $originalFilename,
                 'category' => $category,
@@ -188,10 +190,11 @@ class AssetUploadService
         });
 
         // External MinIO initialization occurs OUTSIDE database locks.
+        $writeKey = $session->staging_object_key ?: $session->object->object_key;
         if ($session->upload_method === 'multipart' && ! $session->s3_upload_id && $session->status === 'initiated') {
             try {
                 $this->storage->ensureBucketExists();
-                $uploadId = $this->storage->createMultipartUpload($session->object->object_key, $session->declared_mime_type);
+                $uploadId = $this->storage->createMultipartUpload($writeKey, $session->declared_mime_type);
                 $session->s3_upload_id = $uploadId;
                 $session->status = 'uploading';
                 $session->save();
@@ -201,12 +204,12 @@ class AssetUploadService
             }
         }
 
-        // Always regenerate short-lived presigned upload URLs (never cached in idempotency payloads).
+        // Always regenerate short-lived presigned upload URLs targeting staging key only (never finalized key).
         $uploadInstructions = null;
         if ($session->status === 'initiated' || $session->status === 'uploading') {
             if ($session->upload_method === 'single_part') {
                 $uploadInstructions = $this->storage->presignedPutUrl(
-                    $session->object->object_key,
+                    $writeKey,
                     $session->declared_mime_type,
                     $requestOrigin,
                 );
@@ -241,11 +244,12 @@ class AssetUploadService
         $unique = array_values(array_unique(array_map('intval', $partNumbers)));
         abort_if(count($unique) === 0 || count($unique) > 20, 422, 'Request between 1 and 20 part numbers at a time.');
 
+        $writeKey = $session->staging_object_key ?: $session->object->object_key;
         $signed = [];
         foreach ($unique as $pn) {
             abort_if($pn < 1 || $pn > $maxParts, 422, "Part number {$pn} is out of range (1..{$maxParts}).");
             $signed[] = $this->storage->presignedPartUrl(
-                $session->object->object_key,
+                $writeKey,
                 $session->s3_upload_id,
                 $pn,
                 $requestOrigin,
@@ -263,8 +267,9 @@ class AssetUploadService
     public function multipartStatus(AssetUploadSession $session): array
     {
         $remoteParts = [];
+        $writeKey = $session->staging_object_key ?: $session->object->object_key;
         if ($session->upload_method === 'multipart' && $session->s3_upload_id && in_array($session->status, ['initiated', 'uploading', 'uploaded'], true)) {
-            $remoteParts = $this->storage->listParts($session->object->object_key, $session->s3_upload_id);
+            $remoteParts = $this->storage->listParts($writeKey, $session->s3_upload_id);
         }
 
         return [
@@ -296,15 +301,20 @@ class AssetUploadService
         abort_if($session->expires_at->isPast(), 409, 'Upload session has expired.');
 
         $object = $session->object()->firstOrFail();
+        $stagingKey = $session->staging_object_key;
+        $verifyKey = ($stagingKey && $this->storage->headObject($stagingKey) !== null)
+            ? $stagingKey
+            : $object->object_key;
 
         // 1. If multipart and not yet assembled in MinIO, validate against storage-side listParts & complete.
         $etag = $object->etag;
         if ($session->upload_method === 'multipart' && ! in_array($object->storage_state, ['stored', 'verified'], true)) {
             abort_if(! $session->s3_upload_id, 409, 'Multipart upload ID missing.');
-            $remoteParts = $this->storage->listParts($object->object_key, $session->s3_upload_id);
+            $mpKey = $stagingKey ?: $object->object_key;
+            $remoteParts = $this->storage->listParts($mpKey, $session->s3_upload_id);
             if (empty($remoteParts)) {
                 // Maybe already completed in a previous interrupted request — check headObject.
-                $head = $this->storage->headObject($object->object_key);
+                $head = $this->storage->headObject($mpKey) ?? $this->storage->headObject($object->object_key);
                 if (! $head) {
                     abort(422, 'No uploaded parts found in storage.');
                 }
@@ -348,17 +358,18 @@ class AssetUploadService
                     );
                 }
 
-                $etag = $this->storage->completeMultipartUpload($object->object_key, $session->s3_upload_id, $partsToComplete);
+                $etag = $this->storage->completeMultipartUpload($mpKey, $session->s3_upload_id, $partsToComplete);
+                $verifyKey = $mpKey;
             }
         }
 
         // 2. Verify actual object exists and compute streaming SHA-256 OUTSIDE DB locks.
-        $head = $this->storage->headObject($object->object_key);
+        $head = $this->storage->headObject($verifyKey);
         if (! $head) {
             abort(422, 'Uploaded object not found in storage.');
         }
 
-        $verified = $this->storage->streamVerifyObject($object->object_key);
+        $verified = $this->storage->streamVerifyObject($verifyKey);
         $actualSize = (int) $verified['byte_size'];
         $sha256 = $verified['sha256'];
 
@@ -378,9 +389,14 @@ class AssetUploadService
             abort(415, 'File content signature does not match declared file extension.');
         }
 
+        // 2b. Promote verified staging object to immutable finalized object key (never writable via client URL).
+        if ($verifyKey !== $object->object_key) {
+            $etag = $this->storage->copyObject($verifyKey, $object->object_key, $session->declared_mime_type) ?? $etag;
+        }
+
         // 3. Atomic PostgreSQL finalization under consistent lock order:
         //    Project -> Quota -> UploadSession -> Asset
-        return DB::transaction(function () use ($workspace, $project, $session, $object, $actualSize, $sha256, $etag) {
+        $finalVersion = DB::transaction(function () use ($workspace, $project, $session, $object, $actualSize, $sha256, $etag) {
             $lockedProject = Project::forWorkspace($workspace->id)->lockForUpdate()->findOrFail($project->id);
             abort_if($lockedProject->archived_at !== null, 409, 'Archived projects cannot finalize uploads.');
 
@@ -521,6 +537,17 @@ class AssetUploadService
 
             return $version->load(['asset', 'object']);
         });
+
+        // Clean up staging object only after DB transaction commits (never risk deleting before commit).
+        if ($stagingKey) {
+            try {
+                $this->storage->deleteObject($stagingKey);
+            } catch (\Throwable) {
+                // Orphaned staging object will be flagged by dry-run reconciliation.
+            }
+        }
+
+        return $finalVersion;
     }
 
     public function abort(Workspace $workspace, AssetUploadSession $session, ?string $reason = null): AssetUploadSession
@@ -546,9 +573,9 @@ class AssetUploadService
         });
 
         if ($locked->upload_method === 'multipart' && $locked->s3_upload_id) {
-            $obj = $locked->object()->first();
-            if ($obj) {
-                $this->storage->abortMultipartUpload($obj->object_key, $locked->s3_upload_id);
+            $abortKey = $locked->staging_object_key ?: $locked->object()->value('object_key');
+            if ($abortKey) {
+                $this->storage->abortMultipartUpload($abortKey, $locked->s3_upload_id);
             }
         }
 

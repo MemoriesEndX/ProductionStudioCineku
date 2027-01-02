@@ -9,6 +9,7 @@ import Badge from '@/components/ui/Badge.vue'
 import Button from '@/components/ui/Button.vue'
 import Input from '@/components/ui/Input.vue'
 import LoadingState from '@/components/common/LoadingState.vue'
+import AssetVersionPicker from '@/features/assets/components/AssetVersionPicker.vue'
 import { postproductionApi, type DeliverableItem } from '@/features/postproduction/services/postproductionApi'
 import { postStatusVariant } from '@/features/postproduction/utils/postproductionHelpers'
 import { useWorkspace } from '@/stores/workspace'
@@ -109,6 +110,7 @@ async function confirmDeliver(delivId: string) {
             <Input v-model="recipient" placeholder="Recipient label" aria-label="Recipient label" class="max-w-xs" />
             <Button size="sm" variant="secondary" @click="confirmDeliver(d.id)">{{ t('postprod.actions.deliver') }}</Button>
           </div>
+          <AssetVersionPicker :workspace-id="wsId" :project-id="projectId" entity-type="deliverable" :entity-id="d.id" role="master" />
         </Card>
       </div>
     </div>

@@ -1026,6 +1026,10 @@
     "runDryRun": "Jalankan Pemeriksaan",
     "reconcileIssues": "Ditemukan Ketidaksesuaian",
     "reconcileClean": "Penyimpanan Sinkron",
+    "linkAsset": "Tautkan Aset",
+    "selectAsset": "Pilih aset terverifikasi...",
+    "confirmLink": "Tautkan Versi",
+    "linkedSuccess": "Versi aset berhasil ditautkan.",
     "state": {
       "active": "Aktif",
       "archived": "Arsip",

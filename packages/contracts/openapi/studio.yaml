@@ -2941,3 +2941,113 @@ components:
     post:
       summary: Confirm recipient acceptance of a delivered master
       responses: { '200': { description: OK } }
+
+  # Phase 13 — Digital Asset Management, Secure Object Storage & Media Library
+  /api/v1/workspaces/{workspace}/storage/quota:
+    get:
+      summary: Read-only workspace storage quota summary (binary IEC) and visible project breakdown
+      responses: { '200': { description: OK }, '403': { description: Forbidden } }
+    patch:
+      summary: Update workspace storage quota limit (storage.quotas.manage)
+      responses: { '200': { description: OK }, '409': { description: Limit below current committed + reserved usage } }
+  /api/v1/workspaces/{workspace}/storage/reconciliation:
+    get:
+      summary: Dry-run bounded reconciliation report comparing PostgreSQL metadata and MinIO
+      responses: { '200': { description: OK }, '403': { description: Forbidden } }
+  /api/v1/workspaces/{workspace}/projects/{project}/asset-folders:
+    get:
+      summary: List project-scoped asset folders
+      responses: { '200': { description: OK } }
+    post:
+      summary: Create project-scoped asset folder (enforces normalized active sibling uniqueness and max depth 12)
+      responses: { '201': { description: Created }, '409': { description: Duplicate sibling name } }
+  /api/v1/workspaces/{workspace}/projects/{project}/asset-folders/{folder}:
+    patch:
+      summary: Rename or move folder (serialized cycle prevention)
+      responses: { '200': { description: OK }, '409': { description: Cycle or duplicate sibling conflict } }
+  /api/v1/workspaces/{workspace}/projects/{project}/asset-folders/{folder}/archive:
+    post:
+      summary: Archive empty folder (blocked when non-empty)
+      responses: { '200': { description: OK }, '409': { description: Folder not empty } }
+  /api/v1/workspaces/{workspace}/projects/{project}/asset-folders/{folder}/restore:
+    post:
+      summary: Restore archived folder
+      responses: { '200': { description: OK }, '409': { description: Conflicting active sibling name } }
+  /api/v1/workspaces/{workspace}/projects/{project}/assets:
+    get:
+      summary: Search and filter project assets (excludes sensitive contract_document without crew.contracts.view)
+      responses: { '200': { description: OK } }
+  /api/v1/workspaces/{workspace}/projects/{project}/assets/{asset}:
+    get:
+      summary: Get asset details, immutable versions, tags, links, and lifecycle history
+      responses: { '200': { description: OK }, '403': { description: Forbidden } }
+    patch:
+      summary: Update asset metadata (prevents downgrading sensitive classification)
+      responses: { '200': { description: OK }, '409': { description: Version conflict or sensitive downgrade denied } }
+  /api/v1/workspaces/{workspace}/projects/{project}/assets/{asset}/tags:
+    put:
+      summary: Sync project-scoped asset tags
+      responses: { '200': { description: OK } }
+  /api/v1/workspaces/{workspace}/projects/{project}/assets/{asset}/versions:
+    get:
+      summary: List immutable versions for a logical asset
+      responses: { '200': { description: OK } }
+  /api/v1/workspaces/{workspace}/projects/{project}/assets/{asset}/versions/{version}/promote:
+    post:
+      summary: Promote an existing historical version to current pointer (never rewrites historical links)
+      responses: { '200': { description: OK } }
+  /api/v1/workspaces/{workspace}/projects/{project}/assets/{asset}/links:
+    post:
+      summary: Link a pinned asset version to a same-project production entity
+      responses: { '201': { description: Created } }
+  /api/v1/workspaces/{workspace}/projects/{project}/assets/{asset}/links/{link}:
+    delete:
+      summary: Remove a non-protected asset link
+      responses: { '200': { description: OK }, '409': { description: Protected historical reference } }
+  /api/v1/workspaces/{workspace}/projects/{project}/assets/{asset}/lifecycle/{action}:
+    post:
+      summary: Transition asset lifecycle (archive, trash, restore)
+      responses: { '200': { description: OK }, '409': { description: Conflict } }
+  /api/v1/workspaces/{workspace}/projects/{project}/assets/{asset}/purge:
+    post:
+      summary: Permanently purge archived/trashed asset (assets.purge; blocked by protected references)
+      responses: { '200': { description: OK }, '403': { description: Forbidden }, '409': { description: Protected reference or active purge } }
+  /api/v1/workspaces/{workspace}/projects/{project}/assets/{asset}/preview:
+    get:
+      summary: Get authorized preview metadata and authenticated stream URL
+      responses: { '200': { description: OK } }
+  /api/v1/workspaces/{workspace}/projects/{project}/assets/{asset}/download:
+    get:
+      summary: Issue short-lived presigned GET (300s) or authenticated proxy for sensitive assets
+      responses: { '200': { description: OK } }
+  /api/v1/workspaces/{workspace}/projects/{project}/assets/{asset}/stream:
+    get:
+      summary: Authenticated streaming proxy with HTTP Range support and nosniff headers
+      responses: { '200': { description: OK }, '206': { description: Partial Content } }
+  /api/v1/workspaces/{workspace}/projects/{project}/asset-uploads:
+    get:
+      summary: List recent project upload sessions
+      responses: { '200': { description: OK } }
+    post:
+      summary: Initiate single-part or multipart upload targeting isolated staging key with atomic quota reservation
+      responses: { '201': { description: Created }, '409': { description: Quota or idempotency mismatch }, '413': { description: Too large }, '415': { description: Unsupported or blocked type } }
+  /api/v1/workspaces/{workspace}/projects/{project}/asset-uploads/{session}/content:
+    put:
+      summary: Bounded streaming single-part upload fallback through Laravel
+      responses: { '200': { description: OK }, '413': { description: Payload too large } }
+  /api/v1/workspaces/{workspace}/projects/{project}/asset-uploads/{session}/parts/sign:
+    post:
+      summary: Sign bounded batch (1-20) of multipart part URLs targeting staging key
+      responses: { '200': { description: OK } }
+  /api/v1/workspaces/{workspace}/projects/{project}/asset-uploads/{session}/status:
+    get:
+      summary: Authoritative server-side multipart upload status from MinIO listParts
+      responses: { '200': { description: OK } }
+  /api/v1/workspaces/{workspace}/projects/{project}/asset-uploads/{session}/finalize:
+    post:
+      summary: Stream-verify staging SHA-256, promote to immutable finalized object key, commit quota once
+      responses: { '200': { description: OK }, '409': { description: Conflict or expired }, '422': { description: Size or checksum mismatch } }
+  /api/v1/workspaces/{workspace}/projects/{project}/asset-uploads/{session}/abort:
+    post:
+      summary: Abort open upload session, clean multipart state, release quota reservation once
+      responses: { '200': { description: OK }, '409': { description: Already completed } }

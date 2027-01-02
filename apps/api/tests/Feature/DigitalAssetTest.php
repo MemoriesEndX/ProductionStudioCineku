@@ -151,12 +151,14 @@ test('single-part real MinIO upload, checksum verification, versioning, preview,
 
         $s1Id = $initV1['session']['id'];
         $objKey1 = $initV1['session']['object']['object_key'];
+        $stageKey1 = $initV1['session']['staging_object_key'] ?? $objKey1;
         $uploadedKeys[] = $objKey1;
+        $uploadedKeys[] = $stageKey1;
 
-        // Upload real bytes to MinIO via S3 client (simulating presigned PUT)
+        // Upload real bytes to MinIO staging key (matching presigned PUT target)
         $storage->client()->putObject([
             'Bucket' => $storage->bucket(),
-            'Key' => $objKey1,
+            'Key' => $stageKey1,
             'Body' => $png,
             'ContentType' => 'image/png',
         ]);
@@ -203,11 +205,13 @@ test('single-part real MinIO upload, checksum verification, versioning, preview,
             'expected_byte_size' => strlen($pngV2),
             'expected_checksum' => hash('sha256', $pngV2),
         ])->assertCreated()->json('data');
+        $stageKey2 = $initV2['session']['staging_object_key'] ?? $initV2['session']['object']['object_key'];
         $uploadedKeys[] = $initV2['session']['object']['object_key'];
+        $uploadedKeys[] = $stageKey2;
 
         $storage->client()->putObject([
             'Bucket' => $storage->bucket(),
-            'Key' => $initV2['session']['object']['object_key'],
+            'Key' => $stageKey2,
             'Body' => $pngV2,
             'ContentType' => 'image/png',
         ]);
@@ -294,8 +298,10 @@ test('real MinIO multipart upload with multiple parts, abort, and quota referenc
 
         $mpSessionId = $mpInit['session']['id'];
         $mpKey = $mpInit['session']['object']['object_key'];
+        $mpStageKey = $mpInit['session']['staging_object_key'] ?? $mpKey;
         $mpUploadId = $mpInit['session']['s3_upload_id'];
         $uploadedKeys[] = $mpKey;
+        $uploadedKeys[] = $mpStageKey;
 
         // Sign parts 1 and 2
         $signed = $this->postJson("/api/v1/workspaces/{$ws->id}/projects/{$project->id}/asset-uploads/{$mpSessionId}/parts/sign", [
@@ -303,17 +309,17 @@ test('real MinIO multipart upload with multiple parts, abort, and quota referenc
         ])->assertOk()->json('data.parts');
         expect($signed)->toHaveCount(2);
 
-        // Upload real parts to MinIO
+        // Upload real parts to MinIO staging key
         $r1 = $storage->client()->uploadPart([
             'Bucket' => $storage->bucket(),
-            'Key' => $mpKey,
+            'Key' => $mpStageKey,
             'UploadId' => $mpUploadId,
             'PartNumber' => 1,
             'Body' => $part1,
         ]);
         $r2 = $storage->client()->uploadPart([
             'Bucket' => $storage->bucket(),
-            'Key' => $mpKey,
+            'Key' => $mpStageKey,
             'UploadId' => $mpUploadId,
             'PartNumber' => 2,
             'Body' => $part2,

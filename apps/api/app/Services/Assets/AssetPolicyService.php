@@ -123,6 +123,11 @@ class AssetPolicyService
         return "workspaces/{$workspaceId}/projects/{$projectId}/objects/{$objectId}";
     }
 
+    public function generateStagingKey(string $workspaceId, string $projectId, string $sessionId): string
+    {
+        return "staging/{$workspaceId}/{$projectId}/{$sessionId}";
+    }
+
     public function isSensitiveCategory(string $category): bool
     {
         return in_array($category, config('assets.sensitive_categories', []), true);

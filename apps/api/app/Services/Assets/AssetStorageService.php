@@ -278,6 +278,26 @@ class AssetStorageService
     }
 
     /**
+     * Server-controlled promotion from staging key to immutable finalized object key.
+     * Prevents any previously issued client presigned PUT URL from overwriting finalized bytes.
+     */
+    public function copyObject(string $sourceKey, string $destinationKey, string $contentType): ?string
+    {
+        $bucket = $this->bucket();
+        $res = $this->client()->copyObject([
+            'Bucket' => $bucket,
+            'Key' => $destinationKey,
+            'CopySource' => "{$bucket}/{$sourceKey}",
+            'ContentType' => $contentType,
+            'MetadataDirective' => 'REPLACE',
+        ]);
+
+        return isset($res['CopyObjectResult']['ETag'])
+            ? trim((string) $res['CopyObjectResult']['ETag'], '"')
+            : null;
+    }
+
+    /**
      * Bounded prefix listing for reconciliation only. Never unrestricted bucket listing.
      *
      * @return array<int, array{key: string, size: int}>

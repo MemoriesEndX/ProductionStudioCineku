@@ -105,8 +105,18 @@ it('supports multi-unit same-date days, overnight shooting, call sheet immutable
         'operational_contacts' => [['role' => '1st AD', 'name' => 'Budi', 'contact' => 'ext-101']],
     ])->assertOk()->json('data');
 
+    // Missing or malformed expected_state_fingerprint MUST be rejected with 422
+    asShootUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/shooting-days/{$day1Id}/call-sheet/publish", [
+        'expected_version' => $cs['version'],
+    ])->assertStatus(422);
+    asShootUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/shooting-days/{$day1Id}/call-sheet/publish", [
+        'expected_version' => $cs['version'],
+        'expected_state_fingerprint' => 'not-a-sha256',
+    ])->assertStatus(422);
+
     $rev1 = asShootUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/shooting-days/{$day1Id}/call-sheet/publish", [
         'expected_version' => $cs['version'],
+        'expected_state_fingerprint' => $cs['state_fingerprint'],
     ])->assertCreated()->json('data');
     expect($rev1['revision_number'])->toBe(1);
     expect($rev1['snapshot_json']['schedule'][0]['scene_number'])->toBe('12');
@@ -115,6 +125,7 @@ it('supports multi-unit same-date days, overnight shooting, call sheet immutable
     // Stale expected_version returns 409
     asShootUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/shooting-days/{$day1Id}/call-sheet/publish", [
         'expected_version' => $cs['version'],
+        'expected_state_fingerprint' => $cs['state_fingerprint'],
     ])->assertStatus(409);
 
     // Mutate scene number & call sheet -> publish Rev 2
@@ -125,6 +136,7 @@ it('supports multi-unit same-date days, overnight shooting, call sheet immutable
 
     $rev2 = asShootUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/shooting-days/{$day1Id}/call-sheet/publish", [
         'expected_version' => $cs2['version'],
+        'expected_state_fingerprint' => $cs2['state_fingerprint'],
     ])->assertCreated()->json('data');
     expect($rev2['revision_number'])->toBe(2);
     expect($rev2['snapshot_json']['schedule'][0]['scene_number'])->toBe('15');

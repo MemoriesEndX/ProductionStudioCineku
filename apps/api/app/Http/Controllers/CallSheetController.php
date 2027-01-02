@@ -107,13 +107,13 @@ class CallSheetController
         abort_unless(Str::isUuid($dayId), 404);
         $validated = $r->validate([
             'expected_version' => ['required', 'integer', 'min:1'],
-            'expected_state_fingerprint' => ['nullable', 'string', 'size:64'],
+            'expected_state_fingerprint' => ['required', 'string', 'size:64', 'regex:/^[0-9a-f]{64}$/i'],
         ]);
 
         $rev = DB::transaction(function () use ($projectId, $dayId, $validated) {
             $project = $this->resolveProject($this->c, $projectId, true);
             Gate::authorize('view', $project);
-            Gate::authorize('perform', [$this->c->workspace, 'shooting.manage']);
+            Gate::authorize('perform', [$this->c->workspace, 'call_sheets.publish']);
             abort_if($project->archived_at !== null, 409, 'Archived projects cannot publish call sheets.');
 
             $day = ShootingDay::forWorkspace($this->c->workspace->id)
@@ -132,13 +132,11 @@ class CallSheetController
             $snapshot = $this->buildSnapshot($project, $day, $sheet);
             $contentHash = $this->fingerprint($snapshot);
 
-            if (! empty($validated['expected_state_fingerprint'])) {
-                abort_if(
-                    ! hash_equals($contentHash, $validated['expected_state_fingerprint']),
-                    409,
-                    'Call sheet schedule state changed since preview. Refresh before publishing.',
-                );
-            }
+            abort_if(
+                ! hash_equals($contentHash, strtolower($validated['expected_state_fingerprint'])),
+                409,
+                'Call sheet schedule state changed since preview. Refresh before publishing.',
+            );
 
             // Mark previously published revisions superseded without altering their snapshots
             CallSheetRevision::forWorkspace($this->c->workspace->id)
@@ -218,7 +216,7 @@ class CallSheetController
             'emergency_info' => $sheet->emergency_info,
             'general_notes' => $sheet->general_notes,
             'operational_contacts' => $sheet->operational_contacts ?? [],
-            'schedule' => $day->strips->map(fn ($st) => [
+            'schedule' => $day->strips->sortBy([['sort_order', 'asc'], ['id', 'asc']])->map(fn ($st) => [
                 'strip_type' => $st->strip_type,
                 'label' => $st->label,
                 'scene_number' => $st->scene?->scene_number,
@@ -227,7 +225,7 @@ class CallSheetController
                 'ends_at' => $st->ends_at?->toIso8601String(),
                 'estimated_duration_seconds' => $st->estimated_duration_seconds,
             ])->values()->all(),
-            'calls' => $day->callAssignments->map(fn ($ca) => [
+            'calls' => $day->callAssignments->sortBy([['call_type', 'asc'], ['display_name', 'asc'], ['id', 'asc']])->map(fn ($ca) => [
                 'call_type' => $ca->call_type,
                 'display_name' => $ca->display_name,
                 'role_label' => $ca->role_label,
@@ -242,6 +240,22 @@ class CallSheetController
      */
     private function fingerprint(array $snapshot): string
     {
-        return hash('sha256', json_encode($snapshot, JSON_THROW_ON_ERROR));
+        return hash('sha256', json_encode($this->canonicalize($snapshot), JSON_THROW_ON_ERROR));
+    }
+
+    private function canonicalize(mixed $value): mixed
+    {
+        if (! is_array($value)) {
+            return $value;
+        }
+        if (array_is_list($value)) {
+            return array_map(fn ($item) => $this->canonicalize($item), $value);
+        }
+        ksort($value);
+        foreach ($value as $k => $v) {
+            $value[$k] = $this->canonicalize($v);
+        }
+
+        return $value;
     }
 }

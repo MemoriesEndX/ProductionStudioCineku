@@ -77,13 +77,14 @@ function money(val: string | null | undefined) {
 }
 
 async function addCommitment() {
-  if (!expCat.value || !commDesc.value.trim() || !commAmount.value.trim()) return
+  const amt = String(commAmount.value ?? '').trim()
+  if (!expCat.value || !commDesc.value.trim() || !amt) return
   errorMsg.value = ''
   try {
     await financeApi.createCommitment(wsId.value, projectId.value, {
       budget_category_id: expCat.value,
       description: commDesc.value.trim(),
-      amount: commAmount.value.trim(),
+      amount: amt,
     })
     commDesc.value = ''
     commAmount.value = ''
@@ -95,14 +96,15 @@ async function addCommitment() {
 }
 
 async function addExpense() {
-  if (!expCat.value || !expDesc.value.trim() || !expAmount.value.trim()) return
+  const amt = String(expAmount.value ?? '').trim()
+  if (!expCat.value || !expDesc.value.trim() || !amt) return
   errorMsg.value = ''
   try {
     await financeApi.createExpense(wsId.value, projectId.value, {
       budget_category_id: expCat.value,
       expense_date: expDate.value,
       description: expDesc.value.trim(),
-      amount: expAmount.value.trim(),
+      amount: amt,
     })
     expDesc.value = ''
     expAmount.value = ''
@@ -140,13 +142,14 @@ async function recognizeExp(e: ExpenseItem) {
 }
 
 async function openFund() {
-  if (!fundName.value.trim() || !fundOpening.value.trim()) return
+  const opening = String(fundOpening.value ?? '').trim()
+  if (!fundName.value.trim() || !opening) return
   errorMsg.value = ''
   try {
     await financeApi.createFund(wsId.value, projectId.value, {
       name: fundName.value.trim(),
       code: fundCode.value.trim() || 'PC-MAIN',
-      opening_balance: fundOpening.value.trim(),
+      opening_balance: opening,
     })
     fundName.value = ''
     fundOpening.value = ''
@@ -190,7 +193,7 @@ async function openFund() {
           <h3 class="text-sm font-semibold text-foreground">{{ t('finance.commitments.title') }}</h3>
           <div v-if="canCommit" class="flex flex-wrap gap-2">
             <Input v-model="commDesc" placeholder="Description" aria-label="Commitment description" class="flex-1" />
-            <Input v-model="commAmount" type="number" step="0.01" placeholder="Amount" aria-label="Commitment amount" class="w-36" />
+            <Input v-model="commAmount" type="text" inputmode="decimal" placeholder="Amount" aria-label="Commitment amount" class="w-36" />
             <Button size="sm" variant="secondary" @click="addCommitment">{{ t('common.add') }}</Button>
           </div>
           <ul class="space-y-1.5 text-xs">
@@ -209,7 +212,7 @@ async function openFund() {
           <h3 class="text-sm font-semibold text-foreground">{{ t('finance.pettyCash.title') }}</h3>
           <div v-if="canPetty" class="flex flex-wrap gap-2">
             <Input v-model="fundName" placeholder="Fund name" aria-label="Petty cash fund name" class="flex-1" />
-            <Input v-model="fundOpening" type="number" step="0.01" placeholder="Opening" aria-label="Opening balance" class="w-36" />
+            <Input v-model="fundOpening" type="text" inputmode="decimal" placeholder="Opening" aria-label="Opening balance" class="w-36" />
             <Button size="sm" variant="secondary" @click="openFund">{{ t('common.add') }}</Button>
           </div>
           <ul class="space-y-1.5 text-xs">
@@ -232,7 +235,7 @@ async function openFund() {
             </select>
             <Input v-model="expDate" type="date" aria-label="Expense date" />
             <Input v-model="expDesc" placeholder="Description" aria-label="Expense description" />
-            <Input v-model="expAmount" type="number" step="0.01" placeholder="Amount" aria-label="Expense amount" />
+            <Input v-model="expAmount" type="text" inputmode="decimal" placeholder="Amount" aria-label="Expense amount" />
             <Button size="sm" variant="primary" @click="addExpense">{{ t('common.add') }}</Button>
           </div>
           <div class="overflow-x-auto">

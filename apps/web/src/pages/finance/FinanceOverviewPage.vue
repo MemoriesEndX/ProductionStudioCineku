@@ -85,15 +85,17 @@ async function createVersion() {
 }
 
 async function addLine() {
-  if (!activeDetail.value || !lineCategory.value || !lineCode.value.trim() || !lineDesc.value.trim() || !lineCost.value.trim()) return
+  const cost = String(lineCost.value ?? '').trim()
+  const qty = String(lineQty.value ?? '1').trim() || '1'
+  if (!activeDetail.value || !lineCategory.value || !lineCode.value.trim() || !lineDesc.value.trim() || !cost) return
   errorMsg.value = ''
   try {
     await financeApi.addLine(wsId.value, projectId.value, activeDetail.value.id, {
       budget_category_id: lineCategory.value,
       cost_code: lineCode.value.trim(),
       description: lineDesc.value.trim(),
-      quantity: lineQty.value.trim() || '1',
-      unit_cost: lineCost.value.trim(),
+      quantity: qty,
+      unit_cost: cost,
     })
     lineCode.value = ''
     lineDesc.value = ''
@@ -263,7 +265,7 @@ function printReport() {
                 </select>
                 <Input v-model="lineCode" placeholder="Code (CAM-01)" aria-label="Cost code" />
                 <Input v-model="lineDesc" placeholder="Description" aria-label="Line description" />
-                <Input v-model="lineCost" type="number" step="0.01" placeholder="Unit cost" aria-label="Unit cost" />
+                <Input v-model="lineCost" type="text" inputmode="decimal" placeholder="Unit cost" aria-label="Unit cost" />
                 <Button size="sm" variant="outline" @click="addLine">{{ t('common.add') }}</Button>
               </div>
 

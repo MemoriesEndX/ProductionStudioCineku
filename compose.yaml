@@ -124,7 +124,6 @@ services:
       retries: 10
   minio:
     <<: *runtime
-    profiles: [extras]
     build:
       context: .
       dockerfile: infrastructure/docker/minio.Dockerfile

@@ -22,7 +22,8 @@ const root = create('', Object.fromEntries(['POSTGRES_PASSWORD','DB_PASSWORD','E
 const domain = 'localhost:' + root.GATEWAY_PORT
 const api = create('apps/api/', {APP_URL:'http://' + domain, SANCTUM_STATEFUL_DOMAINS:domain,
   APP_KEY:'base64:'+randomBytes(32).toString('base64'), DB_PASSWORD:root.DB_PASSWORD,
-  REDIS_PASSWORD:root.REDIS_PASSWORD, REVERB_APP_KEY:secret(), REVERB_APP_SECRET:secret()})
+  REDIS_PASSWORD:root.REDIS_PASSWORD, REVERB_APP_KEY:secret(), REVERB_APP_SECRET:secret(),
+  AWS_ACCESS_KEY_ID:root.MINIO_ROOT_USER, AWS_SECRET_ACCESS_KEY:root.MINIO_ROOT_PASSWORD})
 const go = create('services/production-engine/',{PGPASSWORD:root.ENGINE_PASSWORD})
 const web = create('apps/web/',{})
 if (Object.keys(web).some(k => /PASSWORD|SECRET|TOKEN|PRIVATE|APP_KEY/i.test(k)) ||

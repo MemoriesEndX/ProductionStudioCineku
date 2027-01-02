@@ -9,6 +9,7 @@ import Badge from '@/components/ui/Badge.vue'
 import Button from '@/components/ui/Button.vue'
 import Input from '@/components/ui/Input.vue'
 import LoadingState from '@/components/common/LoadingState.vue'
+import AssetVersionPicker from '@/features/assets/components/AssetVersionPicker.vue'
 import { shootingApi } from '@/features/shooting/services/shootingApi'
 import { shootingDayVariant, takeResultLabel, takeResultVariant } from '@/features/shooting/utils/shootingHelpers'
 import { formatDurationSeconds } from '@/features/preproduction/utils/preproductionHelpers'
@@ -146,9 +147,12 @@ function printSheet() {
               <Button size="sm" variant="outline" @click="logTake(ex.id, 'hold')">HOLD</Button>
             </div>
             <div class="flex flex-wrap gap-1.5">
-              <Badge v-for="tk in ex.takes" :key="tk.id" :variant="takeResultVariant(tk.result)">
-                T{{ tk.take_number }} {{ takeResultLabel(tk.result) }} · {{ formatDurationSeconds(tk.duration_seconds) }}
-              </Badge>
+              <div v-for="tk in ex.takes" :key="tk.id" class="flex flex-wrap items-center gap-1.5">
+                <Badge :variant="takeResultVariant(tk.result)">
+                  T{{ tk.take_number }} {{ takeResultLabel(tk.result) }} · {{ formatDurationSeconds(tk.duration_seconds) }}
+                </Badge>
+                <AssetVersionPicker :workspace-id="wsId" :project-id="projectId" entity-type="take" :entity-id="tk.id" role="footage" />
+              </div>
             </div>
           </div>
         </Card>

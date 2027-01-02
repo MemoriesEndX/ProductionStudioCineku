@@ -9,6 +9,7 @@ import Badge from '@/components/ui/Badge.vue'
 import Button from '@/components/ui/Button.vue'
 import Input from '@/components/ui/Input.vue'
 import LoadingState from '@/components/common/LoadingState.vue'
+import AssetVersionPicker from '@/features/assets/components/AssetVersionPicker.vue'
 import {
   postproductionApi,
   type PostProductionProgress,
@@ -155,6 +156,7 @@ async function submitV1(item: PostWorkItem) {
                 <Button v-if="canSubmit && item.status !== 'completed'" size="sm" variant="outline" @click="submitV1(item)">
                   {{ t('postprod.actions.submitVersion') }}
                 </Button>
+                <AssetVersionPicker :workspace-id="wsId" :project-id="projectId" entity-type="postproduction_work_item" :entity-id="item.id" role="source" />
               </div>
             </li>
           </ul>

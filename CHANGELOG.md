@@ -1,5 +1,17 @@
 # Changelog
 
+## Phase 13 — Digital Asset Management, Secure Object Storage & Media Library (2027-01-02)
+
+- Added forward migration `2027_01_11_000001_phase13_digital_assets.php` (13 tables, `cineku_studio` catalog: 116 tables, 1,501 columns, 330 indexes, 361 FKs, 292 CHECKs, 122 UNIQUEs).
+- Enabled MinIO as a default Compose service with private bucket `cineku` (anonymous `403`) proxied cleanly through Nginx `location ^~ /cineku/` preserving AWS SigV4 host/path signatures.
+- Added 5 new permissions (`assets.upload`, `assets.download`, `assets.archive`, `assets.purge`, `storage.quotas.manage`) bringing total to 55 while preserving customized workspace roles.
+- Implemented `AssetPolicyService`, `AssetStorageService`, `StorageQuotaService`, `AssetUploadService`, `AssetReconciliationService`, and 4 controllers (`AssetFolderController`, `AssetController`, `AssetUploadController`, `AssetAccessController`).
+- Added single-part and multipart real MinIO uploads, streaming SHA-256 verification, honest `scan_status: not_scanned`, BIGINT quota accounting (binary IEC), protected-reference purge guard, Range streaming preview, and dry-run reconciliation.
+- Made `PostProductionController::overview()` strictly read-only when unprovisioned (Checkpoint 0 fix).
+- Added Vue 3 lazy-loaded pages (`AssetLibraryPage`, `AssetDetailPage`, `StorageSettingsPage`), Vitest unit tests (`20 files / 56 tests`), `DigitalAssetTest`, `DigitalAssetConcurrencyTest` (`DAM01`–`DAM16`, 59 total scenarios), and `phase13-digital-assets.spec.ts` wired into `scripts/auth-browser.sh`.
+- Documented architecture, quota rules, security limitations, and backup/restore in `docs/assets/README.md`.
+
+
 ## Fase 12 — belum dirilis
 
 - Mengimplementasikan modul **Post-Production Management, Version Review, Approval & Deliverables** multi-tenant (`feat/phase-12-post-production-management`):

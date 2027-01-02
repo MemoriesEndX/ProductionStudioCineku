@@ -7,6 +7,51 @@ Relasi tokenable Sanctum dan sessions.user_id bersifat logis. Identitas agregat 
 - `account_events` → `users` melalui `FOREIGN KEY (user_id) REFERENCES users(id)`
 - `activity_logs` → `workspace_members` melalui `FOREIGN KEY (workspace_id, actor_id) REFERENCES workspace_members(workspace_id, user_id)`
 - `activity_logs` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `asset_folders` → `users` melalui `FOREIGN KEY (archived_by) REFERENCES users(id)`
+- `asset_folders` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
+- `asset_folders` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `asset_folders` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
+- `asset_folders` → `asset_folders` melalui `FOREIGN KEY (workspace_id, project_id, parent_id) REFERENCES asset_folders(workspace_id, project_id, id)`
+- `asset_lifecycle_histories` → `users` melalui `FOREIGN KEY (actor_id) REFERENCES users(id)`
+- `asset_lifecycle_histories` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `asset_lifecycle_histories` → `assets` melalui `FOREIGN KEY (workspace_id, project_id, asset_id) REFERENCES assets(workspace_id, project_id, id)`
+- `asset_links` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
+- `asset_links` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `asset_links` → `assets` melalui `FOREIGN KEY (workspace_id, project_id, asset_id) REFERENCES assets(workspace_id, project_id, id)`
+- `asset_links` → `asset_versions` melalui `FOREIGN KEY (workspace_id, project_id, asset_version_id) REFERENCES asset_versions(workspace_id, project_id, id)`
+- `asset_links` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
+- `asset_objects` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `asset_objects` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
+- `asset_purge_requests` → `users` melalui `FOREIGN KEY (requested_by) REFERENCES users(id)`
+- `asset_purge_requests` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `asset_purge_requests` → `assets` melalui `FOREIGN KEY (workspace_id, project_id, asset_id) REFERENCES assets(workspace_id, project_id, id)`
+- `asset_purge_requests` → `asset_objects` melalui `FOREIGN KEY (workspace_id, project_id, object_id) REFERENCES asset_objects(workspace_id, project_id, id)`
+- `asset_tag_assignments` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `asset_tag_assignments` → `assets` melalui `FOREIGN KEY (workspace_id, project_id, asset_id) REFERENCES assets(workspace_id, project_id, id)`
+- `asset_tag_assignments` → `asset_tags` melalui `FOREIGN KEY (workspace_id, project_id, tag_id) REFERENCES asset_tags(workspace_id, project_id, id)`
+- `asset_tags` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `asset_tags` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
+- `asset_upload_parts` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `asset_upload_parts` → `asset_upload_sessions` melalui `FOREIGN KEY (workspace_id, project_id, session_id) REFERENCES asset_upload_sessions(workspace_id, project_id, id)`
+- `asset_upload_sessions` → `users` melalui `FOREIGN KEY (actor_id) REFERENCES users(id)`
+- `asset_upload_sessions` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `asset_upload_sessions` → `assets` melalui `FOREIGN KEY (workspace_id, project_id, asset_id) REFERENCES assets(workspace_id, project_id, id)`
+- `asset_upload_sessions` → `asset_versions` melalui `FOREIGN KEY (workspace_id, project_id, asset_version_id) REFERENCES asset_versions(workspace_id, project_id, id)`
+- `asset_upload_sessions` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
+- `asset_upload_sessions` → `asset_folders` melalui `FOREIGN KEY (workspace_id, project_id, folder_id) REFERENCES asset_folders(workspace_id, project_id, id)`
+- `asset_upload_sessions` → `asset_objects` melalui `FOREIGN KEY (workspace_id, project_id, object_id) REFERENCES asset_objects(workspace_id, project_id, id)`
+- `asset_versions` → `users` melalui `FOREIGN KEY (uploaded_by) REFERENCES users(id)`
+- `asset_versions` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `asset_versions` → `assets` melalui `FOREIGN KEY (workspace_id, project_id, asset_id) REFERENCES assets(workspace_id, project_id, id)`
+- `asset_versions` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
+- `asset_versions` → `asset_objects` melalui `FOREIGN KEY (workspace_id, project_id, object_id) REFERENCES asset_objects(workspace_id, project_id, id)`
+- `assets` → `users` melalui `FOREIGN KEY (archived_by) REFERENCES users(id)`
+- `assets` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
+- `assets` → `asset_versions` melalui `FOREIGN KEY (workspace_id, project_id, current_version_id) REFERENCES asset_versions(workspace_id, project_id, id)`
+- `assets` → `users` melalui `FOREIGN KEY (trashed_by) REFERENCES users(id)`
+- `assets` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `assets` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
+- `assets` → `asset_folders` melalui `FOREIGN KEY (workspace_id, project_id, folder_id) REFERENCES asset_folders(workspace_id, project_id, id)`
 - `audit_logs` → `workspace_members` melalui `FOREIGN KEY (workspace_id, actor_id) REFERENCES workspace_members(workspace_id, user_id)`
 - `audit_logs` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `breakdown_categories` → `departments` melalui `FOREIGN KEY (department_id) REFERENCES departments(id)`
@@ -252,6 +297,8 @@ Relasi tokenable Sanctum dan sessions.user_id bersifat logis. Identitas agregat 
 - `shots` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
 - `shots` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `shots` → `scenes` melalui `FOREIGN KEY (workspace_id, project_id, scene_id) REFERENCES scenes(workspace_id, project_id, id)`
+- `storage_reservations` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `storage_reservations` → `asset_upload_sessions` melalui `FOREIGN KEY (workspace_id, project_id, session_id) REFERENCES asset_upload_sessions(workspace_id, project_id, id)`
 - `takes` → `users` melalui `FOREIGN KEY (archived_by) REFERENCES users(id)`
 - `takes` → `users` melalui `FOREIGN KEY (recorded_by) REFERENCES users(id)`
 - `takes` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
@@ -314,6 +361,8 @@ Relasi tokenable Sanctum dan sessions.user_id bersifat logis. Identitas agregat 
 - `workspace_members` → `users` melalui `FOREIGN KEY (user_id) REFERENCES users(id)`
 - `workspace_members` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `workspace_settings` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `workspace_storage_quotas` → `users` melalui `FOREIGN KEY (updated_by) REFERENCES users(id)`
+- `workspace_storage_quotas` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `workspaces` → `workspace_members` melalui `FOREIGN KEY (id, owner_id, owner_active) REFERENCES workspace_members(workspace_id, user_id, is_active) DEFERRABLE INITIALLY DEFERRED`
 - `workspaces` → `users` melalui `FOREIGN KEY (owner_id) REFERENCES users(id)`
 

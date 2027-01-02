@@ -32,7 +32,20 @@ class PostProductionController
         Gate::authorize('view', $project);
         Gate::authorize('perform', [$this->c->workspace, 'postproduction.view']);
 
-        $this->pp->ensurePipeline($this->c->workspace->id, $project);
+        if (! PostProductionPipeline::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->exists()) {
+            return response()->json(['data' => [
+                'provisioned' => false,
+                'handoff_count' => 0,
+                'work_item_count' => 0,
+                'completed_work_items' => 0,
+                'work_item_progress_pct' => '0.00',
+                'deliverable_count' => 0,
+                'accepted_deliverables' => 0,
+                'deliverable_progress_pct' => '0.00',
+                'overall_progress_pct' => '0.00',
+                'formula' => '0.4 * work_item_pct + 0.6 * deliverable_pct',
+            ]]);
+        }
 
         return response()->json(['data' => $this->pp->progress($this->c->workspace->id, $project)]);
     }

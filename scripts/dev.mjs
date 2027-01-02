@@ -27,7 +27,7 @@ const go = (cmd, live = false) => docker('run', '--rm',
   'golang:1.26-alpine','sh','-ec',cmd)
 
 function migrate() {
-  compose('up','-d','--wait','postgres','redis')
+  compose('up','-d','--wait','postgres','redis','minio')
   run('api','php','artisan','migrate','--no-interaction')
 }
 function api() {

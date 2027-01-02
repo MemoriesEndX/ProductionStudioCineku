@@ -41,6 +41,8 @@ const scriptBreakdownPage = () => import('@/pages/preproduction/ScriptBreakdownP
 const shotListPage = () => import('@/pages/preproduction/ShotListPage.vue')
 const shootingOverviewPage = () => import('@/pages/shooting/ShootingOverviewPage.vue')
 const shootingDayDetailPage = () => import('@/pages/shooting/ShootingDayDetailPage.vue')
+const financeOverviewPage = () => import('@/pages/finance/FinanceOverviewPage.vue')
+const financeExpensesPage = () => import('@/pages/finance/ExpensesPage.vue')
 
 const devRoutes = import.meta.env.DEV
   ? [
@@ -101,6 +103,8 @@ const router = createRouter({
     { path: '/w/:workspace/projects/:project/shots', component: shotListPage },
     { path: '/w/:workspace/projects/:project/shooting', component: shootingOverviewPage },
     { path: '/w/:workspace/projects/:project/shooting/days/:day', component: shootingDayDetailPage },
+    { path: '/w/:workspace/projects/:project/finance', component: financeOverviewPage },
+    { path: '/w/:workspace/projects/:project/finance/expenses', component: financeExpensesPage },
     { path: '/w/:workspace/calendar', component: productionCalendarPage },
     { path: '/w/:workspace/settings/working-calendars', component: workingCalendarsPage },
     { path: '/w/:workspace/my-tasks', component: myTasksPage },
@@ -176,6 +180,8 @@ router.beforeEach(async (to) => {
       if (!studio.current?.permissions.includes('projects.view') || !studio.current?.permissions.includes('scripts.view')) return '/403'
     } else if (to.path.includes('/projects/') && to.path.includes('/shooting')) {
       if (!studio.current?.permissions.includes('projects.view') || !studio.current?.permissions.includes('shooting.view')) return '/403'
+    } else if (to.path.includes('/projects/') && to.path.includes('/finance')) {
+      if (!studio.current?.permissions.includes('projects.view') || !studio.current?.permissions.includes('budgets.view')) return '/403'
     } else if (to.path.endsWith('/my-tasks')) {
       if (!studio.current?.permissions.includes('tasks.view')) return '/403'
     } else if (to.path.includes('/projects')) {

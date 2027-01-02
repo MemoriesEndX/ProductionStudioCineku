@@ -17,8 +17,8 @@ CONSTRAINT account_events_user_id_fkey FOREIGN KEY (user_id) REFERENCES users(id
 ```sql
 CONSTRAINT activity_logs_action_check CHECK ((action = ANY (ARRAY['created'::text, 'updated'::text, 'deleted'::text, 'restored'::text, 'assigned'::text, 'revoked'::text])))
 CONSTRAINT activity_logs_entity_id_check CHECK ((entity_id ~ '^([0-9]{1,19}|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})$'::text))
-CONSTRAINT activity_logs_entity_type_check CHECK ((entity_type = ANY (ARRAY['workspace'::text, 'project'::text, 'member'::text, 'role'::text, 'invitation'::text, 'milestone'::text, 'user'::text, 'phase'::text, 'tag'::text, 'crew'::text, 'department'::text, 'position'::text, 'assignment'::text, 'availability'::text, 'rate'::text, 'contract'::text, 'task'::text, 'workflow'::text, 'comment'::text, 'label'::text, 'schedule'::text, 'calendar'::text, 'baseline'::text, 'screenplay'::text, 'scene'::text, 'character'::text, 'location'::text, 'breakdown'::text, 'shot'::text, 'shooting_unit'::text, 'shooting_day'::text, 'shooting_strip'::text, 'call_sheet'::text, 'shot_execution'::text, 'take'::text, 'continuity_note'::text, 'production_issue'::text, 'production_report'::text])))
-CONSTRAINT activity_logs_event_name_check CHECK ((event_name = ANY (ARRAY['workspace.created'::text, 'workspace.updated'::text, 'ownership.transferred'::text, 'invitation.created'::text, 'invitation.resent'::text, 'invitation.revoked'::text, 'invitation.accepted'::text, 'membership.updated'::text, 'membership.removed'::text, 'roles.assigned'::text, 'project.created'::text, 'project.updated'::text, 'project.status_changed'::text, 'project.lifecycle_changed'::text, 'project.archived'::text, 'project.restored'::text, 'project.settings_updated'::text, 'project.member_assigned'::text, 'project.member_updated'::text, 'project.member_removed'::text, 'phase.created'::text, 'phase.updated'::text, 'phase.reordered'::text, 'phase.deleted'::text, 'milestone.created'::text, 'milestone.updated'::text, 'milestone.completed'::text, 'milestone.reopened'::text, 'milestone.deleted'::text, 'project.tags_updated'::text, 'crew.created'::text, 'crew.updated'::text, 'crew.archived'::text, 'crew.restored'::text, 'crew.linked'::text, 'department.created'::text, 'department.updated'::text, 'department.archived'::text, 'department.restored'::text, 'position.created'::text, 'position.updated'::text, 'position.archived'::text, 'position.restored'::text, 'assignment.created'::text, 'assignment.updated'::text, 'assignment.status_changed'::text, 'assignment.cancelled'::text, 'department.leadership_changed'::text, 'availability.created'::text, 'availability.updated'::text, 'availability.deleted'::text, 'availability.conflict_overridden'::text, 'rate.created'::text, 'rate.updated'::text, 'rate.archived'::text, 'contract.created'::text, 'contract.updated'::text, 'task.created'::text, 'task.updated'::text, 'task.moved'::text, 'task.status_changed'::text, 'task.assigned'::text, 'task.unassigned'::text, 'task.archived'::text, 'task.restored'::text, 'task.dependency_added'::text, 'task.dependency_removed'::text, 'task.dependency_overridden'::text, 'workflow.status_created'::text, 'workflow.status_updated'::text, 'workflow.reordered'::text, 'workflow.status_archived'::text, 'workflow.status_restored'::text, 'comment.created'::text, 'comment.updated'::text, 'comment.deleted'::text, 'schedule.settings_updated'::text, 'schedule.applied'::text, 'calendar.created'::text, 'calendar.updated'::text, 'calendar.archived'::text, 'calendar.event_created'::text, 'calendar.event_updated'::text, 'calendar.event_archived'::text, 'baseline.created'::text, 'baseline.archived'::text, 'screenplay.created'::text, 'screenplay.updated'::text, 'screenplay.archived'::text, 'screenplay.revision_created'::text, 'screenplay.revision_published'::text, 'screenplay.import_applied'::text, 'scene.created'::text, 'scene.updated'::text, 'scene.reordered'::text, 'scene.archived'::text, 'character.created'::text, 'character.updated'::text, 'character.archived'::text, 'location.created'::text, 'location.updated'::text, 'location.archived'::text, 'breakdown.category_created'::text, 'breakdown.element_created'::text, 'breakdown.element_updated'::text, 'breakdown.updated'::text, 'shot.created'::text, 'shot.updated'::text, 'shot.status_changed'::text, 'shot.approved'::text, 'shot.reordered'::text, 'shot.archived'::text, 'shooting_unit.created'::text, 'shooting_unit.archived'::text, 'shooting_day.created'::text, 'shooting_day.updated'::text, 'shooting_day.status_changed'::text, 'shooting_day.wrapped'::text, 'shooting_strip.created'::text, 'shooting_strip.reordered'::text, 'call_sheet.created'::text, 'call_sheet.updated'::text, 'call_sheet.published'::text, 'shot_execution.created'::text, 'shot_execution.updated'::text, 'take.created'::text, 'take.updated'::text, 'take.selected'::text, 'continuity_note.created'::text, 'production_issue.created'::text, 'production_issue.resolved'::text, 'production_report.finalized'::text])))
+CONSTRAINT activity_logs_entity_type_check CHECK ((entity_type = ANY (ARRAY['workspace'::text, 'project'::text, 'member'::text, 'role'::text, 'invitation'::text, 'milestone'::text, 'user'::text, 'phase'::text, 'tag'::text, 'crew'::text, 'department'::text, 'position'::text, 'assignment'::text, 'availability'::text, 'rate'::text, 'contract'::text, 'task'::text, 'workflow'::text, 'comment'::text, 'label'::text, 'schedule'::text, 'calendar'::text, 'baseline'::text, 'screenplay'::text, 'scene'::text, 'character'::text, 'location'::text, 'breakdown'::text, 'shot'::text, 'shooting_unit'::text, 'shooting_day'::text, 'shooting_strip'::text, 'call_sheet'::text, 'shot_execution'::text, 'take'::text, 'continuity_note'::text, 'production_issue'::text, 'production_report'::text, 'budget'::text, 'budget_version'::text, 'budget_line'::text, 'commitment'::text, 'cost_commitment'::text, 'expense'::text, 'expense_reversal'::text, 'petty_cash'::text, 'finance'::text])))
+CONSTRAINT activity_logs_event_name_check CHECK ((event_name = ANY (ARRAY['workspace.created'::text, 'workspace.updated'::text, 'ownership.transferred'::text, 'invitation.created'::text, 'invitation.resent'::text, 'invitation.revoked'::text, 'invitation.accepted'::text, 'membership.updated'::text, 'membership.removed'::text, 'roles.assigned'::text, 'project.created'::text, 'project.updated'::text, 'project.status_changed'::text, 'project.lifecycle_changed'::text, 'project.archived'::text, 'project.restored'::text, 'project.settings_updated'::text, 'project.member_assigned'::text, 'project.member_updated'::text, 'project.member_removed'::text, 'phase.created'::text, 'phase.updated'::text, 'phase.reordered'::text, 'phase.deleted'::text, 'milestone.created'::text, 'milestone.updated'::text, 'milestone.completed'::text, 'milestone.reopened'::text, 'milestone.deleted'::text, 'project.tags_updated'::text, 'crew.created'::text, 'crew.updated'::text, 'crew.archived'::text, 'crew.restored'::text, 'crew.linked'::text, 'department.created'::text, 'department.updated'::text, 'department.archived'::text, 'department.restored'::text, 'position.created'::text, 'position.updated'::text, 'position.archived'::text, 'position.restored'::text, 'assignment.created'::text, 'assignment.updated'::text, 'assignment.status_changed'::text, 'assignment.cancelled'::text, 'department.leadership_changed'::text, 'availability.created'::text, 'availability.updated'::text, 'availability.deleted'::text, 'availability.conflict_overridden'::text, 'rate.created'::text, 'rate.updated'::text, 'rate.archived'::text, 'contract.created'::text, 'contract.updated'::text, 'task.created'::text, 'task.updated'::text, 'task.moved'::text, 'task.status_changed'::text, 'task.assigned'::text, 'task.unassigned'::text, 'task.archived'::text, 'task.restored'::text, 'task.dependency_added'::text, 'task.dependency_removed'::text, 'task.dependency_overridden'::text, 'workflow.status_created'::text, 'workflow.status_updated'::text, 'workflow.reordered'::text, 'workflow.status_archived'::text, 'workflow.status_restored'::text, 'comment.created'::text, 'comment.updated'::text, 'comment.deleted'::text, 'schedule.settings_updated'::text, 'schedule.applied'::text, 'calendar.created'::text, 'calendar.updated'::text, 'calendar.archived'::text, 'calendar.event_created'::text, 'calendar.event_updated'::text, 'calendar.event_archived'::text, 'baseline.created'::text, 'baseline.archived'::text, 'screenplay.created'::text, 'screenplay.updated'::text, 'screenplay.archived'::text, 'screenplay.revision_created'::text, 'screenplay.revision_published'::text, 'screenplay.import_applied'::text, 'scene.created'::text, 'scene.updated'::text, 'scene.reordered'::text, 'scene.archived'::text, 'character.created'::text, 'character.updated'::text, 'character.archived'::text, 'location.created'::text, 'location.updated'::text, 'location.archived'::text, 'breakdown.category_created'::text, 'breakdown.element_created'::text, 'breakdown.element_updated'::text, 'breakdown.updated'::text, 'shot.created'::text, 'shot.updated'::text, 'shot.status_changed'::text, 'shot.approved'::text, 'shot.reordered'::text, 'shot.archived'::text, 'shooting_unit.created'::text, 'shooting_unit.updated'::text, 'shooting_unit.archived'::text, 'shooting_day.created'::text, 'shooting_day.updated'::text, 'shooting_day.status_changed'::text, 'shooting_day.wrapped'::text, 'shooting_day.archived'::text, 'shooting_strip.created'::text, 'shooting_strip.reordered'::text, 'shooting_strip.deleted'::text, 'call_sheet.created'::text, 'call_sheet.updated'::text, 'call_sheet.published'::text, 'shot_execution.created'::text, 'shot_execution.updated'::text, 'take.created'::text, 'take.updated'::text, 'take.selected'::text, 'continuity_note.created'::text, 'production_issue.created'::text, 'production_issue.updated'::text, 'production_report.finalized'::text, 'budget.created'::text, 'budget.version_created'::text, 'budget.line_updated'::text, 'budget.submitted'::text, 'budget.approved'::text, 'budget.rejected'::text, 'budget.amended'::text, 'commitment.created'::text, 'commitment.consumed'::text, 'commitment.released'::text, 'commitment.cancelled'::text, 'expense.created'::text, 'expense.updated'::text, 'expense.submitted'::text, 'expense.approved'::text, 'expense.rejected'::text, 'expense.returned'::text, 'expense.recognized'::text, 'expense.cancelled'::text, 'expense.reversed'::text, 'petty_cash.created'::text, 'petty_cash.transaction_recorded'::text, 'petty_cash.reconciled'::text, 'petty_cash.closed'::text, 'finance.budget_override'::text])))
 CONSTRAINT activity_logs_metadata_check CHECK (((jsonb_typeof(metadata) = 'object'::text) AND ((metadata - ARRAY['status'::text, 'lifecycle_stage'::text, 'reason'::text, 'count'::text, 'entity_title'::text]) = '{}'::jsonb) AND ((NOT (metadata ? 'status'::text)) OR ((metadata ->> 'status'::text) = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text, 'suspended'::text, 'pending'::text, 'revoked'::text, 'accepted'::text, 'expired'::text, 'left'::text, 'in_progress'::text, 'skipped'::text, 'proposed'::text, 'contacted'::text, 'pending_confirmation'::text, 'confirmed'::text, 'declined'::text, 'available'::text, 'tentative'::text, 'unavailable'::text, 'sent'::text, 'under_review'::text, 'signed'::text, 'terminated'::text])))))
 CONSTRAINT activity_logs_new_values_check CHECK (((jsonb_typeof(new_values) = 'object'::text) AND ((new_values - ARRAY['status'::text, 'lifecycle_stage'::text, 'title'::text, 'visibility'::text, 'responsibility'::text]) = '{}'::jsonb) AND ((NOT (new_values ? 'status'::text)) OR ((new_values ->> 'status'::text) = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text, 'suspended'::text, 'pending'::text, 'revoked'::text, 'accepted'::text, 'expired'::text, 'left'::text, 'in_progress'::text, 'skipped'::text, 'proposed'::text, 'contacted'::text, 'pending_confirmation'::text, 'confirmed'::text, 'declined'::text, 'available'::text, 'tentative'::text, 'unavailable'::text, 'sent'::text, 'under_review'::text, 'signed'::text, 'terminated'::text])))))
 CONSTRAINT activity_logs_pkey PRIMARY KEY (id)
@@ -32,8 +32,8 @@ CONSTRAINT activity_logs_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES
 ```sql
 CONSTRAINT audit_logs_action_check CHECK ((action = ANY (ARRAY['created'::text, 'updated'::text, 'deleted'::text, 'restored'::text, 'assigned'::text, 'revoked'::text])))
 CONSTRAINT audit_logs_entity_id_check CHECK ((entity_id ~ '^([0-9]{1,19}|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})$'::text))
-CONSTRAINT audit_logs_entity_type_check CHECK ((entity_type = ANY (ARRAY['workspace'::text, 'project'::text, 'member'::text, 'role'::text, 'invitation'::text, 'milestone'::text, 'user'::text, 'phase'::text, 'tag'::text, 'crew'::text, 'department'::text, 'position'::text, 'assignment'::text, 'availability'::text, 'rate'::text, 'contract'::text, 'task'::text, 'workflow'::text, 'comment'::text, 'label'::text, 'schedule'::text, 'calendar'::text, 'baseline'::text, 'screenplay'::text, 'scene'::text, 'character'::text, 'location'::text, 'breakdown'::text, 'shot'::text, 'shooting_unit'::text, 'shooting_day'::text, 'shooting_strip'::text, 'call_sheet'::text, 'shot_execution'::text, 'take'::text, 'continuity_note'::text, 'production_issue'::text, 'production_report'::text])))
-CONSTRAINT audit_logs_event_name_check CHECK ((event_name = ANY (ARRAY['workspace.created'::text, 'workspace.updated'::text, 'ownership.transferred'::text, 'invitation.created'::text, 'invitation.resent'::text, 'invitation.revoked'::text, 'invitation.accepted'::text, 'membership.updated'::text, 'membership.removed'::text, 'roles.assigned'::text, 'project.created'::text, 'project.updated'::text, 'project.status_changed'::text, 'project.lifecycle_changed'::text, 'project.archived'::text, 'project.restored'::text, 'project.settings_updated'::text, 'project.member_assigned'::text, 'project.member_updated'::text, 'project.member_removed'::text, 'phase.created'::text, 'phase.updated'::text, 'phase.reordered'::text, 'phase.deleted'::text, 'milestone.created'::text, 'milestone.updated'::text, 'milestone.completed'::text, 'milestone.reopened'::text, 'milestone.deleted'::text, 'project.tags_updated'::text, 'crew.created'::text, 'crew.updated'::text, 'crew.archived'::text, 'crew.restored'::text, 'crew.linked'::text, 'department.created'::text, 'department.updated'::text, 'department.archived'::text, 'department.restored'::text, 'position.created'::text, 'position.updated'::text, 'position.archived'::text, 'position.restored'::text, 'assignment.created'::text, 'assignment.updated'::text, 'assignment.status_changed'::text, 'assignment.cancelled'::text, 'department.leadership_changed'::text, 'availability.created'::text, 'availability.updated'::text, 'availability.deleted'::text, 'availability.conflict_overridden'::text, 'rate.created'::text, 'rate.updated'::text, 'rate.archived'::text, 'contract.created'::text, 'contract.updated'::text, 'task.created'::text, 'task.updated'::text, 'task.moved'::text, 'task.status_changed'::text, 'task.assigned'::text, 'task.unassigned'::text, 'task.archived'::text, 'task.restored'::text, 'task.dependency_added'::text, 'task.dependency_removed'::text, 'task.dependency_overridden'::text, 'workflow.status_created'::text, 'workflow.status_updated'::text, 'workflow.reordered'::text, 'workflow.status_archived'::text, 'workflow.status_restored'::text, 'comment.created'::text, 'comment.updated'::text, 'comment.deleted'::text, 'schedule.settings_updated'::text, 'schedule.applied'::text, 'calendar.created'::text, 'calendar.updated'::text, 'calendar.archived'::text, 'calendar.event_created'::text, 'calendar.event_updated'::text, 'calendar.event_archived'::text, 'baseline.created'::text, 'baseline.archived'::text, 'screenplay.created'::text, 'screenplay.updated'::text, 'screenplay.archived'::text, 'screenplay.revision_created'::text, 'screenplay.revision_published'::text, 'screenplay.import_applied'::text, 'scene.created'::text, 'scene.updated'::text, 'scene.reordered'::text, 'scene.archived'::text, 'character.created'::text, 'character.updated'::text, 'character.archived'::text, 'location.created'::text, 'location.updated'::text, 'location.archived'::text, 'breakdown.category_created'::text, 'breakdown.element_created'::text, 'breakdown.element_updated'::text, 'breakdown.updated'::text, 'shot.created'::text, 'shot.updated'::text, 'shot.status_changed'::text, 'shot.approved'::text, 'shot.reordered'::text, 'shot.archived'::text, 'shooting_unit.created'::text, 'shooting_unit.archived'::text, 'shooting_day.created'::text, 'shooting_day.updated'::text, 'shooting_day.status_changed'::text, 'shooting_day.wrapped'::text, 'shooting_strip.created'::text, 'shooting_strip.reordered'::text, 'call_sheet.created'::text, 'call_sheet.updated'::text, 'call_sheet.published'::text, 'shot_execution.created'::text, 'shot_execution.updated'::text, 'take.created'::text, 'take.updated'::text, 'take.selected'::text, 'continuity_note.created'::text, 'production_issue.created'::text, 'production_issue.resolved'::text, 'production_report.finalized'::text])))
+CONSTRAINT audit_logs_entity_type_check CHECK ((entity_type = ANY (ARRAY['workspace'::text, 'project'::text, 'member'::text, 'role'::text, 'invitation'::text, 'milestone'::text, 'user'::text, 'phase'::text, 'tag'::text, 'crew'::text, 'department'::text, 'position'::text, 'assignment'::text, 'availability'::text, 'rate'::text, 'contract'::text, 'task'::text, 'workflow'::text, 'comment'::text, 'label'::text, 'schedule'::text, 'calendar'::text, 'baseline'::text, 'screenplay'::text, 'scene'::text, 'character'::text, 'location'::text, 'breakdown'::text, 'shot'::text, 'shooting_unit'::text, 'shooting_day'::text, 'shooting_strip'::text, 'call_sheet'::text, 'shot_execution'::text, 'take'::text, 'continuity_note'::text, 'production_issue'::text, 'production_report'::text, 'budget'::text, 'budget_version'::text, 'budget_line'::text, 'commitment'::text, 'cost_commitment'::text, 'expense'::text, 'expense_reversal'::text, 'petty_cash'::text, 'finance'::text])))
+CONSTRAINT audit_logs_event_name_check CHECK ((event_name = ANY (ARRAY['workspace.created'::text, 'workspace.updated'::text, 'ownership.transferred'::text, 'invitation.created'::text, 'invitation.resent'::text, 'invitation.revoked'::text, 'invitation.accepted'::text, 'membership.updated'::text, 'membership.removed'::text, 'roles.assigned'::text, 'project.created'::text, 'project.updated'::text, 'project.status_changed'::text, 'project.lifecycle_changed'::text, 'project.archived'::text, 'project.restored'::text, 'project.settings_updated'::text, 'project.member_assigned'::text, 'project.member_updated'::text, 'project.member_removed'::text, 'phase.created'::text, 'phase.updated'::text, 'phase.reordered'::text, 'phase.deleted'::text, 'milestone.created'::text, 'milestone.updated'::text, 'milestone.completed'::text, 'milestone.reopened'::text, 'milestone.deleted'::text, 'project.tags_updated'::text, 'crew.created'::text, 'crew.updated'::text, 'crew.archived'::text, 'crew.restored'::text, 'crew.linked'::text, 'department.created'::text, 'department.updated'::text, 'department.archived'::text, 'department.restored'::text, 'position.created'::text, 'position.updated'::text, 'position.archived'::text, 'position.restored'::text, 'assignment.created'::text, 'assignment.updated'::text, 'assignment.status_changed'::text, 'assignment.cancelled'::text, 'department.leadership_changed'::text, 'availability.created'::text, 'availability.updated'::text, 'availability.deleted'::text, 'availability.conflict_overridden'::text, 'rate.created'::text, 'rate.updated'::text, 'rate.archived'::text, 'contract.created'::text, 'contract.updated'::text, 'task.created'::text, 'task.updated'::text, 'task.moved'::text, 'task.status_changed'::text, 'task.assigned'::text, 'task.unassigned'::text, 'task.archived'::text, 'task.restored'::text, 'task.dependency_added'::text, 'task.dependency_removed'::text, 'task.dependency_overridden'::text, 'workflow.status_created'::text, 'workflow.status_updated'::text, 'workflow.reordered'::text, 'workflow.status_archived'::text, 'workflow.status_restored'::text, 'comment.created'::text, 'comment.updated'::text, 'comment.deleted'::text, 'schedule.settings_updated'::text, 'schedule.applied'::text, 'calendar.created'::text, 'calendar.updated'::text, 'calendar.archived'::text, 'calendar.event_created'::text, 'calendar.event_updated'::text, 'calendar.event_archived'::text, 'baseline.created'::text, 'baseline.archived'::text, 'screenplay.created'::text, 'screenplay.updated'::text, 'screenplay.archived'::text, 'screenplay.revision_created'::text, 'screenplay.revision_published'::text, 'screenplay.import_applied'::text, 'scene.created'::text, 'scene.updated'::text, 'scene.reordered'::text, 'scene.archived'::text, 'character.created'::text, 'character.updated'::text, 'character.archived'::text, 'location.created'::text, 'location.updated'::text, 'location.archived'::text, 'breakdown.category_created'::text, 'breakdown.element_created'::text, 'breakdown.element_updated'::text, 'breakdown.updated'::text, 'shot.created'::text, 'shot.updated'::text, 'shot.status_changed'::text, 'shot.approved'::text, 'shot.reordered'::text, 'shot.archived'::text, 'shooting_unit.created'::text, 'shooting_unit.updated'::text, 'shooting_unit.archived'::text, 'shooting_day.created'::text, 'shooting_day.updated'::text, 'shooting_day.status_changed'::text, 'shooting_day.wrapped'::text, 'shooting_day.archived'::text, 'shooting_strip.created'::text, 'shooting_strip.reordered'::text, 'shooting_strip.deleted'::text, 'call_sheet.created'::text, 'call_sheet.updated'::text, 'call_sheet.published'::text, 'shot_execution.created'::text, 'shot_execution.updated'::text, 'take.created'::text, 'take.updated'::text, 'take.selected'::text, 'continuity_note.created'::text, 'production_issue.created'::text, 'production_issue.updated'::text, 'production_report.finalized'::text, 'budget.created'::text, 'budget.version_created'::text, 'budget.line_updated'::text, 'budget.submitted'::text, 'budget.approved'::text, 'budget.rejected'::text, 'budget.amended'::text, 'commitment.created'::text, 'commitment.consumed'::text, 'commitment.released'::text, 'commitment.cancelled'::text, 'expense.created'::text, 'expense.updated'::text, 'expense.submitted'::text, 'expense.approved'::text, 'expense.rejected'::text, 'expense.returned'::text, 'expense.recognized'::text, 'expense.cancelled'::text, 'expense.reversed'::text, 'petty_cash.created'::text, 'petty_cash.transaction_recorded'::text, 'petty_cash.reconciled'::text, 'petty_cash.closed'::text, 'finance.budget_override'::text])))
 CONSTRAINT audit_logs_metadata_check CHECK (((jsonb_typeof(metadata) = 'object'::text) AND ((metadata - ARRAY['status'::text, 'lifecycle_stage'::text, 'reason'::text, 'count'::text, 'entity_title'::text]) = '{}'::jsonb) AND ((NOT (metadata ? 'status'::text)) OR ((metadata ->> 'status'::text) = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text, 'suspended'::text, 'pending'::text, 'revoked'::text, 'accepted'::text, 'expired'::text, 'left'::text, 'in_progress'::text, 'skipped'::text, 'proposed'::text, 'contacted'::text, 'pending_confirmation'::text, 'confirmed'::text, 'declined'::text, 'available'::text, 'tentative'::text, 'unavailable'::text, 'sent'::text, 'under_review'::text, 'signed'::text, 'terminated'::text])))))
 CONSTRAINT audit_logs_new_values_check CHECK (((jsonb_typeof(new_values) = 'object'::text) AND ((new_values - ARRAY['status'::text, 'lifecycle_stage'::text, 'title'::text, 'visibility'::text, 'responsibility'::text]) = '{}'::jsonb) AND ((NOT (new_values ? 'status'::text)) OR ((new_values ->> 'status'::text) = ANY (ARRAY['draft'::text, 'active'::text, 'on_hold'::text, 'completed'::text, 'cancelled'::text, 'archived'::text, 'suspended'::text, 'pending'::text, 'revoked'::text, 'accepted'::text, 'expired'::text, 'left'::text, 'in_progress'::text, 'skipped'::text, 'proposed'::text, 'contacted'::text, 'pending_confirmation'::text, 'confirmed'::text, 'declined'::text, 'available'::text, 'tentative'::text, 'unavailable'::text, 'sent'::text, 'under_review'::text, 'signed'::text, 'terminated'::text])))))
 CONSTRAINT audit_logs_pkey PRIMARY KEY (id)
@@ -66,6 +66,45 @@ CONSTRAINT breakdown_elements_status_check CHECK ((status = ANY (ARRAY['active':
 CONSTRAINT breakdown_elements_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
 CONSTRAINT breakdown_elements_workspace_id_project_id_category_id_fkey FOREIGN KEY (workspace_id, project_id, category_id) REFERENCES breakdown_categories(workspace_id, project_id, id)
 CONSTRAINT breakdown_elements_workspace_id_project_id_id_key UNIQUE (workspace_id, project_id, id)
+```
+
+### budget_categories
+
+```sql
+CONSTRAINT budget_categories_created_by_fkey FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+CONSTRAINT budget_categories_pkey PRIMARY KEY (id)
+CONSTRAINT budget_categories_proj_fk FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id) ON DELETE RESTRICT
+CONSTRAINT budget_categories_ws_proj_code_unique UNIQUE (workspace_id, project_id, code)
+CONSTRAINT budget_categories_ws_proj_id_unique UNIQUE (workspace_id, project_id, id)
+```
+
+### budget_line_items
+
+```sql
+CONSTRAINT budget_line_items_amounts_check CHECK (((quantity >= (0)::numeric) AND (unit_cost >= (0)::numeric) AND (estimated_amount >= (0)::numeric)))
+CONSTRAINT budget_line_items_cat_fk FOREIGN KEY (workspace_id, project_id, budget_category_id) REFERENCES budget_categories(workspace_id, project_id, id) ON DELETE RESTRICT
+CONSTRAINT budget_line_items_pkey PRIMARY KEY (id)
+CONSTRAINT budget_line_items_unit_check CHECK (((unit)::text = ANY ((ARRAY['item'::character varying, 'person'::character varying, 'hour'::character varying, 'day'::character varying, 'week'::character varying, 'project'::character varying, 'custom'::character varying])::text[])))
+CONSTRAINT budget_line_items_ver_code_unique UNIQUE (budget_version_id, cost_code)
+CONSTRAINT budget_line_items_ver_fk FOREIGN KEY (workspace_id, project_id, budget_version_id) REFERENCES budget_versions(workspace_id, project_id, id) ON DELETE RESTRICT
+CONSTRAINT budget_line_items_ver_key_unique UNIQUE (budget_version_id, logical_key)
+```
+
+### budget_versions
+
+```sql
+CONSTRAINT budget_versions_approved_by_fkey FOREIGN KEY (approved_by) REFERENCES users(id) ON DELETE SET NULL
+CONSTRAINT budget_versions_budget_fk FOREIGN KEY (workspace_id, project_id, project_budget_id) REFERENCES project_budgets(workspace_id, project_id, id) ON DELETE RESTRICT
+CONSTRAINT budget_versions_created_by_fkey FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+CONSTRAINT budget_versions_currency_check CHECK ((currency ~ '^[A-Z]{3}$'::text))
+CONSTRAINT budget_versions_num_unique UNIQUE (project_budget_id, version_number)
+CONSTRAINT budget_versions_pkey PRIMARY KEY (id)
+CONSTRAINT budget_versions_rejected_by_fkey FOREIGN KEY (rejected_by) REFERENCES users(id) ON DELETE SET NULL
+CONSTRAINT budget_versions_status_check CHECK (((status)::text = ANY ((ARRAY['draft'::character varying, 'submitted'::character varying, 'approved'::character varying, 'rejected'::character varying, 'superseded'::character varying, 'archived'::character varying])::text[])))
+CONSTRAINT budget_versions_submitted_by_fkey FOREIGN KEY (submitted_by) REFERENCES users(id) ON DELETE SET NULL
+CONSTRAINT budget_versions_total_check CHECK ((total_amount >= (0)::numeric))
+CONSTRAINT budget_versions_version_check CHECK (((version_number >= 1) AND (version >= 1)))
+CONSTRAINT budget_versions_ws_proj_id_unique UNIQUE (workspace_id, project_id, id)
 ```
 
 ### cache
@@ -135,6 +174,21 @@ CONSTRAINT continuity_notes_workspace_id_fkey FOREIGN KEY (workspace_id) REFEREN
 CONSTRAINT continuity_notes_workspace_id_project_id_scene_id_fkey FOREIGN KEY (workspace_id, project_id, scene_id) REFERENCES scenes(workspace_id, project_id, id)
 CONSTRAINT continuity_notes_workspace_id_project_id_shooting_day_id_fkey FOREIGN KEY (workspace_id, project_id, shooting_day_id) REFERENCES shooting_days(workspace_id, project_id, id)
 CONSTRAINT continuity_notes_workspace_id_project_id_shot_execution_id_fkey FOREIGN KEY (workspace_id, project_id, shot_execution_id) REFERENCES shot_executions(workspace_id, project_id, id)
+```
+
+### cost_commitments
+
+```sql
+CONSTRAINT cost_commitments_amounts_check CHECK (((original_amount > (0)::numeric) AND (consumed_amount >= (0)::numeric) AND (released_amount >= (0)::numeric) AND ((consumed_amount + released_amount) <= original_amount)))
+CONSTRAINT cost_commitments_budget_fk FOREIGN KEY (workspace_id, project_id, project_budget_id) REFERENCES project_budgets(workspace_id, project_id, id) ON DELETE RESTRICT
+CONSTRAINT cost_commitments_cat_fk FOREIGN KEY (workspace_id, project_id, budget_category_id) REFERENCES budget_categories(workspace_id, project_id, id) ON DELETE RESTRICT
+CONSTRAINT cost_commitments_created_by_fkey FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+CONSTRAINT cost_commitments_currency_check CHECK ((currency ~ '^[A-Z]{3}$'::text))
+CONSTRAINT cost_commitments_num_unique UNIQUE (workspace_id, project_id, commitment_number)
+CONSTRAINT cost_commitments_pkey PRIMARY KEY (id)
+CONSTRAINT cost_commitments_status_check CHECK (((status)::text = ANY ((ARRAY['draft'::character varying, 'active'::character varying, 'partially_consumed'::character varying, 'fully_consumed'::character varying, 'released'::character varying, 'cancelled'::character varying])::text[])))
+CONSTRAINT cost_commitments_version_check CHECK ((version >= 1))
+CONSTRAINT cost_commitments_ws_proj_id_unique UNIQUE (workspace_id, project_id, id)
 ```
 
 ### crew_assignments
@@ -261,11 +315,57 @@ CONSTRAINT departments_workspace_id_id_key UNIQUE (workspace_id, id)
 CONSTRAINT departments_workspace_id_name_key UNIQUE (workspace_id, name)
 ```
 
+### expense_line_items
+
+```sql
+CONSTRAINT expense_line_items_amounts_check CHECK (((quantity > (0)::numeric) AND (unit_cost >= (0)::numeric) AND (amount >= (0)::numeric)))
+CONSTRAINT expense_line_items_exp_fk FOREIGN KEY (workspace_id, project_id, expense_request_id) REFERENCES expense_requests(workspace_id, project_id, id) ON DELETE CASCADE
+CONSTRAINT expense_line_items_pkey PRIMARY KEY (id)
+```
+
+### expense_requests
+
+```sql
+CONSTRAINT expense_requests_amount_check CHECK ((amount > (0)::numeric))
+CONSTRAINT expense_requests_approved_by_fkey FOREIGN KEY (approved_by) REFERENCES users(id) ON DELETE SET NULL
+CONSTRAINT expense_requests_budget_fk FOREIGN KEY (workspace_id, project_id, project_budget_id) REFERENCES project_budgets(workspace_id, project_id, id) ON DELETE RESTRICT
+CONSTRAINT expense_requests_cat_fk FOREIGN KEY (workspace_id, project_id, budget_category_id) REFERENCES budget_categories(workspace_id, project_id, id) ON DELETE RESTRICT
+CONSTRAINT expense_requests_comm_fk FOREIGN KEY (workspace_id, project_id, commitment_id) REFERENCES cost_commitments(workspace_id, project_id, id) ON DELETE RESTRICT
+CONSTRAINT expense_requests_created_by_fkey FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+CONSTRAINT expense_requests_currency_check CHECK ((currency ~ '^[A-Z]{3}$'::text))
+CONSTRAINT expense_requests_num_unique UNIQUE (workspace_id, project_id, expense_number)
+CONSTRAINT expense_requests_pkey PRIMARY KEY (id)
+CONSTRAINT expense_requests_recognized_by_fkey FOREIGN KEY (recognized_by) REFERENCES users(id) ON DELETE SET NULL
+CONSTRAINT expense_requests_rejected_by_fkey FOREIGN KEY (rejected_by) REFERENCES users(id) ON DELETE SET NULL
+CONSTRAINT expense_requests_requester_id_fkey FOREIGN KEY (requester_id) REFERENCES users(id) ON DELETE SET NULL
+CONSTRAINT expense_requests_status_check CHECK (((status)::text = ANY ((ARRAY['draft'::character varying, 'submitted'::character varying, 'approved'::character varying, 'rejected'::character varying, 'returned'::character varying, 'recognized'::character varying, 'cancelled'::character varying])::text[])))
+CONSTRAINT expense_requests_version_check CHECK ((version >= 1))
+CONSTRAINT expense_requests_ws_proj_id_unique UNIQUE (workspace_id, project_id, id)
+```
+
+### expense_reversals
+
+```sql
+CONSTRAINT expense_reversals_amount_check CHECK ((amount > (0)::numeric))
+CONSTRAINT expense_reversals_created_by_fkey FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+CONSTRAINT expense_reversals_exp_fk FOREIGN KEY (workspace_id, project_id, expense_request_id) REFERENCES expense_requests(workspace_id, project_id, id) ON DELETE RESTRICT
+CONSTRAINT expense_reversals_pkey PRIMARY KEY (id)
+```
+
 ### failed_jobs
 
 ```sql
 CONSTRAINT failed_jobs_pkey PRIMARY KEY (id)
 CONSTRAINT failed_jobs_uuid_unique UNIQUE (uuid)
+```
+
+### financial_approval_histories
+
+```sql
+CONSTRAINT financial_approval_histories_actor_id_fkey FOREIGN KEY (actor_id) REFERENCES users(id) ON DELETE SET NULL
+CONSTRAINT financial_approval_histories_entity_check CHECK (((entity_type)::text = ANY ((ARRAY['budget_version'::character varying, 'expense_request'::character varying, 'cost_commitment'::character varying])::text[])))
+CONSTRAINT financial_approval_histories_pkey PRIMARY KEY (id)
+CONSTRAINT financial_approval_histories_proj_fk FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id) ON DELETE RESTRICT
 ```
 
 ### job_batches
@@ -318,6 +418,33 @@ CONSTRAINT permissions_pkey PRIMARY KEY (id)
 ```sql
 CONSTRAINT personal_access_tokens_pkey PRIMARY KEY (id)
 CONSTRAINT personal_access_tokens_token_unique UNIQUE (token)
+```
+
+### petty_cash_funds
+
+```sql
+CONSTRAINT petty_cash_funds_balance_check CHECK (((opening_balance >= (0)::numeric) AND (current_balance >= (0)::numeric)))
+CONSTRAINT petty_cash_funds_created_by_fkey FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+CONSTRAINT petty_cash_funds_currency_check CHECK ((currency ~ '^[A-Z]{3}$'::text))
+CONSTRAINT petty_cash_funds_custodian_id_fkey FOREIGN KEY (custodian_id) REFERENCES users(id) ON DELETE SET NULL
+CONSTRAINT petty_cash_funds_pkey PRIMARY KEY (id)
+CONSTRAINT petty_cash_funds_proj_fk FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id) ON DELETE RESTRICT
+CONSTRAINT petty_cash_funds_status_check CHECK (((status)::text = ANY ((ARRAY['open'::character varying, 'reconciled'::character varying, 'closed'::character varying])::text[])))
+CONSTRAINT petty_cash_funds_version_check CHECK ((version >= 1))
+CONSTRAINT petty_cash_funds_ws_proj_code_unique UNIQUE (workspace_id, project_id, code)
+CONSTRAINT petty_cash_funds_ws_proj_id_unique UNIQUE (workspace_id, project_id, id)
+```
+
+### petty_cash_transactions
+
+```sql
+CONSTRAINT petty_cash_transactions_created_by_fkey FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+CONSTRAINT petty_cash_transactions_pkey PRIMARY KEY (id)
+CONSTRAINT petty_cash_tx_amounts_check CHECK (((amount >= (0)::numeric) AND (balance_after >= (0)::numeric)))
+CONSTRAINT petty_cash_tx_exp_fk FOREIGN KEY (workspace_id, project_id, expense_request_id) REFERENCES expense_requests(workspace_id, project_id, id) ON DELETE RESTRICT
+CONSTRAINT petty_cash_tx_fund_fk FOREIGN KEY (workspace_id, project_id, petty_cash_fund_id) REFERENCES petty_cash_funds(workspace_id, project_id, id) ON DELETE RESTRICT
+CONSTRAINT petty_cash_tx_num_unique UNIQUE (workspace_id, project_id, transaction_number)
+CONSTRAINT petty_cash_tx_type_check CHECK (((transaction_type)::text = ANY ((ARRAY['opening'::character varying, 'replenishment'::character varying, 'disbursement'::character varying, 'cash_return'::character varying, 'reconciliation'::character varying])::text[])))
 ```
 
 ### production_calendar_events
@@ -377,6 +504,19 @@ CONSTRAINT production_phases_status_check CHECK ((status = ANY (ARRAY['pending':
 CONSTRAINT production_phases_workspace_id_fkey FOREIGN KEY (workspace_id) REFERENCES workspaces(id)
 CONSTRAINT production_phases_workspace_id_project_id_fkey FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)
 CONSTRAINT production_phases_workspace_id_project_id_id_key UNIQUE (workspace_id, project_id, id)
+```
+
+### project_budgets
+
+```sql
+CONSTRAINT project_budgets_counters_check CHECK (((next_version_number >= 1) AND (next_expense_number >= 1) AND (next_commitment_number >= 1) AND (next_petty_cash_number >= 1) AND (version >= 1)))
+CONSTRAINT project_budgets_created_by_fkey FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+CONSTRAINT project_budgets_currency_check CHECK ((currency ~ '^[A-Z]{3}$'::text))
+CONSTRAINT project_budgets_pkey PRIMARY KEY (id)
+CONSTRAINT project_budgets_proj_fk FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id) ON DELETE RESTRICT
+CONSTRAINT project_budgets_ws_id_unique UNIQUE (workspace_id, id)
+CONSTRAINT project_budgets_ws_proj_id_unique UNIQUE (workspace_id, project_id, id)
+CONSTRAINT project_budgets_ws_proj_unique UNIQUE (workspace_id, project_id)
 ```
 
 ### project_members

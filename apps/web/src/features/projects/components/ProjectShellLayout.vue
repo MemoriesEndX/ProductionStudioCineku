@@ -14,6 +14,7 @@ import {
   Lock,
   Settings,
   Users,
+  Wallet,
 } from 'lucide-vue-next'
 import PageContainer from '@/components/common/PageContainer.vue'
 import LoadingState from '@/components/common/LoadingState.vue'
@@ -63,6 +64,9 @@ const tabs = computed(() => {
       : []),
     ...(studio.current?.permissions.includes('shooting.view')
       ? [{ id: 'shooting', to: `${base}/shooting`, label: t('shooting.tab'), icon: Clapperboard }]
+      : []),
+    ...(studio.current?.permissions.includes('budgets.view')
+      ? [{ id: 'finance', to: `${base}/finance`, label: t('finance.tab'), icon: Wallet }]
       : []),
     { id: 'members', to: `${base}/members`, label: t('projects.nav.members'), icon: Users },
     ...(studio.current?.permissions.includes('crew.view')

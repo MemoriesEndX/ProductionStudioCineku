@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController as Account;
 use App\Http\Controllers\BreakdownController as Breakdown;
+use App\Http\Controllers\BudgetController as Budget;
 use App\Http\Controllers\CallSheetController as CallSheet;
 use App\Http\Controllers\CrewAssignmentController as CrewAssignment;
 use App\Http\Controllers\CrewAvailabilityController as CrewAvailability;
@@ -9,8 +10,10 @@ use App\Http\Controllers\CrewController as Crew;
 use App\Http\Controllers\CrewPositionController as CrewPosition;
 use App\Http\Controllers\CrewRateContractController as CrewRateContract;
 use App\Http\Controllers\DepartmentController as Department;
+use App\Http\Controllers\ExpenseController as Expense;
 use App\Http\Controllers\InvitationController as Invite;
 use App\Http\Controllers\MemberController as Team;
+use App\Http\Controllers\PettyCashController as PettyCash;
 use App\Http\Controllers\ProductionCalendarController as ProductionCalendar;
 use App\Http\Controllers\ProductionPhaseController as Phase;
 use App\Http\Controllers\ProjectActivityController as ProjectActivity;
@@ -296,6 +299,37 @@ Route::prefix('api/v1')->group(function () {
                 Route::post('projects/{project}/shooting-days/{day}/continuity-notes', [ShootingExec::class, 'storeContinuityNote']);
                 Route::post('projects/{project}/shooting-days/{day}/issues', [ShootingExec::class, 'storeIssue']);
                 Route::post('projects/{project}/shooting-days/{day}/reports/finalize', [ShootingExec::class, 'finalizeReport']);
+
+                // Phase 11: Budgeting, Expense Management & Production Financial Control
+                Route::get('projects/{project}/finance/overview', [Budget::class, 'overview']);
+                Route::get('projects/{project}/finance/reports', [PettyCash::class, 'reports']);
+                Route::get('projects/{project}/budget-categories', [Budget::class, 'categories']);
+                Route::get('projects/{project}/budget-versions', [Budget::class, 'versions']);
+                Route::post('projects/{project}/budget-versions', [Budget::class, 'storeVersion']);
+                Route::get('projects/{project}/budget-versions/{version}', [Budget::class, 'showVersion']);
+                Route::post('projects/{project}/budget-versions/{version}/amend', [Budget::class, 'amendVersion']);
+                Route::post('projects/{project}/budget-versions/{version}/lines', [Budget::class, 'storeLine']);
+                Route::post('projects/{project}/budget-versions/{version}/submit', [Budget::class, 'submitVersion']);
+                Route::post('projects/{project}/budget-versions/{version}/approve', [Budget::class, 'approveVersion']);
+                Route::post('projects/{project}/budget-versions/{version}/reject', [Budget::class, 'rejectVersion']);
+
+                Route::get('projects/{project}/commitments', [Expense::class, 'commitments']);
+                Route::post('projects/{project}/commitments', [Expense::class, 'storeCommitment']);
+                Route::post('projects/{project}/commitments/{commitment}/release', [Expense::class, 'releaseCommitment']);
+
+                Route::get('projects/{project}/expenses', [Expense::class, 'index']);
+                Route::post('projects/{project}/expenses', [Expense::class, 'store']);
+                Route::get('projects/{project}/expenses/{expense}', [Expense::class, 'show']);
+                Route::post('projects/{project}/expenses/{expense}/submit', [Expense::class, 'submit']);
+                Route::post('projects/{project}/expenses/{expense}/approve', [Expense::class, 'approve']);
+                Route::post('projects/{project}/expenses/{expense}/reject', [Expense::class, 'reject']);
+                Route::post('projects/{project}/expenses/{expense}/recognize', [Expense::class, 'recognize']);
+                Route::post('projects/{project}/expenses/{expense}/reverse', [Expense::class, 'reverse']);
+
+                Route::get('projects/{project}/petty-cash', [PettyCash::class, 'funds']);
+                Route::post('projects/{project}/petty-cash', [PettyCash::class, 'storeFund']);
+                Route::post('projects/{project}/petty-cash/{fund}/transactions', [PettyCash::class, 'recordTransaction']);
+                Route::post('projects/{project}/petty-cash/{fund}/reconcile', [PettyCash::class, 'reconcile']);
             });
         });
     });

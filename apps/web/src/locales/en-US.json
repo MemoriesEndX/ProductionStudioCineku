@@ -872,5 +872,63 @@
       "callSheetPublished": "Call sheet revision published.",
       "dprFinalized": "Daily production report finalized."
     }
+  },
+  "finance": {
+    "tab": "Finance",
+    "print": "Print Report",
+    "noBaseline": "No approved baseline yet",
+    "tabs": {
+      "overview": "Budget Overview",
+      "expenses": "Commitments & Expenses"
+    },
+    "overview": {
+      "title": "Production Finance",
+      "subtitle": "Manage project budgets, approved baselines, commitments, actual expenses, and petty cash."
+    },
+    "kpi": {
+      "approved": "Approved Budget",
+      "actual": "Actual Expenses",
+      "committed": "Open Commitments",
+      "outstandingOnly": "Outstanding balance only",
+      "available": "Available Budget",
+      "utilized": "utilized",
+      "utilization": "Combined Budget Utilization"
+    },
+    "versions": {
+      "title": "Budget Versions",
+      "placeholder": "Budget version title...",
+      "empty": "No budget versions created yet."
+    },
+    "expenses": {
+      "title": "Commitments, Expenses & Petty Cash",
+      "subtitle": "Track reserved commitments, expense requests, actual recognition, and petty cash funds.",
+      "requests": "Expense Requests"
+    },
+    "commitments": {
+      "title": "Cost Commitments"
+    },
+    "pettyCash": {
+      "title": "Petty Cash"
+    },
+    "table": {
+      "code": "Code",
+      "description": "Description",
+      "qty": "Qty",
+      "amount": "Amount",
+      "actions": "Actions"
+    },
+    "actions": {
+      "submit": "Submit",
+      "approve": "Approve",
+      "recognize": "Recognize"
+    },
+    "toasts": {
+      "versionCreated": "Budget version created.",
+      "submitted": "Budget submitted for approval.",
+      "approved": "Budget baseline approved.",
+      "commitmentCreated": "Cost commitment recorded.",
+      "expenseCreated": "Expense request created.",
+      "fundCreated": "Petty cash fund opened."
+    }
   }
 }

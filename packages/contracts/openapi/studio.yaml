@@ -2313,6 +2313,109 @@ paths:
       responses:
         '200': { description: Shot status updated (approval tracked) }
 
+  /workspaces/{workspace}/projects/{project}/shooting-progress:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+    get:
+      operationId: getShootingProgress
+      summary: De-duplicated unique planned shot completion, takes, and footage totals
+      responses:
+        '200': { description: Shooting progress summary }
+
+  /workspaces/{workspace}/projects/{project}/shooting-units:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+    get:
+      operationId: listShootingUnits
+      responses:
+        '200': { description: Shooting units (auto-provisions Main Unit) }
+    post:
+      operationId: createShootingUnit
+      responses:
+        '201': { description: Shooting unit created }
+
+  /workspaces/{workspace}/projects/{project}/shooting-days:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+    get:
+      operationId: listShootingDays
+      responses:
+        '200': { description: Shooting days (supports multi-unit same date & overnight shoots) }
+    post:
+      operationId: createShootingDay
+      responses:
+        '201': { description: Shooting day created }
+
+  /workspaces/{workspace}/projects/{project}/shooting-days/{day}:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+      - name: day
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: showShootingDay
+      responses:
+        '200': { description: Shooting day detail with strips, calls, call sheet, executions, takes, continuity, issues, and reports }
+
+  /workspaces/{workspace}/projects/{project}/shooting-days/{day}/call-sheet/publish:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+      - name: day
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: publishCallSheet
+      summary: Atomically publish immutable historical call sheet revision snapshot
+      responses:
+        '201': { description: Call sheet revision published (prior revision superseded) }
+        '409': { description: Stale expected_version or archived project }
+
+  /workspaces/{workspace}/projects/{project}/shooting-days/{day}/executions:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+      - name: day
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: createShotExecution
+      responses:
+        '201': { description: Shot execution recorded }
+
+  /workspaces/{workspace}/projects/{project}/shot-executions/{execution}/takes:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+      - name: execution
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: createTake
+      responses:
+        '201': { description: Take logged with atomic take_number }
+
+  /workspaces/{workspace}/projects/{project}/shooting-days/{day}/reports/finalize:
+    parameters:
+      - { $ref: '#/components/parameters/WorkspaceId' }
+      - { $ref: '#/components/parameters/ProjectId' }
+      - name: day
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      operationId: finalizeDailyProductionReport
+      responses:
+        '201': { description: Daily production report finalized with immutable snapshot }
+
 components:
   securitySchemes:
     cookieAuth:

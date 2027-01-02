@@ -1,3 +1,12 @@
+# Phase 10 — Shooting Management, Call Sheets, Take Logging & Daily Production Reports
+
+Cabang `feat/phase-10-shooting-management-call-sheet` dibangun di atas `main` (`1c98915`, PR #9 merged):
+
+- **Skema Database (`2027_01_08_000001_phase10_shooting`)**: 12 tabel baru; katalog fisik `cineku_studio`: `80` tabel, `961` kolom, `233` indeks, `248` FK, `79` UNIQUE, `217` CHECK.
+- **Backend Laravel 13**: 11 model, 3 controller (`ShootingController`, `CallSheetController`, `ShootingExecutionController`), 22 route API baru memakai izin `shooting.view`/`shooting.manage`.
+- **Frontend Vue 3**: `features/shooting/`, 2 halaman lazy-loaded (`ShootingOverviewPage`, `ShootingDayDetailPage`), tab `Syuting` di `ProjectShellLayout`, lokalisasi `id-ID`/`en-US`.
+- **Pengujian & CI**: `ShootingTest` (Pest — skenario snapshot call sheet imutabel & progres 60% shot unik), `shootingHelpers.test.ts` (Vitest), dan `phase10-shooting-management.spec.ts` (ditambahkan ke `scripts/auth-browser.sh`, total 9 spec).
+
 # Phase 9 — Screenplay Management, Script Breakdown, Scene Management & Shot List
 
 Cabang `feat/phase-9-script-breakdown-shot-list` dibangun di atas `main` (`8fc4f13`, PR #8 merged):

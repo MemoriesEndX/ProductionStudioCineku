@@ -1,5 +1,13 @@
 # Changelog
 
+## Fase 10 — belum dirilis
+
+- Mengimplementasikan modul **Shooting Management, Call Sheets, Take Logging & Daily Production Reports** multi-tenant (`feat/phase-10-shooting-management-call-sheet`):
+  - Migrasi maju `2027_01_08_000001_phase10_shooting` menambah 12 tabel dengan composite FK tenant/proyek (`shooting_units`, `shooting_days`, `shooting_strips`, `shooting_strip_shots`, `shooting_call_assignments`, `call_sheets`, `call_sheet_revisions`, `shot_executions`, `takes`, `continuity_notes`, `production_issues`, `daily_production_reports`) serta memperluas constraint `audit_logs`/`activity_logs`.
+  - Mendukung multi-unit di tanggal lokal yang sama, syuting lintas tengah malam (`timestamptz` UTC + IANA timezone), snapshot call sheet historis imutabel (`superseded` saat revisi baru terbit, stale `expected_version` `409`), pencatatan take atomik (`OK`/`NG`/`HOLD` + preferred selection), catatan kontinuitas ramah-privasi, masalah produksi, DPR finalisasi snapshot, dan kalkulasi progres shot unik tanpa penghitungan ganda.
+  - 22 kombinasi route-method API baru menggunakan izin `shooting.view`/`shooting.manage`.
+  - Antarmuka Vue 3 lazy-loaded (`ShootingOverviewPage`, `ShootingDayDetailPage` dengan tombol cetak browser), tab Syuting di `ProjectShellLayout`, paritas `id-ID`/`en-US`, dan `phase10-shooting-management.spec.ts` pada `scripts/auth-browser.sh` (total 9 spec terautentikasi).
+
 ## Fase 9 — belum dirilis
 
 - Mengimplementasikan modul **Screenplay Management, Script Breakdown, Scene Management & Shot List** multi-tenant (`feat/phase-9-script-breakdown-shot-list`):

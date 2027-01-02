@@ -73,6 +73,34 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | cache_locks | key | `character varying(255)` | Ya | `—` | Terbatas |
 | cache_locks | owner | `character varying(255)` | Ya | `—` | Terbatas |
 | cache_locks | expiration | `integer` | Ya | `—` | Terbatas |
+| call_sheet_revisions | id | `uuid` | Ya | `—` | Rahasia |
+| call_sheet_revisions | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| call_sheet_revisions | project_id | `uuid` | Ya | `—` | Rahasia |
+| call_sheet_revisions | call_sheet_id | `uuid` | Ya | `—` | Rahasia |
+| call_sheet_revisions | revision_number | `integer` | Ya | `—` | Rahasia |
+| call_sheet_revisions | status | `text` | Ya | `'draft'::text` | Rahasia |
+| call_sheet_revisions | timezone | `text` | Ya | `—` | Rahasia |
+| call_sheet_revisions | snapshot_json | `jsonb` | Ya | `'{}'::jsonb` | Rahasia |
+| call_sheet_revisions | content_hash | `text` | Ya | `—` | Rahasia |
+| call_sheet_revisions | published_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| call_sheet_revisions | published_by | `bigint` | Tidak | `—` | Rahasia |
+| call_sheet_revisions | created_by | `bigint` | Ya | `—` | Pribadi |
+| call_sheet_revisions | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| call_sheet_revisions | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| call_sheets | id | `uuid` | Ya | `—` | Rahasia |
+| call_sheets | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| call_sheets | project_id | `uuid` | Ya | `—` | Rahasia |
+| call_sheets | shooting_day_id | `uuid` | Ya | `—` | Rahasia |
+| call_sheets | title | `text` | Ya | `—` | Rahasia |
+| call_sheets | parking_instructions | `text` | Tidak | `—` | Rahasia |
+| call_sheets | emergency_info | `text` | Tidak | `—` | Rahasia |
+| call_sheets | general_notes | `text` | Tidak | `—` | Rahasia |
+| call_sheets | operational_contacts | `jsonb` | Ya | `'[]'::jsonb` | Rahasia |
+| call_sheets | next_revision_number | `integer` | Ya | `1` | Rahasia |
+| call_sheets | version | `integer` | Ya | `1` | Rahasia |
+| call_sheets | created_by | `bigint` | Ya | `—` | Pribadi |
+| call_sheets | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| call_sheets | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | characters | id | `uuid` | Ya | `—` | Rahasia |
 | characters | workspace_id | `uuid` | Ya | `—` | Rahasia |
 | characters | project_id | `uuid` | Ya | `—` | Rahasia |
@@ -88,6 +116,17 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | characters | created_by | `bigint` | Ya | `—` | Pribadi |
 | characters | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | characters | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| continuity_notes | id | `uuid` | Ya | `—` | Rahasia |
+| continuity_notes | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| continuity_notes | project_id | `uuid` | Ya | `—` | Rahasia |
+| continuity_notes | shooting_day_id | `uuid` | Ya | `—` | Rahasia |
+| continuity_notes | scene_id | `uuid` | Tidak | `—` | Rahasia |
+| continuity_notes | shot_execution_id | `uuid` | Tidak | `—` | Rahasia |
+| continuity_notes | category | `text` | Ya | `'general'::text` | Rahasia |
+| continuity_notes | body | `text` | Ya | `—` | Rahasia |
+| continuity_notes | created_by | `bigint` | Ya | `—` | Pribadi |
+| continuity_notes | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| continuity_notes | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | crew_assignments | id | `uuid` | Ya | `—` | Rahasia |
 | crew_assignments | workspace_id | `uuid` | Ya | `—` | Rahasia |
 | crew_assignments | project_id | `uuid` | Ya | `—` | Rahasia |
@@ -192,6 +231,20 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | crew_rates | archived_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
 | crew_rates | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | crew_rates | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| daily_production_reports | id | `uuid` | Ya | `—` | Rahasia |
+| daily_production_reports | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| daily_production_reports | project_id | `uuid` | Ya | `—` | Rahasia |
+| daily_production_reports | shooting_day_id | `uuid` | Ya | `—` | Rahasia |
+| daily_production_reports | revision_number | `integer` | Ya | `1` | Rahasia |
+| daily_production_reports | status | `text` | Ya | `'draft'::text` | Rahasia |
+| daily_production_reports | notes | `text` | Tidak | `—` | Rahasia |
+| daily_production_reports | snapshot_json | `jsonb` | Ya | `'{}'::jsonb` | Rahasia |
+| daily_production_reports | finalized_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| daily_production_reports | finalized_by | `bigint` | Tidak | `—` | Rahasia |
+| daily_production_reports | version | `integer` | Ya | `1` | Rahasia |
+| daily_production_reports | created_by | `bigint` | Ya | `—` | Pribadi |
+| daily_production_reports | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| daily_production_reports | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | departments | id | `uuid` | Ya | `—` | Rahasia |
 | departments | workspace_id | `uuid` | Ya | `—` | Rahasia |
 | departments | name | `text` | Ya | `—` | Rahasia |
@@ -282,6 +335,20 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | production_calendar_events | created_by | `bigint` | Ya | `—` | Pribadi |
 | production_calendar_events | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | production_calendar_events | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| production_issues | id | `uuid` | Ya | `—` | Rahasia |
+| production_issues | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| production_issues | project_id | `uuid` | Ya | `—` | Rahasia |
+| production_issues | shooting_day_id | `uuid` | Ya | `—` | Rahasia |
+| production_issues | task_id | `uuid` | Tidak | `—` | Rahasia |
+| production_issues | category | `text` | Ya | `'other'::text` | Rahasia |
+| production_issues | severity | `text` | Ya | `'medium'::text` | Rahasia |
+| production_issues | description | `text` | Ya | `—` | Rahasia |
+| production_issues | status | `text` | Ya | `'open'::text` | Rahasia |
+| production_issues | resolution_notes | `text` | Tidak | `—` | Rahasia |
+| production_issues | resolved_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| production_issues | created_by | `bigint` | Ya | `—` | Pribadi |
+| production_issues | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| production_issues | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | production_locations | id | `uuid` | Ya | `—` | Rahasia |
 | production_locations | workspace_id | `uuid` | Ya | `—` | Rahasia |
 | production_locations | project_id | `uuid` | Ya | `—` | Rahasia |
@@ -541,6 +608,98 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | sessions | user_agent | `text` | Tidak | `—` | Terbatas |
 | sessions | payload | `text` | Ya | `—` | Terbatas |
 | sessions | last_activity | `integer` | Ya | `—` | Terbatas |
+| shooting_call_assignments | id | `uuid` | Ya | `—` | Rahasia |
+| shooting_call_assignments | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| shooting_call_assignments | project_id | `uuid` | Ya | `—` | Rahasia |
+| shooting_call_assignments | shooting_day_id | `uuid` | Ya | `—` | Rahasia |
+| shooting_call_assignments | call_type | `text` | Ya | `—` | Rahasia |
+| shooting_call_assignments | crew_profile_id | `uuid` | Tidak | `—` | Rahasia |
+| shooting_call_assignments | character_id | `uuid` | Tidak | `—` | Rahasia |
+| shooting_call_assignments | display_name | `text` | Ya | `—` | Rahasia |
+| shooting_call_assignments | role_label | `text` | Tidak | `—` | Rahasia |
+| shooting_call_assignments | call_time_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| shooting_call_assignments | hmu_call_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| shooting_call_assignments | wardrobe_call_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| shooting_call_assignments | on_set_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| shooting_call_assignments | estimated_release_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| shooting_call_assignments | reporting_location | `text` | Tidak | `—` | Rahasia |
+| shooting_call_assignments | instructions | `text` | Tidak | `—` | Rahasia |
+| shooting_call_assignments | status | `text` | Ya | `'planned'::text` | Rahasia |
+| shooting_call_assignments | created_by | `bigint` | Ya | `—` | Pribadi |
+| shooting_call_assignments | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| shooting_call_assignments | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| shooting_days | id | `uuid` | Ya | `—` | Rahasia |
+| shooting_days | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| shooting_days | project_id | `uuid` | Ya | `—` | Rahasia |
+| shooting_days | shooting_unit_id | `uuid` | Ya | `—` | Rahasia |
+| shooting_days | production_location_id | `uuid` | Tidak | `—` | Rahasia |
+| shooting_days | day_number | `integer` | Ya | `—` | Rahasia |
+| shooting_days | shooting_date | `date` | Ya | `—` | Rahasia |
+| shooting_days | timezone | `text` | Ya | `'Asia/Jakarta'::text` | Rahasia |
+| shooting_days | general_call_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| shooting_days | estimated_wrap_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| shooting_days | actual_first_shot_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| shooting_days | actual_wrap_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| shooting_days | notes | `text` | Tidak | `—` | Rahasia |
+| shooting_days | status | `text` | Ya | `'draft'::text` | Rahasia |
+| shooting_days | version | `integer` | Ya | `1` | Rahasia |
+| shooting_days | archived_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| shooting_days | archived_by | `bigint` | Tidak | `—` | Rahasia |
+| shooting_days | created_by | `bigint` | Ya | `—` | Pribadi |
+| shooting_days | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| shooting_days | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| shooting_strip_shots | id | `uuid` | Ya | `—` | Rahasia |
+| shooting_strip_shots | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| shooting_strip_shots | project_id | `uuid` | Ya | `—` | Rahasia |
+| shooting_strip_shots | strip_id | `uuid` | Ya | `—` | Rahasia |
+| shooting_strip_shots | shot_id | `uuid` | Ya | `—` | Rahasia |
+| shooting_strip_shots | sort_order | `integer` | Ya | `1000` | Rahasia |
+| shooting_strip_shots | estimated_setup_seconds | `integer` | Tidak | `—` | Rahasia |
+| shooting_strip_shots | estimated_shoot_seconds | `integer` | Tidak | `—` | Rahasia |
+| shooting_strip_shots | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| shooting_strips | id | `uuid` | Ya | `—` | Rahasia |
+| shooting_strips | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| shooting_strips | project_id | `uuid` | Ya | `—` | Rahasia |
+| shooting_strips | shooting_day_id | `uuid` | Ya | `—` | Rahasia |
+| shooting_strips | scene_id | `uuid` | Tidak | `—` | Rahasia |
+| shooting_strips | strip_type | `text` | Ya | `'scene'::text` | Rahasia |
+| shooting_strips | label | `text` | Ya | `—` | Rahasia |
+| shooting_strips | starts_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| shooting_strips | ends_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| shooting_strips | estimated_duration_seconds | `integer` | Tidak | `—` | Rahasia |
+| shooting_strips | sort_order | `integer` | Ya | `1000` | Rahasia |
+| shooting_strips | version | `integer` | Ya | `1` | Rahasia |
+| shooting_strips | notes | `text` | Tidak | `—` | Rahasia |
+| shooting_strips | created_by | `bigint` | Ya | `—` | Pribadi |
+| shooting_strips | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| shooting_strips | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| shooting_units | id | `uuid` | Ya | `—` | Rahasia |
+| shooting_units | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| shooting_units | project_id | `uuid` | Ya | `—` | Rahasia |
+| shooting_units | name | `text` | Ya | `—` | Rahasia |
+| shooting_units | code | `text` | Ya | `—` | Rahasia |
+| shooting_units | unit_type | `text` | Ya | `'main'::text` | Rahasia |
+| shooting_units | description | `text` | Tidak | `—` | Rahasia |
+| shooting_units | sort_order | `integer` | Ya | `100` | Rahasia |
+| shooting_units | archived_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| shooting_units | archived_by | `bigint` | Tidak | `—` | Rahasia |
+| shooting_units | created_by | `bigint` | Ya | `—` | Pribadi |
+| shooting_units | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| shooting_units | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| shot_executions | id | `uuid` | Ya | `—` | Rahasia |
+| shot_executions | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| shot_executions | project_id | `uuid` | Ya | `—` | Rahasia |
+| shot_executions | shooting_day_id | `uuid` | Ya | `—` | Rahasia |
+| shot_executions | shot_id | `uuid` | Ya | `—` | Rahasia |
+| shot_executions | status | `text` | Ya | `'pending'::text` | Rahasia |
+| shot_executions | actual_started_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| shot_executions | actual_completed_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| shot_executions | next_take_number | `integer` | Ya | `1` | Rahasia |
+| shot_executions | notes | `text` | Tidak | `—` | Rahasia |
+| shot_executions | version | `integer` | Ya | `1` | Rahasia |
+| shot_executions | created_by | `bigint` | Ya | `—` | Pribadi |
+| shot_executions | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| shot_executions | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | shot_status_histories | id | `uuid` | Ya | `—` | Rahasia |
 | shot_status_histories | workspace_id | `uuid` | Ya | `—` | Rahasia |
 | shot_status_histories | project_id | `uuid` | Ya | `—` | Rahasia |
@@ -587,6 +746,25 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | shots | created_by | `bigint` | Ya | `—` | Pribadi |
 | shots | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | shots | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| takes | id | `uuid` | Ya | `—` | Rahasia |
+| takes | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| takes | project_id | `uuid` | Ya | `—` | Rahasia |
+| takes | shot_execution_id | `uuid` | Ya | `—` | Rahasia |
+| takes | take_number | `integer` | Ya | `—` | Rahasia |
+| takes | camera_identifier | `text` | Tidak | `—` | Rahasia |
+| takes | slate_identifier | `text` | Tidak | `—` | Rahasia |
+| takes | roll_reference | `text` | Tidak | `—` | Rahasia |
+| takes | recorded_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| takes | duration_seconds | `integer` | Tidak | `—` | Rahasia |
+| takes | result | `text` | Ya | `'pending'::text` | Rahasia |
+| takes | is_preferred | `boolean` | Ya | `false` | Rahasia |
+| takes | notes | `text` | Tidak | `—` | Rahasia |
+| takes | version | `integer` | Ya | `1` | Rahasia |
+| takes | archived_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| takes | archived_by | `bigint` | Tidak | `—` | Rahasia |
+| takes | recorded_by | `bigint` | Ya | `—` | Rahasia |
+| takes | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| takes | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | task_assignees | id | `uuid` | Ya | `—` | Rahasia |
 | task_assignees | workspace_id | `uuid` | Ya | `—` | Rahasia |
 | task_assignees | project_id | `uuid` | Ya | `—` | Rahasia |

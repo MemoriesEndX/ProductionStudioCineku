@@ -839,5 +839,38 @@
       "screenplayCreated": "Screenplay created.",
       "importApplied": "Screenplay import applied."
     }
+  },
+  "shooting": {
+    "tab": "Shooting",
+    "overview": {
+      "title": "Shooting Management",
+      "subtitle": "Manage shooting units, days, call sheets, take logging, and daily production reports.",
+      "addDay": "Add Day",
+      "empty": "No shooting days scheduled yet."
+    },
+    "kpi": {
+      "days": "Wrapped Days",
+      "shots": "Unique Shot Progress",
+      "takes": "Good / Total Takes",
+      "footage": "Recorded Footage"
+    },
+    "detail": {
+      "print": "Print",
+      "finalizeDpr": "Finalize DPR",
+      "callSheet": "Call Sheet",
+      "callSheetTitle": "Call sheet title",
+      "publish": "Publish",
+      "noCallSheet": "No published call sheet revisions yet.",
+      "executions": "Shot Execution & Takes",
+      "noExecutions": "No shot executions logged for this day.",
+      "continuity": "Continuity Notes",
+      "continuityPlaceholder": "Add continuity note...",
+      "issues": "Production Issues",
+      "issuePlaceholder": "Log production issue..."
+    },
+    "toasts": {
+      "callSheetPublished": "Call sheet revision published.",
+      "dprFinalized": "Daily production report finalized."
+    }
   }
 }

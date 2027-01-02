@@ -1,3 +1,13 @@
+# Phase 11 — Budgeting, Expense Management & Production Financial Control
+
+Cabang `feat/phase-11-budgeting-expense-management` dibangun di atas `main` (`2d20659`, PR #10 merged):
+
+- **Checkpoint 0 (Hardening Phase 10.1)**: commit terpisah `059e756` mewajibkan `expected_state_fingerprint` (SHA-256 kanonis) pada publikasi call sheet (`422`/`409`) dan memisahkan izin sensitif syuting (`call_sheets.publish`, `production_reports.finalize`, `shooting.reopen`).
+- **Skema Database (`2027_01_09_000001_phase11_finance`)**: 11 tabel baru; katalog fisik `cineku_studio`: `91` tabel, `1139` kolom, `268` indeks, `281` FK, `95` UNIQUE, `242` CHECK.
+- **Backend Laravel 13**: 11 model, `MoneyService` (`bcmath`), `FinanceService`, 3 controller (`BudgetController`, `ExpenseController`, `PettyCashController`), 21 route API baru. Total izin seeded: `44`.
+- **Frontend Vue 3**: `features/finance/`, 2 halaman lazy-loaded (`FinanceOverviewPage`, `ExpensesPage`), tab `Keuangan` di `ProjectShellLayout`, lokalisasi `id-ID`/`en-US`.
+- **Pengujian & CI**: `FinanceTest` (Pest — aritmetika eksak, skenario IDR 250jt, skenario kas kecil IDR 5jt, isolasi lintas tenant), `financeHelpers.test.ts` (Vitest), dan `phase11-budgeting-expenses.spec.ts` (total 10 spec di `scripts/auth-browser.sh`).
+
 # Phase 10 — Shooting Management, Call Sheets, Take Logging & Daily Production Reports
 
 Cabang `feat/phase-10-shooting-management-call-sheet` dibangun di atas `main` (`1c98915`, PR #9 merged):

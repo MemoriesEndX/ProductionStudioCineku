@@ -67,6 +67,58 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | breakdown_elements | created_by | `bigint` | Ya | `—` | Pribadi |
 | breakdown_elements | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | breakdown_elements | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| budget_categories | id | `uuid` | Ya | `—` | Rahasia |
+| budget_categories | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| budget_categories | project_id | `uuid` | Ya | `—` | Rahasia |
+| budget_categories | code | `character varying(30)` | Ya | `—` | Rahasia |
+| budget_categories | name | `character varying(120)` | Ya | `—` | Rahasia |
+| budget_categories | sort_order | `integer` | Ya | `100` | Rahasia |
+| budget_categories | archived_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| budget_categories | created_by | `bigint` | Tidak | `—` | Pribadi |
+| budget_categories | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| budget_categories | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| budget_line_items | id | `uuid` | Ya | `—` | Rahasia |
+| budget_line_items | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| budget_line_items | project_id | `uuid` | Ya | `—` | Rahasia |
+| budget_line_items | budget_version_id | `uuid` | Ya | `—` | Rahasia |
+| budget_line_items | logical_key | `uuid` | Ya | `—` | Rahasia |
+| budget_line_items | budget_category_id | `uuid` | Ya | `—` | Rahasia |
+| budget_line_items | department_id | `uuid` | Tidak | `—` | Rahasia |
+| budget_line_items | production_phase_id | `uuid` | Tidak | `—` | Rahasia |
+| budget_line_items | cost_code | `character varying(40)` | Ya | `—` | Rahasia |
+| budget_line_items | description | `character varying(240)` | Ya | `—` | Rahasia |
+| budget_line_items | unit | `character varying(20)` | Ya | `'item'::character varying` | Rahasia |
+| budget_line_items | custom_unit | `character varying(40)` | Tidak | `—` | Rahasia |
+| budget_line_items | quantity | `numeric(14,4)` | Ya | `1.0000` | Rahasia |
+| budget_line_items | unit_cost | `numeric(20,2)` | Ya | `0.00` | Rahasia |
+| budget_line_items | estimated_amount | `numeric(20,2)` | Ya | `0.00` | Rahasia |
+| budget_line_items | crew_rate_snapshot | `numeric(20,2)` | Tidak | `—` | Rahasia |
+| budget_line_items | notes | `text` | Tidak | `—` | Rahasia |
+| budget_line_items | sort_order | `integer` | Ya | `1000` | Rahasia |
+| budget_line_items | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| budget_line_items | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| budget_versions | id | `uuid` | Ya | `—` | Rahasia |
+| budget_versions | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| budget_versions | project_id | `uuid` | Ya | `—` | Rahasia |
+| budget_versions | project_budget_id | `uuid` | Ya | `—` | Rahasia |
+| budget_versions | version_number | `integer` | Ya | `—` | Rahasia |
+| budget_versions | title | `character varying(160)` | Ya | `—` | Rahasia |
+| budget_versions | status | `character varying(24)` | Ya | `'draft'::character varying` | Rahasia |
+| budget_versions | currency | `character(3)` | Ya | `'IDR'::bpchar` | Rahasia |
+| budget_versions | total_amount | `numeric(20,2)` | Ya | `0.00` | Rahasia |
+| budget_versions | amendment_reason | `text` | Tidak | `—` | Rahasia |
+| budget_versions | rejection_reason | `text` | Tidak | `—` | Rahasia |
+| budget_versions | override_reason | `text` | Tidak | `—` | Rahasia |
+| budget_versions | submitted_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| budget_versions | submitted_by | `bigint` | Tidak | `—` | Rahasia |
+| budget_versions | approved_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| budget_versions | approved_by | `bigint` | Tidak | `—` | Rahasia |
+| budget_versions | rejected_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| budget_versions | rejected_by | `bigint` | Tidak | `—` | Rahasia |
+| budget_versions | version | `integer` | Ya | `1` | Rahasia |
+| budget_versions | created_by | `bigint` | Tidak | `—` | Pribadi |
+| budget_versions | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| budget_versions | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | cache | key | `character varying(255)` | Ya | `—` | Terbatas |
 | cache | value | `text` | Ya | `—` | Terbatas |
 | cache | expiration | `integer` | Ya | `—` | Terbatas |
@@ -127,6 +179,27 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | continuity_notes | created_by | `bigint` | Ya | `—` | Pribadi |
 | continuity_notes | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | continuity_notes | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| cost_commitments | id | `uuid` | Ya | `—` | Rahasia |
+| cost_commitments | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| cost_commitments | project_id | `uuid` | Ya | `—` | Rahasia |
+| cost_commitments | project_budget_id | `uuid` | Ya | `—` | Rahasia |
+| cost_commitments | commitment_number | `character varying(40)` | Ya | `—` | Rahasia |
+| cost_commitments | budget_line_logical_key | `uuid` | Tidak | `—` | Rahasia |
+| cost_commitments | budget_category_id | `uuid` | Ya | `—` | Rahasia |
+| cost_commitments | department_id | `uuid` | Tidak | `—` | Rahasia |
+| cost_commitments | shooting_day_id | `uuid` | Tidak | `—` | Rahasia |
+| cost_commitments | description | `character varying(240)` | Ya | `—` | Rahasia |
+| cost_commitments | vendor_name | `character varying(160)` | Tidak | `—` | Rahasia |
+| cost_commitments | currency | `character(3)` | Ya | `'IDR'::bpchar` | Rahasia |
+| cost_commitments | original_amount | `numeric(20,2)` | Ya | `—` | Rahasia |
+| cost_commitments | consumed_amount | `numeric(20,2)` | Ya | `0.00` | Rahasia |
+| cost_commitments | released_amount | `numeric(20,2)` | Ya | `0.00` | Rahasia |
+| cost_commitments | status | `character varying(24)` | Ya | `'active'::character varying` | Rahasia |
+| cost_commitments | override_reason | `text` | Tidak | `—` | Rahasia |
+| cost_commitments | version | `integer` | Ya | `1` | Rahasia |
+| cost_commitments | created_by | `bigint` | Tidak | `—` | Pribadi |
+| cost_commitments | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| cost_commitments | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | crew_assignments | id | `uuid` | Ya | `—` | Rahasia |
 | crew_assignments | workspace_id | `uuid` | Ya | `—` | Rahasia |
 | crew_assignments | project_id | `uuid` | Ya | `—` | Rahasia |
@@ -257,6 +330,58 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | departments | is_template | `boolean` | Ya | `false` | Rahasia |
 | departments | archived_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
 | departments | archived_by | `bigint` | Tidak | `—` | Rahasia |
+| expense_line_items | id | `uuid` | Ya | `—` | Rahasia |
+| expense_line_items | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| expense_line_items | project_id | `uuid` | Ya | `—` | Rahasia |
+| expense_line_items | expense_request_id | `uuid` | Ya | `—` | Rahasia |
+| expense_line_items | description | `character varying(240)` | Ya | `—` | Rahasia |
+| expense_line_items | quantity | `numeric(14,4)` | Ya | `1.0000` | Rahasia |
+| expense_line_items | unit_cost | `numeric(20,2)` | Ya | `0.00` | Rahasia |
+| expense_line_items | amount | `numeric(20,2)` | Ya | `0.00` | Rahasia |
+| expense_line_items | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| expense_requests | id | `uuid` | Ya | `—` | Rahasia |
+| expense_requests | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| expense_requests | project_id | `uuid` | Ya | `—` | Rahasia |
+| expense_requests | project_budget_id | `uuid` | Ya | `—` | Rahasia |
+| expense_requests | expense_number | `character varying(40)` | Ya | `—` | Rahasia |
+| expense_requests | budget_line_logical_key | `uuid` | Tidak | `—` | Rahasia |
+| expense_requests | budget_category_id | `uuid` | Ya | `—` | Rahasia |
+| expense_requests | department_id | `uuid` | Tidak | `—` | Rahasia |
+| expense_requests | shooting_day_id | `uuid` | Tidak | `—` | Rahasia |
+| expense_requests | commitment_id | `uuid` | Tidak | `—` | Rahasia |
+| expense_requests | requester_id | `bigint` | Tidak | `—` | Rahasia |
+| expense_requests | expense_date | `date` | Ya | `—` | Rahasia |
+| expense_requests | description | `character varying(240)` | Ya | `—` | Rahasia |
+| expense_requests | currency | `character(3)` | Ya | `'IDR'::bpchar` | Rahasia |
+| expense_requests | amount | `numeric(20,2)` | Ya | `—` | Rahasia |
+| expense_requests | status | `character varying(24)` | Ya | `'draft'::character varying` | Rahasia |
+| expense_requests | notes | `text` | Tidak | `—` | Rahasia |
+| expense_requests | rejection_reason | `text` | Tidak | `—` | Rahasia |
+| expense_requests | override_reason | `text` | Tidak | `—` | Rahasia |
+| expense_requests | settlement_reference | `character varying(120)` | Tidak | `—` | Rahasia |
+| expense_requests | settlement_date | `date` | Tidak | `—` | Rahasia |
+| expense_requests | submitted_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| expense_requests | approved_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| expense_requests | approved_by | `bigint` | Tidak | `—` | Rahasia |
+| expense_requests | rejected_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| expense_requests | rejected_by | `bigint` | Tidak | `—` | Rahasia |
+| expense_requests | recognized_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| expense_requests | recognized_by | `bigint` | Tidak | `—` | Rahasia |
+| expense_requests | archived_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| expense_requests | version | `integer` | Ya | `1` | Rahasia |
+| expense_requests | created_by | `bigint` | Tidak | `—` | Pribadi |
+| expense_requests | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| expense_requests | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| expense_reversals | id | `uuid` | Ya | `—` | Rahasia |
+| expense_reversals | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| expense_reversals | project_id | `uuid` | Ya | `—` | Rahasia |
+| expense_reversals | expense_request_id | `uuid` | Ya | `—` | Rahasia |
+| expense_reversals | amount | `numeric(20,2)` | Ya | `—` | Rahasia |
+| expense_reversals | reason | `text` | Ya | `—` | Rahasia |
+| expense_reversals | commitment_restored | `boolean` | Ya | `false` | Rahasia |
+| expense_reversals | reversed_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| expense_reversals | created_by | `bigint` | Tidak | `—` | Pribadi |
+| expense_reversals | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | failed_jobs | id | `bigint` | Ya | `nextval('failed_jobs_id_seq'::regclass)` | Terbatas |
 | failed_jobs | uuid | `character varying(255)` | Ya | `—` | Terbatas |
 | failed_jobs | connection | `text` | Ya | `—` | Terbatas |
@@ -264,6 +389,17 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | failed_jobs | payload | `text` | Ya | `—` | Terbatas |
 | failed_jobs | exception | `text` | Ya | `—` | Terbatas |
 | failed_jobs | failed_at | `timestamp(0) without time zone` | Ya | `CURRENT_TIMESTAMP` | Terbatas |
+| financial_approval_histories | id | `uuid` | Ya | `—` | Rahasia |
+| financial_approval_histories | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| financial_approval_histories | project_id | `uuid` | Ya | `—` | Rahasia |
+| financial_approval_histories | entity_type | `character varying(32)` | Ya | `—` | Rahasia |
+| financial_approval_histories | entity_id | `uuid` | Ya | `—` | Rahasia |
+| financial_approval_histories | from_status | `character varying(24)` | Tidak | `—` | Rahasia |
+| financial_approval_histories | to_status | `character varying(24)` | Ya | `—` | Rahasia |
+| financial_approval_histories | action | `character varying(32)` | Ya | `—` | Rahasia |
+| financial_approval_histories | reason | `text` | Tidak | `—` | Rahasia |
+| financial_approval_histories | actor_id | `bigint` | Tidak | `—` | Pribadi |
+| financial_approval_histories | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | job_batches | id | `character varying(255)` | Ya | `—` | Terbatas |
 | job_batches | name | `character varying(255)` | Ya | `—` | Terbatas |
 | job_batches | total_jobs | `integer` | Ya | `—` | Terbatas |
@@ -317,6 +453,35 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | personal_access_tokens | expires_at | `timestamp(0) without time zone` | Tidak | `—` | Rahasia |
 | personal_access_tokens | created_at | `timestamp(0) without time zone` | Tidak | `—` | Rahasia |
 | personal_access_tokens | updated_at | `timestamp(0) without time zone` | Tidak | `—` | Rahasia |
+| petty_cash_funds | id | `uuid` | Ya | `—` | Rahasia |
+| petty_cash_funds | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| petty_cash_funds | project_id | `uuid` | Ya | `—` | Rahasia |
+| petty_cash_funds | name | `character varying(120)` | Ya | `—` | Rahasia |
+| petty_cash_funds | code | `character varying(30)` | Ya | `—` | Rahasia |
+| petty_cash_funds | currency | `character(3)` | Ya | `'IDR'::bpchar` | Rahasia |
+| petty_cash_funds | custodian_id | `bigint` | Tidak | `—` | Rahasia |
+| petty_cash_funds | opening_balance | `numeric(20,2)` | Ya | `0.00` | Rahasia |
+| petty_cash_funds | current_balance | `numeric(20,2)` | Ya | `0.00` | Rahasia |
+| petty_cash_funds | status | `character varying(20)` | Ya | `'open'::character varying` | Rahasia |
+| petty_cash_funds | reconciled_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| petty_cash_funds | closed_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| petty_cash_funds | version | `integer` | Ya | `1` | Rahasia |
+| petty_cash_funds | created_by | `bigint` | Tidak | `—` | Pribadi |
+| petty_cash_funds | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| petty_cash_funds | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| petty_cash_transactions | id | `uuid` | Ya | `—` | Rahasia |
+| petty_cash_transactions | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| petty_cash_transactions | project_id | `uuid` | Ya | `—` | Rahasia |
+| petty_cash_transactions | petty_cash_fund_id | `uuid` | Ya | `—` | Rahasia |
+| petty_cash_transactions | transaction_number | `character varying(40)` | Ya | `—` | Rahasia |
+| petty_cash_transactions | transaction_type | `character varying(24)` | Ya | `—` | Rahasia |
+| petty_cash_transactions | amount | `numeric(20,2)` | Ya | `—` | Rahasia |
+| petty_cash_transactions | balance_after | `numeric(20,2)` | Ya | `—` | Rahasia |
+| petty_cash_transactions | expense_request_id | `uuid` | Tidak | `—` | Rahasia |
+| petty_cash_transactions | description | `character varying(240)` | Ya | `—` | Rahasia |
+| petty_cash_transactions | occurred_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| petty_cash_transactions | created_by | `bigint` | Tidak | `—` | Pribadi |
+| petty_cash_transactions | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | production_calendar_events | id | `uuid` | Ya | `—` | Rahasia |
 | production_calendar_events | workspace_id | `uuid` | Ya | `—` | Rahasia |
 | production_calendar_events | project_id | `uuid` | Tidak | `—` | Rahasia |
@@ -378,6 +543,19 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | production_phases | actual_start_date | `date` | Tidak | `—` | Rahasia |
 | production_phases | actual_end_date | `date` | Tidak | `—` | Rahasia |
 | production_phases | notes | `text` | Tidak | `—` | Rahasia |
+| project_budgets | id | `uuid` | Ya | `—` | Rahasia |
+| project_budgets | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| project_budgets | project_id | `uuid` | Ya | `—` | Rahasia |
+| project_budgets | currency | `character(3)` | Ya | `'IDR'::bpchar` | Rahasia |
+| project_budgets | active_version_id | `uuid` | Tidak | `—` | Rahasia |
+| project_budgets | next_version_number | `integer` | Ya | `1` | Rahasia |
+| project_budgets | next_expense_number | `integer` | Ya | `1` | Rahasia |
+| project_budgets | next_commitment_number | `integer` | Ya | `1` | Rahasia |
+| project_budgets | next_petty_cash_number | `integer` | Ya | `1` | Rahasia |
+| project_budgets | version | `integer` | Ya | `1` | Rahasia |
+| project_budgets | created_by | `bigint` | Tidak | `—` | Pribadi |
+| project_budgets | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| project_budgets | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | project_members | id | `uuid` | Ya | `—` | Rahasia |
 | project_members | workspace_id | `uuid` | Ya | `—` | Rahasia |
 | project_members | project_id | `uuid` | Ya | `—` | Rahasia |

@@ -2760,3 +2760,103 @@ components:
         professional_email: { type: string, nullable: true }
         phone: { type: string, nullable: true }
         archived_at: { type: string, format: date-time, nullable: true }
+  /api/v1/workspaces/{workspace}/projects/{project}/finance/overview:
+    get:
+      summary: Authoritative production budget availability summary (A = B - E - C - R)
+      responses: { '200': { description: OK } }
+  /api/v1/workspaces/{workspace}/projects/{project}/finance/reports:
+    get:
+      summary: Category expenditure and expense lifecycle summary report
+      responses: { '200': { description: OK } }
+  /api/v1/workspaces/{workspace}/projects/{project}/budget-categories:
+    get:
+      summary: List project budget categories (auto-provisions 20 film production templates)
+      responses: { '200': { description: OK } }
+  /api/v1/workspaces/{workspace}/projects/{project}/budget-versions:
+    get:
+      summary: List budget versions
+      responses: { '200': { description: OK } }
+    post:
+      summary: Create a draft budget version
+      responses: { '201': { description: Created } }
+  /api/v1/workspaces/{workspace}/projects/{project}/budget-versions/{version}:
+    get:
+      summary: Show budget version and line items
+      responses: { '200': { description: OK } }
+  /api/v1/workspaces/{workspace}/projects/{project}/budget-versions/{version}/amend:
+    post:
+      summary: Clone an approved/superseded baseline into a new draft amendment preserving logical_key
+      responses: { '201': { description: Created } }
+  /api/v1/workspaces/{workspace}/projects/{project}/budget-versions/{version}/lines:
+    post:
+      summary: Add a budget line item with server-side exact decimal calculation
+      responses: { '201': { description: Created } }
+  /api/v1/workspaces/{workspace}/projects/{project}/budget-versions/{version}/submit:
+    post:
+      summary: Submit a draft budget version for approval
+      responses: { '200': { description: OK }, '409': { description: Conflict } }
+  /api/v1/workspaces/{workspace}/projects/{project}/budget-versions/{version}/approve:
+    post:
+      summary: Approve a submitted budget version (enforces separation of duties)
+      responses: { '200': { description: OK }, '403': { description: Forbidden }, '409': { description: Conflict } }
+  /api/v1/workspaces/{workspace}/projects/{project}/budget-versions/{version}/reject:
+    post:
+      summary: Reject a submitted budget version with required reason
+      responses: { '200': { description: OK }, '409': { description: Conflict } }
+  /api/v1/workspaces/{workspace}/projects/{project}/commitments:
+    get:
+      summary: List cost commitments with outstanding balance
+      responses: { '200': { description: OK } }
+    post:
+      summary: Create an active cost commitment with over-budget protection
+      responses: { '201': { description: Created }, '409': { description: Insufficient budget } }
+  /api/v1/workspaces/{workspace}/projects/{project}/commitments/{commitment}/release:
+    post:
+      summary: Release unused portion of an outstanding commitment
+      responses: { '200': { description: OK }, '409': { description: Conflict } }
+  /api/v1/workspaces/{workspace}/projects/{project}/expenses:
+    get:
+      summary: List paginated expense requests
+      responses: { '200': { description: OK } }
+    post:
+      summary: Create a draft expense request
+      responses: { '201': { description: Created } }
+  /api/v1/workspaces/{workspace}/projects/{project}/expenses/{expense}:
+    get:
+      summary: Show expense request details
+      responses: { '200': { description: OK } }
+  /api/v1/workspaces/{workspace}/projects/{project}/expenses/{expense}/submit:
+    post:
+      summary: Submit a draft or returned expense request
+      responses: { '200': { description: OK }, '409': { description: Conflict } }
+  /api/v1/workspaces/{workspace}/projects/{project}/expenses/{expense}/approve:
+    post:
+      summary: Approve a submitted expense request (enforces separation of duties and budget availability)
+      responses: { '200': { description: OK }, '403': { description: Forbidden }, '409': { description: Conflict } }
+  /api/v1/workspaces/{workspace}/projects/{project}/expenses/{expense}/reject:
+    post:
+      summary: Reject or return a submitted expense request with required reason
+      responses: { '200': { description: OK }, '409': { description: Conflict } }
+  /api/v1/workspaces/{workspace}/projects/{project}/expenses/{expense}/recognize:
+    post:
+      summary: Atomically recognize an approved expense and consume linked commitment
+      responses: { '200': { description: OK }, '409': { description: Conflict } }
+  /api/v1/workspaces/{workspace}/projects/{project}/expenses/{expense}/reverse:
+    post:
+      summary: Record an immutable reversal against a recognized expense
+      responses: { '201': { description: Created }, '409': { description: Conflict } }
+  /api/v1/workspaces/{workspace}/projects/{project}/petty-cash:
+    get:
+      summary: List project petty cash funds and transactions
+      responses: { '200': { description: OK } }
+    post:
+      summary: Open a petty cash fund (opening allocation is not a production expense)
+      responses: { '201': { description: Created } }
+  /api/v1/workspaces/{workspace}/projects/{project}/petty-cash/{fund}/transactions:
+    post:
+      summary: Record replenishment, disbursement (anti-overdraft), or cash return
+      responses: { '201': { description: Created }, '409': { description: Insufficient cash balance } }
+  /api/v1/workspaces/{workspace}/projects/{project}/petty-cash/{fund}/reconcile:
+    post:
+      summary: Reconcile or close a petty cash fund preserving transaction history
+      responses: { '200': { description: OK }, '409': { description: Conflict } }

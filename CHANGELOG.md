@@ -1,5 +1,14 @@
 # Changelog
 
+## Fase 11 — belum dirilis
+
+- **Checkpoint 0 (Hardening Phase 10.1)**: `expected_state_fingerprint` wajib (`422` bila hilang/malformed, `409` bila basi) dengan kanonisasi kunci JSON deterministik pada `CallSheetController::publish()`, serta pemisahan 3 izin operasi sensitif syuting (`call_sheets.publish`, `production_reports.finalize`, `shooting.reopen`).
+- Mengimplementasikan modul **Budgeting, Expense Management & Production Financial Control** multi-tenant (`feat/phase-11-budgeting-expense-management`):
+  - Migrasi maju `2027_01_09_000001_phase11_finance` menambah 11 tabel (`project_budgets`, `budget_categories`, `budget_versions`, `budget_line_items`, `cost_commitments`, `expense_requests`, `expense_line_items`, `expense_reversals`, `financial_approval_histories`, `petty_cash_funds`, `petty_cash_transactions`) dan memperluas constraint `audit_logs`/`activity_logs`.
+  - Aritmetika desimal eksak `MoneyService` berbasis `bcmath` (scale `2`, pembulatan half-up), formula ketersediaan anggaran $A = B - E - C - R$ tanpa penghitungan ganda, proteksi over-budget (`409`), separation of duties (larangan self-approval tanpa pengecualian eksplisit owner + alasan), snapshot tarif kru terlindungi izin `crew.rates.view`, dan kas kecil append-only anti-overdraft.
+  - 9 izin finansial baru (total 44 izin seeded).
+  - Antarmuka Vue 3 lazy-loaded (`FinanceOverviewPage`, `ExpensesPage`), tab `Keuangan` di `ProjectShellLayout`, paritas `id-ID`/`en-US`, dan `phase11-budgeting-expenses.spec.ts` pada `scripts/auth-browser.sh` (total 10 spec terautentikasi).
+
 ## Fase 10 — belum dirilis
 
 - Mengimplementasikan modul **Shooting Management, Call Sheets, Take Logging & Daily Production Reports** multi-tenant (`feat/phase-10-shooting-management-call-sheet`):

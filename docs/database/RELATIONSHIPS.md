@@ -16,6 +16,15 @@ Relasi tokenable Sanctum dan sessions.user_id bersifat logis. Identitas agregat 
 - `breakdown_elements` → `departments` melalui `FOREIGN KEY (department_id) REFERENCES departments(id)`
 - `breakdown_elements` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `breakdown_elements` → `breakdown_categories` melalui `FOREIGN KEY (workspace_id, project_id, category_id) REFERENCES breakdown_categories(workspace_id, project_id, id)`
+- `budget_categories` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL`
+- `budget_categories` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id) ON DELETE RESTRICT`
+- `budget_line_items` → `budget_categories` melalui `FOREIGN KEY (workspace_id, project_id, budget_category_id) REFERENCES budget_categories(workspace_id, project_id, id) ON DELETE RESTRICT`
+- `budget_line_items` → `budget_versions` melalui `FOREIGN KEY (workspace_id, project_id, budget_version_id) REFERENCES budget_versions(workspace_id, project_id, id) ON DELETE RESTRICT`
+- `budget_versions` → `users` melalui `FOREIGN KEY (approved_by) REFERENCES users(id) ON DELETE SET NULL`
+- `budget_versions` → `project_budgets` melalui `FOREIGN KEY (workspace_id, project_id, project_budget_id) REFERENCES project_budgets(workspace_id, project_id, id) ON DELETE RESTRICT`
+- `budget_versions` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL`
+- `budget_versions` → `users` melalui `FOREIGN KEY (rejected_by) REFERENCES users(id) ON DELETE SET NULL`
+- `budget_versions` → `users` melalui `FOREIGN KEY (submitted_by) REFERENCES users(id) ON DELETE SET NULL`
 - `call_sheet_revisions` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
 - `call_sheet_revisions` → `users` melalui `FOREIGN KEY (published_by) REFERENCES users(id)`
 - `call_sheet_revisions` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
@@ -33,6 +42,9 @@ Relasi tokenable Sanctum dan sessions.user_id bersifat logis. Identitas agregat 
 - `continuity_notes` → `scenes` melalui `FOREIGN KEY (workspace_id, project_id, scene_id) REFERENCES scenes(workspace_id, project_id, id)`
 - `continuity_notes` → `shooting_days` melalui `FOREIGN KEY (workspace_id, project_id, shooting_day_id) REFERENCES shooting_days(workspace_id, project_id, id)`
 - `continuity_notes` → `shot_executions` melalui `FOREIGN KEY (workspace_id, project_id, shot_execution_id) REFERENCES shot_executions(workspace_id, project_id, id)`
+- `cost_commitments` → `project_budgets` melalui `FOREIGN KEY (workspace_id, project_id, project_budget_id) REFERENCES project_budgets(workspace_id, project_id, id) ON DELETE RESTRICT`
+- `cost_commitments` → `budget_categories` melalui `FOREIGN KEY (workspace_id, project_id, budget_category_id) REFERENCES budget_categories(workspace_id, project_id, id) ON DELETE RESTRICT`
+- `cost_commitments` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL`
 - `crew_assignments` → `users` melalui `FOREIGN KEY (cancelled_by) REFERENCES users(id)`
 - `crew_assignments` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
 - `crew_assignments` → `crew_profiles` melalui `FOREIGN KEY (workspace_id, crew_profile_id) REFERENCES crew_profiles(workspace_id, id)`
@@ -67,8 +79,27 @@ Relasi tokenable Sanctum dan sessions.user_id bersifat logis. Identitas agregat 
 - `daily_production_reports` → `shooting_days` melalui `FOREIGN KEY (workspace_id, project_id, shooting_day_id) REFERENCES shooting_days(workspace_id, project_id, id)`
 - `departments` → `users` melalui `FOREIGN KEY (archived_by) REFERENCES users(id)`
 - `departments` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
+- `expense_line_items` → `expense_requests` melalui `FOREIGN KEY (workspace_id, project_id, expense_request_id) REFERENCES expense_requests(workspace_id, project_id, id) ON DELETE CASCADE`
+- `expense_requests` → `users` melalui `FOREIGN KEY (approved_by) REFERENCES users(id) ON DELETE SET NULL`
+- `expense_requests` → `project_budgets` melalui `FOREIGN KEY (workspace_id, project_id, project_budget_id) REFERENCES project_budgets(workspace_id, project_id, id) ON DELETE RESTRICT`
+- `expense_requests` → `budget_categories` melalui `FOREIGN KEY (workspace_id, project_id, budget_category_id) REFERENCES budget_categories(workspace_id, project_id, id) ON DELETE RESTRICT`
+- `expense_requests` → `cost_commitments` melalui `FOREIGN KEY (workspace_id, project_id, commitment_id) REFERENCES cost_commitments(workspace_id, project_id, id) ON DELETE RESTRICT`
+- `expense_requests` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL`
+- `expense_requests` → `users` melalui `FOREIGN KEY (recognized_by) REFERENCES users(id) ON DELETE SET NULL`
+- `expense_requests` → `users` melalui `FOREIGN KEY (rejected_by) REFERENCES users(id) ON DELETE SET NULL`
+- `expense_requests` → `users` melalui `FOREIGN KEY (requester_id) REFERENCES users(id) ON DELETE SET NULL`
+- `expense_reversals` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL`
+- `expense_reversals` → `expense_requests` melalui `FOREIGN KEY (workspace_id, project_id, expense_request_id) REFERENCES expense_requests(workspace_id, project_id, id) ON DELETE RESTRICT`
+- `financial_approval_histories` → `users` melalui `FOREIGN KEY (actor_id) REFERENCES users(id) ON DELETE SET NULL`
+- `financial_approval_histories` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id) ON DELETE RESTRICT`
 - `outbox_events` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `outbox_events` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
+- `petty_cash_funds` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL`
+- `petty_cash_funds` → `users` melalui `FOREIGN KEY (custodian_id) REFERENCES users(id) ON DELETE SET NULL`
+- `petty_cash_funds` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id) ON DELETE RESTRICT`
+- `petty_cash_transactions` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL`
+- `petty_cash_transactions` → `expense_requests` melalui `FOREIGN KEY (workspace_id, project_id, expense_request_id) REFERENCES expense_requests(workspace_id, project_id, id) ON DELETE RESTRICT`
+- `petty_cash_transactions` → `petty_cash_funds` melalui `FOREIGN KEY (workspace_id, project_id, petty_cash_fund_id) REFERENCES petty_cash_funds(workspace_id, project_id, id) ON DELETE RESTRICT`
 - `production_calendar_events` → `users` melalui `FOREIGN KEY (archived_by) REFERENCES users(id)`
 - `production_calendar_events` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
 - `production_calendar_events` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
@@ -84,6 +115,8 @@ Relasi tokenable Sanctum dan sessions.user_id bersifat logis. Identitas agregat 
 - `production_locations` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
 - `production_phases` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `production_phases` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
+- `project_budgets` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL`
+- `project_budgets` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id) ON DELETE RESTRICT`
 - `project_members` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `project_members` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id)`
 - `project_members` → `workspace_members` melalui `FOREIGN KEY (workspace_id, workspace_member_id) REFERENCES workspace_members(workspace_id, id)`

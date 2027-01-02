@@ -237,6 +237,7 @@ class ShootingController
 
             $day = ShootingDay::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->lockForUpdate()->findOrFail($dayId);
             if ($day->status === 'wrapped' && $validated['status'] !== 'wrapped') {
+                Gate::authorize('perform', [$this->c->workspace, 'shooting.reopen']);
                 abort_if(empty(trim((string) ($validated['reason'] ?? ''))), 422, 'Reopening a wrapped shooting day requires a reason.');
             }
 

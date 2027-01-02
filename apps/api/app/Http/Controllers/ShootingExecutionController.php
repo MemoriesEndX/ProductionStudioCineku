@@ -293,7 +293,7 @@ class ShootingExecutionController
         $report = DB::transaction(function () use ($projectId, $dayId, $validated) {
             $project = $this->resolveProject($this->c, $projectId, true);
             Gate::authorize('view', $project);
-            Gate::authorize('perform', [$this->c->workspace, 'shooting.manage']);
+            Gate::authorize('perform', [$this->c->workspace, 'production_reports.finalize']);
             abort_if($project->archived_at !== null, 409, 'Archived projects cannot finalize reports.');
 
             $day = ShootingDay::forWorkspace($this->c->workspace->id)

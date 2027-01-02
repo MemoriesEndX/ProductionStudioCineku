@@ -872,5 +872,63 @@
       "callSheetPublished": "Revisi call sheet berhasil diterbitkan.",
       "dprFinalized": "Laporan produksi harian difinalisasi."
     }
+  },
+  "finance": {
+    "tab": "Keuangan",
+    "print": "Cetak Laporan",
+    "noBaseline": "Belum ada baseline disetujui",
+    "tabs": {
+      "overview": "Ringkasan Anggaran",
+      "expenses": "Komitmen & Pengeluaran"
+    },
+    "overview": {
+      "title": "Keuangan Produksi",
+      "subtitle": "Kelola anggaran, versi baseline, komitmen biaya, pengeluaran aktual, dan kas kecil."
+    },
+    "kpi": {
+      "approved": "Anggaran Disetujui",
+      "actual": "Pengeluaran Aktual",
+      "committed": "Komitmen Terbuka",
+      "outstandingOnly": "Sisa belum direalisasikan",
+      "available": "Anggaran Tersedia",
+      "utilized": "terpakai",
+      "utilization": "Utilisasi Anggaran Gabungan"
+    },
+    "versions": {
+      "title": "Versi Anggaran",
+      "placeholder": "Judul versi anggaran...",
+      "empty": "Belum ada versi anggaran untuk proyek ini."
+    },
+    "expenses": {
+      "title": "Komitmen, Pengeluaran & Kas Kecil",
+      "subtitle": "Catat komitmen dana, permintaan pengeluaran, pengakuan aktual, dan dana kas kecil.",
+      "requests": "Permintaan Pengeluaran"
+    },
+    "commitments": {
+      "title": "Komitmen Biaya"
+    },
+    "pettyCash": {
+      "title": "Kas Kecil"
+    },
+    "table": {
+      "code": "Kode",
+      "description": "Deskripsi",
+      "qty": "Jml",
+      "amount": "Nominal",
+      "actions": "Aksi"
+    },
+    "actions": {
+      "submit": "Ajukan",
+      "approve": "Setujui",
+      "recognize": "Akui Aktual"
+    },
+    "toasts": {
+      "versionCreated": "Versi anggaran dibuat.",
+      "submitted": "Anggaran diajukan untuk persetujuan.",
+      "approved": "Baseline anggaran disetujui.",
+      "commitmentCreated": "Komitmen biaya dicatat.",
+      "expenseCreated": "Permintaan pengeluaran dibuat.",
+      "fundCreated": "Dana kas kecil dibuka."
+    }
   }
 }

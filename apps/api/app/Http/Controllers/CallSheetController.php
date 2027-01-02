@@ -34,6 +34,11 @@ class CallSheetController
             ->with('revisions')
             ->first();
 
+        if ($sheet) {
+            $snapshot = $this->buildSnapshot($project, $day, $sheet);
+            $sheet->setAttribute('state_fingerprint', $this->fingerprint($snapshot));
+        }
+
         return response()->json(['data' => $sheet]);
     }
 
@@ -84,7 +89,10 @@ class CallSheetController
                 SecurityAudit::record($this->c->workspace, 'call_sheet.updated', $sheet->id, [], ['title' => $sheet->title], ['entity_title' => $sheet->title]);
             }
 
-            return $sheet->load('revisions');
+            $sheet->load('revisions');
+            $sheet->setAttribute('state_fingerprint', $this->fingerprint($this->buildSnapshot($project, $day, $sheet)));
+
+            return $sheet;
         });
 
         return response()->json(['data' => $sheet]);
@@ -99,6 +107,7 @@ class CallSheetController
         abort_unless(Str::isUuid($dayId), 404);
         $validated = $r->validate([
             'expected_version' => ['required', 'integer', 'min:1'],
+            'expected_state_fingerprint' => ['nullable', 'string', 'size:64'],
         ]);
 
         $rev = DB::transaction(function () use ($projectId, $dayId, $validated) {
@@ -109,12 +118,6 @@ class CallSheetController
 
             $day = ShootingDay::forWorkspace($this->c->workspace->id)
                 ->where('project_id', $project->id)
-                ->with([
-                    'unit:id,name,code',
-                    'location:id,name,address_text,int_ext',
-                    'strips.scene:id,scene_number,heading,int_ext,time_of_day',
-                    'callAssignments',
-                ])
                 ->lockForUpdate()
                 ->findOrFail($dayId);
 
@@ -124,6 +127,18 @@ class CallSheetController
                 ->firstOrFail();
 
             abort_if((int) $sheet->version !== (int) $validated['expected_version'], 409, 'Call sheet version conflict. Refresh before publishing.');
+
+            // Privacy-safe operational snapshot (no crew rates, contracts, private emails/phones, or script dialogue)
+            $snapshot = $this->buildSnapshot($project, $day, $sheet);
+            $contentHash = $this->fingerprint($snapshot);
+
+            if (! empty($validated['expected_state_fingerprint'])) {
+                abort_if(
+                    ! hash_equals($contentHash, $validated['expected_state_fingerprint']),
+                    409,
+                    'Call sheet schedule state changed since preview. Refresh before publishing.',
+                );
+            }
 
             // Mark previously published revisions superseded without altering their snapshots
             CallSheetRevision::forWorkspace($this->c->workspace->id)
@@ -136,40 +151,6 @@ class CallSheetController
             $sheet->version = (int) $sheet->version + 1;
             $sheet->save();
 
-            // Privacy-safe operational snapshot (no crew rates, contracts, private emails/phones, or script dialogue)
-            $snapshot = [
-                'project_title' => $project->title,
-                'project_code' => $project->project_code,
-                'call_sheet_title' => $sheet->title,
-                'day_number' => (int) $day->day_number,
-                'shooting_date' => $day->shooting_date?->toDateString(),
-                'timezone' => $day->timezone,
-                'unit' => $day->unit ? ['name' => $day->unit->name, 'code' => $day->unit->code] : null,
-                'location' => $day->location ? ['name' => $day->location->name, 'address_text' => $day->location->address_text] : null,
-                'general_call_at' => $day->general_call_at?->toIso8601String(),
-                'estimated_wrap_at' => $day->estimated_wrap_at?->toIso8601String(),
-                'parking_instructions' => $sheet->parking_instructions,
-                'emergency_info' => $sheet->emergency_info,
-                'general_notes' => $sheet->general_notes,
-                'operational_contacts' => $sheet->operational_contacts ?? [],
-                'schedule' => $day->strips->map(fn ($st) => [
-                    'strip_type' => $st->strip_type,
-                    'label' => $st->label,
-                    'scene_number' => $st->scene?->scene_number,
-                    'scene_heading' => $st->scene?->heading,
-                    'starts_at' => $st->starts_at?->toIso8601String(),
-                    'ends_at' => $st->ends_at?->toIso8601String(),
-                    'estimated_duration_seconds' => $st->estimated_duration_seconds,
-                ])->values()->all(),
-                'calls' => $day->callAssignments->map(fn ($ca) => [
-                    'call_type' => $ca->call_type,
-                    'display_name' => $ca->display_name,
-                    'role_label' => $ca->role_label,
-                    'call_time_at' => $ca->call_time_at?->toIso8601String(),
-                    'reporting_location' => $ca->reporting_location,
-                ])->values()->all(),
-            ];
-
             $rev = new CallSheetRevision;
             $rev->forceFill([
                 'id' => Str::uuid7()->toString(),
@@ -180,7 +161,7 @@ class CallSheetController
                 'status' => 'published',
                 'timezone' => $day->timezone,
                 'snapshot_json' => $snapshot,
-                'content_hash' => hash('sha256', json_encode($snapshot, JSON_THROW_ON_ERROR)),
+                'content_hash' => $contentHash,
                 'published_at' => now(),
                 'published_by' => auth()->id(),
                 'created_by' => auth()->id(),
@@ -208,5 +189,59 @@ class CallSheetController
         }
 
         return response()->json(['data' => $sheet->revisions()->get()]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function buildSnapshot($project, ShootingDay $day, CallSheet $sheet): array
+    {
+        $day->load([
+            'unit:id,name,code',
+            'location:id,name,address_text,int_ext',
+            'strips.scene:id,scene_number,heading,int_ext,time_of_day',
+            'callAssignments',
+        ]);
+
+        return [
+            'project_title' => $project->title,
+            'project_code' => $project->project_code,
+            'call_sheet_title' => $sheet->title,
+            'day_number' => (int) $day->day_number,
+            'shooting_date' => $day->shooting_date?->toDateString(),
+            'timezone' => $day->timezone,
+            'unit' => $day->unit ? ['name' => $day->unit->name, 'code' => $day->unit->code] : null,
+            'location' => $day->location ? ['name' => $day->location->name, 'address_text' => $day->location->address_text] : null,
+            'general_call_at' => $day->general_call_at?->toIso8601String(),
+            'estimated_wrap_at' => $day->estimated_wrap_at?->toIso8601String(),
+            'parking_instructions' => $sheet->parking_instructions,
+            'emergency_info' => $sheet->emergency_info,
+            'general_notes' => $sheet->general_notes,
+            'operational_contacts' => $sheet->operational_contacts ?? [],
+            'schedule' => $day->strips->map(fn ($st) => [
+                'strip_type' => $st->strip_type,
+                'label' => $st->label,
+                'scene_number' => $st->scene?->scene_number,
+                'scene_heading' => $st->scene?->heading,
+                'starts_at' => $st->starts_at?->toIso8601String(),
+                'ends_at' => $st->ends_at?->toIso8601String(),
+                'estimated_duration_seconds' => $st->estimated_duration_seconds,
+            ])->values()->all(),
+            'calls' => $day->callAssignments->map(fn ($ca) => [
+                'call_type' => $ca->call_type,
+                'display_name' => $ca->display_name,
+                'role_label' => $ca->role_label,
+                'call_time_at' => $ca->call_time_at?->toIso8601String(),
+                'reporting_location' => $ca->reporting_location,
+            ])->values()->all(),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $snapshot
+     */
+    private function fingerprint(array $snapshot): string
+    {
+        return hash('sha256', json_encode($snapshot, JSON_THROW_ON_ERROR));
     }
 }

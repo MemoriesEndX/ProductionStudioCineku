@@ -69,8 +69,11 @@ export const shootingApi = {
     const { data } = await api.put(`/workspaces/${ws}/projects/${pid}/shooting-days/${dayId}/call-sheet`, payload)
     return data.data
   },
-  async publishCallSheet(ws: string, pid: string, dayId: string, expectedVersion: number) {
-    const { data } = await api.post(`/workspaces/${ws}/projects/${pid}/shooting-days/${dayId}/call-sheet/publish`, { expected_version: expectedVersion })
+  async publishCallSheet(ws: string, pid: string, dayId: string, expectedVersion: number, expectedStateFingerprint?: string) {
+    const { data } = await api.post(`/workspaces/${ws}/projects/${pid}/shooting-days/${dayId}/call-sheet/publish`, {
+      expected_version: expectedVersion,
+      expected_state_fingerprint: expectedStateFingerprint,
+    })
     return data.data
   },
   async createExecution(ws: string, pid: string, dayId: string, shotId: string, status = 'pending') {

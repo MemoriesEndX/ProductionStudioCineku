@@ -42,7 +42,8 @@ class ShootingExecutionController
             Gate::authorize('perform', [$this->c->workspace, 'shooting.manage']);
             abort_if($project->archived_at !== null, 409, 'Archived projects cannot record shot executions.');
 
-            $day = ShootingDay::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->findOrFail($dayId);
+            $day = ShootingDay::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->lockForUpdate()->findOrFail($dayId);
+            abort_if(in_array($day->status, ['wrapped', 'cancelled'], true), 409, 'Wrapped or cancelled shooting days cannot record shot executions without reopening.');
             $shot = Shot::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->whereNull('archived_at')->findOrFail($validated['shot_id']);
 
             $status = $validated['status'] ?? 'pending';
@@ -84,6 +85,8 @@ class ShootingExecutionController
             abort_if($project->archived_at !== null, 409, 'Archived projects cannot modify shot executions.');
 
             $ex = ShotExecution::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->lockForUpdate()->findOrFail($executionId);
+            $day = ShootingDay::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->lockForUpdate()->findOrFail($ex->shooting_day_id);
+            abort_if(in_array($day->status, ['wrapped', 'cancelled'], true), 409, 'Wrapped or cancelled shooting days cannot modify shot executions without reopening.');
             $ex->status = $validated['status'];
             if ($validated['status'] === 'shooting' && ! $ex->actual_started_at) {
                 $ex->actual_started_at = now();
@@ -126,6 +129,8 @@ class ShootingExecutionController
             abort_if($project->archived_at !== null, 409, 'Archived projects cannot record takes.');
 
             $ex = ShotExecution::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->lockForUpdate()->findOrFail($executionId);
+            $day = ShootingDay::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->lockForUpdate()->findOrFail($ex->shooting_day_id);
+            abort_if(in_array($day->status, ['wrapped', 'cancelled'], true), 409, 'Wrapped or cancelled shooting days cannot record takes without reopening.');
             $num = (int) $ex->next_take_number;
             $ex->next_take_number = $num + 1;
             $ex->save();
@@ -173,7 +178,9 @@ class ShootingExecutionController
             Gate::authorize('perform', [$this->c->workspace, 'shooting.manage']);
             abort_if($project->archived_at !== null, 409, 'Archived projects cannot modify takes.');
 
-            ShotExecution::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->lockForUpdate()->findOrFail($executionId);
+            $ex = ShotExecution::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->lockForUpdate()->findOrFail($executionId);
+            $day = ShootingDay::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->lockForUpdate()->findOrFail($ex->shooting_day_id);
+            abort_if(in_array($day->status, ['wrapped', 'cancelled'], true), 409, 'Wrapped or cancelled shooting days cannot modify takes without reopening.');
             Take::forWorkspace($this->c->workspace->id)->where('shot_execution_id', $executionId)->where('is_preferred', true)->update(['is_preferred' => false]);
 
             $take = Take::forWorkspace($this->c->workspace->id)->where('shot_execution_id', $executionId)->lockForUpdate()->findOrFail($takeId);
@@ -205,7 +212,7 @@ class ShootingExecutionController
             Gate::authorize('perform', [$this->c->workspace, 'shooting.manage']);
             abort_if($project->archived_at !== null, 409, 'Archived projects cannot add continuity notes.');
 
-            $day = ShootingDay::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->findOrFail($dayId);
+            $day = ShootingDay::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->lockForUpdate()->findOrFail($dayId);
             if (! empty($validated['scene_id'])) {
                 Scene::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->findOrFail($validated['scene_id']);
             }
@@ -251,7 +258,7 @@ class ShootingExecutionController
             Gate::authorize('perform', [$this->c->workspace, 'shooting.manage']);
             abort_if($project->archived_at !== null, 409, 'Archived projects cannot log production issues.');
 
-            $day = ShootingDay::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->findOrFail($dayId);
+            $day = ShootingDay::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->lockForUpdate()->findOrFail($dayId);
             if (! empty($validated['task_id'])) {
                 Task::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->findOrFail($validated['task_id']);
             }

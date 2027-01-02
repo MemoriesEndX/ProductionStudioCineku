@@ -285,6 +285,7 @@ class ShootingController
             abort_if($project->archived_at !== null, 409, 'Archived projects cannot modify shooting strips.');
 
             $day = ShootingDay::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->lockForUpdate()->findOrFail($dayId);
+            abort_if(in_array($day->status, ['wrapped', 'cancelled'], true), 409, 'Wrapped or cancelled shooting days cannot be modified without reopening.');
             if (! empty($validated['scene_id'])) {
                 Scene::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->whereNull('archived_at')->findOrFail($validated['scene_id']);
             }
@@ -345,7 +346,8 @@ class ShootingController
             Gate::authorize('view', $project);
             Gate::authorize('perform', [$this->c->workspace, 'shooting.manage']);
             abort_if($project->archived_at !== null, 409, 'Archived projects cannot reorder strips.');
-            ShootingDay::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->findOrFail($dayId);
+            $day = ShootingDay::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->lockForUpdate()->findOrFail($dayId);
+            abort_if(in_array($day->status, ['wrapped', 'cancelled'], true), 409, 'Wrapped or cancelled shooting days cannot reorder strips without reopening.');
 
             $order = 1000;
             foreach ($validated['strip_ids'] as $id) {
@@ -385,7 +387,8 @@ class ShootingController
             Gate::authorize('perform', [$this->c->workspace, 'shooting.manage']);
             abort_if($project->archived_at !== null, 409, 'Archived projects cannot add call assignments.');
 
-            $day = ShootingDay::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->findOrFail($dayId);
+            $day = ShootingDay::forWorkspace($this->c->workspace->id)->where('project_id', $project->id)->lockForUpdate()->findOrFail($dayId);
+            abort_if(in_array($day->status, ['wrapped', 'cancelled'], true), 409, 'Wrapped or cancelled shooting days cannot add call assignments without reopening.');
             if (! empty($validated['crew_profile_id'])) {
                 CrewProfile::forWorkspace($this->c->workspace->id)->whereNull('archived_at')->findOrFail($validated['crew_profile_id']);
             }

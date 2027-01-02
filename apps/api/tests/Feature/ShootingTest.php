@@ -208,4 +208,94 @@ it('calculates mandatory 60% unique shot progress without double counting repeat
     expect($dpr['status'])->toBe('finalized');
     expect($dpr['snapshot_json']['unique_shots_completed'])->toBe(3);
     expect($dpr['snapshot_json']['total_takes'])->toBe(2);
+
+    // Wrapped day guards block strip/execution/take mutations until explicitly reopened
+    asShootUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/shooting-days/{$day1}/strips", [
+        'strip_type' => 'prep',
+        'label' => 'Late Change',
+    ])->assertStatus(409);
+    asShootUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/shot-executions/{$ex0}/takes", [
+        'result' => 'good',
+    ])->assertStatus(409);
+    asShootUser($owner)->patchJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/shot-executions/{$ex0}", [
+        'status' => 'deferred',
+    ])->assertStatus(409);
+
+    // Explicit reopen with reason restores mutability & preserves historical DPR Rev 1
+    asShootUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/shooting-days/{$day1}/transition", [
+        'status' => 'in_progress',
+        'reason' => 'Pickup shot approved by producer',
+    ])->assertOk();
+    asShootUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/shot-executions/{$ex0}/takes", [
+        'result' => 'good',
+        'duration_seconds' => 10,
+    ])->assertCreated();
+    $dpr2 = asShootUser($owner)->postJson("/api/v1/workspaces/{$ws->id}/projects/{$pid}/shooting-days/{$day1}/reports/finalize", ['notes' => 'Revised wrap'])->assertCreated()->json('data');
+    expect($dpr2['revision_number'])->toBe(2);
+    expect($dpr2['snapshot_json']['total_takes'])->toBe(3);
+    $historicalDpr1 = DB::table('daily_production_reports')->where('id', $dpr['id'])->first();
+    expect(json_decode($historicalDpr1->snapshot_json, true)['total_takes'])->toBe(2);
+});
+
+it('rejects stale call sheet state_fingerprint, isolates cross-tenant shooting resources, and guards archived projects', function () {
+    $ownerA = makeShootUser('Producer A');
+    $wsA = app(WorkspaceProvisioning::class)->create($ownerA, ['name' => 'Studio A', 'slug' => 'sa-'.strtolower(Str::random(6))]);
+    $ownerB = makeShootUser('Producer B');
+    $wsB = app(WorkspaceProvisioning::class)->create($ownerB, ['name' => 'Studio B', 'slug' => 'sb-'.strtolower(Str::random(6))]);
+
+    $pidA = asShootUser($ownerA)->postJson("/api/v1/workspaces/{$wsA->id}/projects", [
+        'title' => 'Film A',
+        'project_code' => 'FLMA',
+        'project_type' => 'short_film',
+    ])->assertCreated()->json('data.id');
+
+    $pidB = asShootUser($ownerB)->postJson("/api/v1/workspaces/{$wsB->id}/projects", [
+        'title' => 'Film B',
+        'project_code' => 'FLMB',
+        'project_type' => 'short_film',
+    ])->assertCreated()->json('data.id');
+
+    $unitsA = asShootUser($ownerA)->getJson("/api/v1/workspaces/{$wsA->id}/projects/{$pidA}/shooting-units")->assertOk()->json('data');
+    $dayA = asShootUser($ownerA)->postJson("/api/v1/workspaces/{$wsA->id}/projects/{$pidA}/shooting-days", [
+        'shooting_unit_id' => $unitsA[0]['id'],
+        'shooting_date' => '2027-06-01',
+    ])->assertCreated()->json('data.id');
+
+    // Cross-tenant isolation: Workspace B cannot view or modify Workspace A's shooting day (conceals existence with 404)
+    asShootUser($ownerB)->getJson("/api/v1/workspaces/{$wsB->id}/projects/{$pidB}/shooting-days/{$dayA}")->assertNotFound();
+    asShootUser($ownerB)->getJson("/api/v1/workspaces/{$wsA->id}/projects/{$pidA}/shooting-days/{$dayA}")->assertNotFound();
+
+    // Call sheet fingerprint detects schedule mutations even when call_sheets.version has NOT changed
+    $cs = asShootUser($ownerA)->putJson("/api/v1/workspaces/{$wsA->id}/projects/{$pidA}/shooting-days/{$dayA}/call-sheet", [
+        'title' => 'CS Day 1',
+    ])->assertOk()->json('data');
+    expect($cs['state_fingerprint'])->toHaveLength(64);
+
+    asShootUser($ownerA)->postJson("/api/v1/workspaces/{$wsA->id}/projects/{$pidA}/shooting-days/{$dayA}/strips", [
+        'strip_type' => 'meal_break',
+        'label' => 'Lunch Break',
+    ])->assertCreated();
+
+    asShootUser($ownerA)->postJson("/api/v1/workspaces/{$wsA->id}/projects/{$pidA}/shooting-days/{$dayA}/call-sheet/publish", [
+        'expected_version' => $cs['version'],
+        'expected_state_fingerprint' => $cs['state_fingerprint'],
+    ])->assertStatus(409);
+
+    $freshCs = asShootUser($ownerA)->getJson("/api/v1/workspaces/{$wsA->id}/projects/{$pidA}/shooting-days/{$dayA}/call-sheet")->assertOk()->json('data');
+    asShootUser($ownerA)->postJson("/api/v1/workspaces/{$wsA->id}/projects/{$pidA}/shooting-days/{$dayA}/call-sheet/publish", [
+        'expected_version' => $freshCs['version'],
+        'expected_state_fingerprint' => $freshCs['state_fingerprint'],
+    ])->assertCreated();
+
+    // Archived project blocks new shooting units and days
+    asShootUser($ownerA)->postJson("/api/v1/workspaces/{$wsA->id}/projects/{$pidA}/archive", ['reason' => 'Wrapped project'])->assertOk();
+    asShootUser($ownerA)->postJson("/api/v1/workspaces/{$wsA->id}/projects/{$pidA}/shooting-units", [
+        'name' => 'Late Unit',
+        'code' => 'LATE',
+        'unit_type' => 'custom',
+    ])->assertStatus(409);
+    asShootUser($ownerA)->postJson("/api/v1/workspaces/{$wsA->id}/projects/{$pidA}/shooting-days", [
+        'shooting_unit_id' => $unitsA[0]['id'],
+        'shooting_date' => '2027-06-02',
+    ])->assertStatus(409);
 });

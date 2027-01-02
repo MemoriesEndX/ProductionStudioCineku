@@ -23,8 +23,15 @@ Migration: `apps/api/database/migrations/2027_01_08_000001_phase10_shooting.php`
 
 ## Call Sheet Immutable Snapshots & Printing
 
-- `POST .../call-sheet/publish` checks `expected_version` (`409` if stale), marks any prior `published` revision as `superseded` without mutating its snapshot, stores a SHA-256 `content_hash`, and excludes private crew emails/phones, compensation, contracts, and raw screenplay dialogue.
+- `GET/PUT .../call-sheet` returns a SHA-256 `state_fingerprint` computed from the canonical operational snapshot (day metadata, unit, location, strips, scenes, call assignments, and operational contacts).
+- `POST .../call-sheet/publish` checks both `expected_version` and optional `expected_state_fingerprint` under `lockForUpdate()` (`409` if stale), marks any prior `published` revision as `superseded` without mutating its snapshot, stores a SHA-256 `content_hash`, and excludes private crew emails/phones, compensation, contracts, and raw screenplay dialogue.
 - Browser print-to-PDF (`window.print()`) prints clean A4 documents with `print:hidden` navigation/controls.
+
+## Phase 10.1 Hardening
+
+- **Wrapped / cancelled day guards**: strip creation/reordering, call assignments, shot execution creation/updates, take logging, and preferred-take selection lock `shooting_days` (`lockForUpdate()`) and reject mutations with `409 Conflict` when the day is `wrapped` or `cancelled`. Reopening a wrapped day requires an explicit reason (`422` without reason); finalizing a Daily Production Report remains allowed after wrap.
+- **Cross-tenant anti-enumeration & archive guards**: accessing another workspace's shooting resources returns `404 Not Found`; mutations on archived projects return `409 Conflict`.
+- **WCAG AA dark-mode contrast fix**: `--primary-hover` in `apps/web/src/styles/tokens.css` was darkened from `#8568ec` (`4.04:1`) to `#6746d9` (`> 5.8:1` against `#ffffff`) to fix the `axe-core` failure on `e2e/phase10-shooting-management.spec.ts` in CI.
 
 ## Shooting Progress Formula
 

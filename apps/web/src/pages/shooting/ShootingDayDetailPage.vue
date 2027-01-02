@@ -48,7 +48,7 @@ async function saveAndPublishCallSheet() {
   const sheet = await shootingApi.upsertCallSheet(wsId.value, projectId.value, dayId.value, {
     title: csTitle.value.trim() || `Call Sheet Day ${day.value.day_number}`,
   })
-  await shootingApi.publishCallSheet(wsId.value, projectId.value, dayId.value, sheet.version)
+  await shootingApi.publishCallSheet(wsId.value, projectId.value, dayId.value, sheet.version, sheet.state_fingerprint)
   toast.value = t('shooting.toasts.callSheetPublished')
   await load()
 }

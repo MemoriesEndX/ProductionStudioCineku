@@ -10,7 +10,7 @@ use App\Models\ExpenseReversal;
 use App\Models\FinancialApprovalHistory;
 use App\Models\Project;
 use App\Models\ProjectBudget;
-use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -50,43 +50,43 @@ class FinanceService
             if (! preg_match('/^[A-Z]{3}$/', $curr)) {
                 $curr = 'IDR';
             }
-            try {
-                $budget = new ProjectBudget;
-                $budget->forceFill([
+            $now = now();
+            // Atomic INSERT ... ON CONFLICT DO NOTHING — safe inside PostgreSQL transactions and concurrent requests
+            DB::table('project_budgets')->insertOrIgnore([
+                'id' => Str::uuid7()->toString(),
+                'workspace_id' => $workspaceId,
+                'project_id' => $project->id,
+                'currency' => $curr,
+                'next_version_number' => 1,
+                'next_expense_number' => 1,
+                'next_commitment_number' => 1,
+                'next_petty_cash_number' => 1,
+                'version' => 1,
+                'created_by' => auth()->id(),
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+            $budget = ProjectBudget::forWorkspace($workspaceId)->where('project_id', $project->id)->firstOrFail();
+        }
+
+        $existingCount = BudgetCategory::forWorkspace($workspaceId)->where('project_id', $project->id)->count();
+        if ($existingCount < count(self::DEFAULT_CATEGORIES)) {
+            $now = now();
+            $rows = [];
+            foreach (self::DEFAULT_CATEGORIES as $tpl) {
+                $rows[] = [
                     'id' => Str::uuid7()->toString(),
                     'workspace_id' => $workspaceId,
                     'project_id' => $project->id,
-                    'currency' => $curr,
-                    'next_version_number' => 1,
-                    'next_expense_number' => 1,
-                    'next_commitment_number' => 1,
-                    'next_petty_cash_number' => 1,
-                    'version' => 1,
+                    'code' => $tpl['code'],
+                    'name' => $tpl['name'],
+                    'sort_order' => $tpl['sort_order'],
                     'created_by' => auth()->id(),
-                ])->save();
-            } catch (UniqueConstraintViolationException) {
-                $budget = ProjectBudget::forWorkspace($workspaceId)->where('project_id', $project->id)->firstOrFail();
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
             }
-        }
-
-        $hasCategories = BudgetCategory::forWorkspace($workspaceId)->where('project_id', $project->id)->exists();
-        if (! $hasCategories) {
-            foreach (self::DEFAULT_CATEGORIES as $tpl) {
-                try {
-                    $cat = new BudgetCategory;
-                    $cat->forceFill([
-                        'id' => Str::uuid7()->toString(),
-                        'workspace_id' => $workspaceId,
-                        'project_id' => $project->id,
-                        'code' => $tpl['code'],
-                        'name' => $tpl['name'],
-                        'sort_order' => $tpl['sort_order'],
-                        'created_by' => auth()->id(),
-                    ])->save();
-                } catch (UniqueConstraintViolationException) {
-                    // Concurrent safe
-                }
-            }
+            DB::table('budget_categories')->insertOrIgnore($rows);
         }
 
         return $budget;

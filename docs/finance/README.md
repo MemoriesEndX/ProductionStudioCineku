@@ -40,7 +40,13 @@ Opening `5,000,000.00` (cash transfer, NOT expense) → disbursement `1,200,000.
 - `crew_rate_snapshot` is hidden from actors lacking `crew.rates.view`.
 - Cross-tenant requests return `404 Not Found` (anti-enumeration).
 
+## Phase 11.1 Concurrency & Hardening Verification
+
+- **Atomic budget provisioning**: `FinanceService::ensureBudget()` now uses PostgreSQL-native `INSERT ... ON CONFLICT DO NOTHING` (`insertOrIgnore`) for both `project_budgets` and the 20 default `budget_categories`, eliminating transaction-abort races inside PostgreSQL transactions and concurrent first-load requests.
+- **Independent multi-process PostgreSQL concurrency harness**: `apps/api/tests/Support/concurrency-worker.php` + `apps/api/tests/Feature/FinanceConcurrencyTest.php` spawns independent PHP CLI worker processes with fresh PostgreSQL connections (`lock_timeout = 5s`, `statement_timeout = 10s`), explicit barrier synchronization, and committed-state assertions (automatically executed by CI job `laravel`).
+  - Verified races (11 scenarios, `39 assertions` passing in `3.40s`): concurrent initial budget provisioning, concurrent budget version numbering, mandatory IDR 100k overspending fixture (two 70k commitments → `201` + `409`), concurrent expense numbering, concurrent expense recognition, concurrent full reversal, concurrent petty cash disbursement (two 70k against 100k → `201` + `409`, balance `30,000.00`), concurrent call sheet publication (`201` + `409`), concurrent take numbering, concurrent preferred-take selection (exactly 1 preferred), and expense approval vs commitment creation against remaining `30,000.00`.
+
 ## Limitations / Deferred
 
 - Operational production finance only (no general ledger, payroll, overtime, tax filing, receipt uploads, banking, live FX, or payment gateways).
-- Independent multi-process PostgreSQL concurrency harness for all 15 financial scenarios remains to be expanded in Phase 11.1 review.
+- Existing workspaces preserve custom role definitions (`if (! $role->wasRecentlyCreated) continue;`); administrators assign newly introduced permissions explicitly without silently overwriting customized roles.

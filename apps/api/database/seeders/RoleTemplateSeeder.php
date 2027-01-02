@@ -19,8 +19,8 @@ class RoleTemplateSeeder extends Seeder
         'department_head' => 'crew.view tasks.view tasks.manage',
         'crew_member' => 'tasks.view schedules.view',
         'finance' => 'crew.view crew.rates.view crew.rates.manage crew.contracts.view budgets.view budgets.manage expenses.view expenses.create expenses.approve expenses.recognize expenses.reverse commitments.manage petty_cash.manage petty_cash.reconcile reports.view',
-        'editor' => 'postproduction.view postproduction.manage assets.view assets.manage',
-        'reviewer' => 'postproduction.view',
+        'editor' => 'postproduction.view postproduction.manage postproduction.submit postproduction.review assets.view assets.manage',
+        'reviewer' => 'postproduction.view postproduction.review',
         'viewer' => '',
     ];
 

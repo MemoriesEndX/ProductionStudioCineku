@@ -203,13 +203,16 @@ erDiagram
     daily_production_reports {
         uuid id PK
     }
+    deliverable_deliveries {
+        uuid id PK
+    }
+    deliverable_quality_checks {
+        uuid id PK
+    }
+    deliverables {
+        uuid id PK
+    }
     departments {
-        uuid id PK
-    }
-    expense_line_items {
-        uuid id PK
-    }
-    expense_requests {
         uuid id PK
     }
     shooting_days {
@@ -241,9 +244,11 @@ erDiagram
     users |o--o{ daily_production_reports : "finalized_by"
     workspaces ||--o{ daily_production_reports : "workspace_id"
     shooting_days ||--o{ daily_production_reports : "workspace_id, project_id, shooting_day_id"
-    users |o--o{ departments : "archived_by"
-    workspaces ||--o{ departments : "workspace_id"
-    expense_requests ||--o{ expense_line_items : "workspace_id, project_id, expense_request_id"
+    deliverables ||--o{ deliverable_deliveries : "workspace_id, project_id, deliverable_id"
+    users |o--o{ deliverable_deliveries : "accepted_by"
+    users |o--o{ deliverable_deliveries : "delivered_by"
+    users |o--o{ deliverable_quality_checks : "checked_by"
+    deliverables ||--o{ deliverable_quality_checks : "workspace_id, project_id, deliverable_id"
 ```
 
 ```mermaid
@@ -252,6 +257,15 @@ erDiagram
         uuid id PK
     }
     cost_commitments {
+        uuid id PK
+    }
+    deliverables {
+        uuid id PK
+    }
+    departments {
+        uuid id PK
+    }
+    expense_line_items {
         uuid id PK
     }
     expense_requests {
@@ -263,24 +277,27 @@ erDiagram
     failed_jobs {
         bigint id PK
     }
-    financial_approval_histories {
+    postproduction_pipelines {
         uuid id PK
     }
-    job_batches {
-        character_varying id PK
-    }
-    jobs {
-        bigint id PK
+    postproduction_versions {
+        uuid id PK
     }
     project_budgets {
-        uuid id PK
-    }
-    projects {
         uuid id PK
     }
     users {
         bigint id PK
     }
+    workspaces {
+        uuid id PK
+    }
+    users |o--o{ deliverables : "created_by"
+    postproduction_pipelines ||--o{ deliverables : "workspace_id, project_id, pipeline_id"
+    postproduction_versions |o--o{ deliverables : "workspace_id, project_id, source_version_id"
+    users |o--o{ departments : "archived_by"
+    workspaces ||--o{ departments : "workspace_id"
+    expense_requests ||--o{ expense_line_items : "workspace_id, project_id, expense_request_id"
     users |o--o{ expense_requests : "approved_by"
     project_budgets ||--o{ expense_requests : "workspace_id, project_id, project_budget_id"
     budget_categories ||--o{ expense_requests : "workspace_id, project_id, budget_category_id"
@@ -291,12 +308,19 @@ erDiagram
     users |o--o{ expense_requests : "requester_id"
     users |o--o{ expense_reversals : "created_by"
     expense_requests ||--o{ expense_reversals : "workspace_id, project_id, expense_request_id"
-    users |o--o{ financial_approval_histories : "actor_id"
-    projects ||--o{ financial_approval_histories : "workspace_id, project_id"
 ```
 
 ```mermaid
 erDiagram
+    financial_approval_histories {
+        uuid id PK
+    }
+    job_batches {
+        character_varying id PK
+    }
+    jobs {
+        bigint id PK
+    }
     migrations {
         integer id PK
     }
@@ -305,15 +329,6 @@ erDiagram
     }
     password_reset_tokens {
         character_varying email PK
-    }
-    permissions {
-        uuid id PK
-    }
-    personal_access_tokens {
-        bigint id PK
-    }
-    petty_cash_funds {
-        uuid id PK
     }
     projects {
         uuid id PK
@@ -324,11 +339,10 @@ erDiagram
     workspaces {
         uuid id PK
     }
+    users |o--o{ financial_approval_histories : "actor_id"
+    projects ||--o{ financial_approval_histories : "workspace_id, project_id"
     workspaces ||--o{ outbox_events : "workspace_id"
     projects |o--o{ outbox_events : "workspace_id, project_id"
-    users |o--o{ petty_cash_funds : "created_by"
-    users |o--o{ petty_cash_funds : "custodian_id"
-    projects ||--o{ petty_cash_funds : "workspace_id, project_id"
 ```
 
 ```mermaid
@@ -336,10 +350,100 @@ erDiagram
     expense_requests {
         uuid id PK
     }
+    permissions {
+        uuid id PK
+    }
+    personal_access_tokens {
+        bigint id PK
+    }
     petty_cash_funds {
         uuid id PK
     }
     petty_cash_transactions {
+        uuid id PK
+    }
+    postproduction_handoffs {
+        uuid id PK
+    }
+    postproduction_pipelines {
+        uuid id PK
+    }
+    projects {
+        uuid id PK
+    }
+    users {
+        bigint id PK
+    }
+    users |o--o{ petty_cash_funds : "created_by"
+    users |o--o{ petty_cash_funds : "custodian_id"
+    projects ||--o{ petty_cash_funds : "workspace_id, project_id"
+    users |o--o{ petty_cash_transactions : "created_by"
+    expense_requests |o--o{ petty_cash_transactions : "workspace_id, project_id, expense_request_id"
+    petty_cash_funds ||--o{ petty_cash_transactions : "workspace_id, project_id, petty_cash_fund_id"
+    users |o--o{ postproduction_handoffs : "accepted_by"
+    users |o--o{ postproduction_handoffs : "created_by"
+    users |o--o{ postproduction_pipelines : "created_by"
+    postproduction_pipelines ||--o{ postproduction_handoffs : "workspace_id, project_id, pipeline_id"
+    projects ||--o| postproduction_pipelines : "workspace_id, project_id"
+```
+
+```mermaid
+erDiagram
+    postproduction_pipelines {
+        uuid id PK
+    }
+    postproduction_review_comments {
+        uuid id PK
+    }
+    postproduction_review_rounds {
+        uuid id PK
+    }
+    postproduction_reviewers {
+        uuid id PK
+    }
+    postproduction_stages {
+        uuid id PK
+    }
+    postproduction_status_histories {
+        uuid id PK
+    }
+    postproduction_versions {
+        uuid id PK
+    }
+    postproduction_work_items {
+        uuid id PK
+    }
+    projects {
+        uuid id PK
+    }
+    users {
+        bigint id PK
+    }
+    users |o--o{ postproduction_review_comments : "author_id"
+    users |o--o{ postproduction_review_rounds : "opened_by"
+    users ||--o{ postproduction_reviewers : "user_id"
+    users |o--o{ postproduction_status_histories : "actor_id"
+    users |o--o{ postproduction_versions : "approved_by"
+    users |o--o{ postproduction_versions : "submitted_by"
+    postproduction_review_rounds ||--o{ postproduction_review_comments : "workspace_id, project_id, review_round_id"
+    postproduction_versions ||--o{ postproduction_review_comments : "workspace_id, project_id, version_id"
+    projects ||--o{ postproduction_status_histories : "workspace_id, project_id"
+    postproduction_review_rounds ||--o{ postproduction_reviewers : "workspace_id, project_id, review_round_id"
+    postproduction_work_items ||--o{ postproduction_review_rounds : "workspace_id, project_id, work_item_id"
+    postproduction_versions ||--o{ postproduction_review_rounds : "workspace_id, project_id, version_id"
+    postproduction_pipelines ||--o{ postproduction_stages : "workspace_id, project_id, pipeline_id"
+    postproduction_work_items ||--o{ postproduction_versions : "workspace_id, project_id, work_item_id"
+```
+
+```mermaid
+erDiagram
+    postproduction_pipelines {
+        uuid id PK
+    }
+    postproduction_stages {
+        uuid id PK
+    }
+    postproduction_work_items {
         uuid id PK
     }
     production_calendar_events {
@@ -372,9 +476,10 @@ erDiagram
     workspaces {
         uuid id PK
     }
-    users |o--o{ petty_cash_transactions : "created_by"
-    expense_requests |o--o{ petty_cash_transactions : "workspace_id, project_id, expense_request_id"
-    petty_cash_funds ||--o{ petty_cash_transactions : "workspace_id, project_id, petty_cash_fund_id"
+    users |o--o{ postproduction_work_items : "assignee_id"
+    users |o--o{ postproduction_work_items : "created_by"
+    postproduction_pipelines ||--o{ postproduction_work_items : "workspace_id, project_id, pipeline_id"
+    postproduction_stages ||--o{ postproduction_work_items : "workspace_id, project_id, stage_id"
     users |o--o{ production_calendar_events : "archived_by"
     users ||--o{ production_calendar_events : "created_by"
     workspaces ||--o{ production_calendar_events : "workspace_id"

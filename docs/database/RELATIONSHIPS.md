@@ -77,6 +77,14 @@ Relasi tokenable Sanctum dan sessions.user_id bersifat logis. Identitas agregat 
 - `daily_production_reports` → `users` melalui `FOREIGN KEY (finalized_by) REFERENCES users(id)`
 - `daily_production_reports` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `daily_production_reports` → `shooting_days` melalui `FOREIGN KEY (workspace_id, project_id, shooting_day_id) REFERENCES shooting_days(workspace_id, project_id, id)`
+- `deliverable_deliveries` → `deliverables` melalui `FOREIGN KEY (workspace_id, project_id, deliverable_id) REFERENCES deliverables(workspace_id, project_id, id) ON DELETE RESTRICT`
+- `deliverable_deliveries` → `users` melalui `FOREIGN KEY (accepted_by) REFERENCES users(id) ON DELETE SET NULL`
+- `deliverable_deliveries` → `users` melalui `FOREIGN KEY (delivered_by) REFERENCES users(id) ON DELETE SET NULL`
+- `deliverable_quality_checks` → `users` melalui `FOREIGN KEY (checked_by) REFERENCES users(id) ON DELETE SET NULL`
+- `deliverable_quality_checks` → `deliverables` melalui `FOREIGN KEY (workspace_id, project_id, deliverable_id) REFERENCES deliverables(workspace_id, project_id, id) ON DELETE CASCADE`
+- `deliverables` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL`
+- `deliverables` → `postproduction_pipelines` melalui `FOREIGN KEY (workspace_id, project_id, pipeline_id) REFERENCES postproduction_pipelines(workspace_id, project_id, id) ON DELETE RESTRICT`
+- `deliverables` → `postproduction_versions` melalui `FOREIGN KEY (workspace_id, project_id, source_version_id) REFERENCES postproduction_versions(workspace_id, project_id, id) ON DELETE RESTRICT`
 - `departments` → `users` melalui `FOREIGN KEY (archived_by) REFERENCES users(id)`
 - `departments` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`
 - `expense_line_items` → `expense_requests` melalui `FOREIGN KEY (workspace_id, project_id, expense_request_id) REFERENCES expense_requests(workspace_id, project_id, id) ON DELETE CASCADE`
@@ -100,6 +108,29 @@ Relasi tokenable Sanctum dan sessions.user_id bersifat logis. Identitas agregat 
 - `petty_cash_transactions` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL`
 - `petty_cash_transactions` → `expense_requests` melalui `FOREIGN KEY (workspace_id, project_id, expense_request_id) REFERENCES expense_requests(workspace_id, project_id, id) ON DELETE RESTRICT`
 - `petty_cash_transactions` → `petty_cash_funds` melalui `FOREIGN KEY (workspace_id, project_id, petty_cash_fund_id) REFERENCES petty_cash_funds(workspace_id, project_id, id) ON DELETE RESTRICT`
+- `postproduction_handoffs` → `users` melalui `FOREIGN KEY (accepted_by) REFERENCES users(id) ON DELETE SET NULL`
+- `postproduction_handoffs` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL`
+- `postproduction_handoffs` → `postproduction_pipelines` melalui `FOREIGN KEY (workspace_id, project_id, pipeline_id) REFERENCES postproduction_pipelines(workspace_id, project_id, id) ON DELETE RESTRICT`
+- `postproduction_pipelines` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL`
+- `postproduction_pipelines` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id) ON DELETE RESTRICT`
+- `postproduction_review_comments` → `users` melalui `FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL`
+- `postproduction_review_comments` → `postproduction_review_rounds` melalui `FOREIGN KEY (workspace_id, project_id, review_round_id) REFERENCES postproduction_review_rounds(workspace_id, project_id, id) ON DELETE CASCADE`
+- `postproduction_review_comments` → `postproduction_versions` melalui `FOREIGN KEY (workspace_id, project_id, version_id) REFERENCES postproduction_versions(workspace_id, project_id, id) ON DELETE RESTRICT`
+- `postproduction_review_rounds` → `users` melalui `FOREIGN KEY (opened_by) REFERENCES users(id) ON DELETE SET NULL`
+- `postproduction_review_rounds` → `postproduction_work_items` melalui `FOREIGN KEY (workspace_id, project_id, work_item_id) REFERENCES postproduction_work_items(workspace_id, project_id, id) ON DELETE RESTRICT`
+- `postproduction_review_rounds` → `postproduction_versions` melalui `FOREIGN KEY (workspace_id, project_id, version_id) REFERENCES postproduction_versions(workspace_id, project_id, id) ON DELETE RESTRICT`
+- `postproduction_reviewers` → `users` melalui `FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE`
+- `postproduction_reviewers` → `postproduction_review_rounds` melalui `FOREIGN KEY (workspace_id, project_id, review_round_id) REFERENCES postproduction_review_rounds(workspace_id, project_id, id) ON DELETE CASCADE`
+- `postproduction_stages` → `postproduction_pipelines` melalui `FOREIGN KEY (workspace_id, project_id, pipeline_id) REFERENCES postproduction_pipelines(workspace_id, project_id, id) ON DELETE RESTRICT`
+- `postproduction_status_histories` → `users` melalui `FOREIGN KEY (actor_id) REFERENCES users(id) ON DELETE SET NULL`
+- `postproduction_status_histories` → `projects` melalui `FOREIGN KEY (workspace_id, project_id) REFERENCES projects(workspace_id, id) ON DELETE RESTRICT`
+- `postproduction_versions` → `users` melalui `FOREIGN KEY (approved_by) REFERENCES users(id) ON DELETE SET NULL`
+- `postproduction_versions` → `users` melalui `FOREIGN KEY (submitted_by) REFERENCES users(id) ON DELETE SET NULL`
+- `postproduction_versions` → `postproduction_work_items` melalui `FOREIGN KEY (workspace_id, project_id, work_item_id) REFERENCES postproduction_work_items(workspace_id, project_id, id) ON DELETE RESTRICT`
+- `postproduction_work_items` → `users` melalui `FOREIGN KEY (assignee_id) REFERENCES users(id) ON DELETE SET NULL`
+- `postproduction_work_items` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL`
+- `postproduction_work_items` → `postproduction_pipelines` melalui `FOREIGN KEY (workspace_id, project_id, pipeline_id) REFERENCES postproduction_pipelines(workspace_id, project_id, id) ON DELETE RESTRICT`
+- `postproduction_work_items` → `postproduction_stages` melalui `FOREIGN KEY (workspace_id, project_id, stage_id) REFERENCES postproduction_stages(workspace_id, project_id, id) ON DELETE RESTRICT`
 - `production_calendar_events` → `users` melalui `FOREIGN KEY (archived_by) REFERENCES users(id)`
 - `production_calendar_events` → `users` melalui `FOREIGN KEY (created_by) REFERENCES users(id)`
 - `production_calendar_events` → `workspaces` melalui `FOREIGN KEY (workspace_id) REFERENCES workspaces(id)`

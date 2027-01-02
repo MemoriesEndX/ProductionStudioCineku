@@ -1,3 +1,12 @@
+# Phase 12 — Post-Production Management, Version Review, Approval & Deliverables
+
+Cabang `feat/phase-12-post-production-management` dibangun di atas `main` (`b3ee0b8`, PR #11 merged):
+
+- **Skema Database (`2027_01_10_000001_phase12_postproduction`)**: 12 tabel baru; katalog fisik `cineku_studio`: `103` tabel, `1321` kolom, `296` indeks, `312` FK, `109` UNIQUE, `257` CHECK.
+- **Backend Laravel 13**: 12 model, `TimecodeService` (rasional `bcmath`), `PostProductionService`, 3 controller (`PostProductionController`, `PostProductionReviewController`, `DeliverableController`), 21 route API baru. Total izin seeded: `50`.
+- **Frontend Vue 3**: `features/postproduction/`, 2 halaman lazy-loaded (`PostProductionOverviewPage`, `DeliverablesPage`), tab `Pascaproduksi` di `ProjectShellLayout`, lokalisasi `id-ID`/`en-US`.
+- **Pengujian & CI**: `PostProductionTest` (Pest — timecode rasional, handoff, versi imutabel, blocking change request, QC gating, progres 40/60 & 60/40), `postproductionHelpers.test.ts` (Vitest), dan `phase12-postproduction.spec.ts` (total 11 spec di `scripts/auth-browser.sh`).
+
 # Phase 11 — Budgeting, Expense Management & Production Financial Control
 
 Cabang `feat/phase-11-budgeting-expense-management` dibangun di atas `main` (`2d20659`, PR #10 merged):

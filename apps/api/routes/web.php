@@ -9,11 +9,14 @@ use App\Http\Controllers\CrewAvailabilityController as CrewAvailability;
 use App\Http\Controllers\CrewController as Crew;
 use App\Http\Controllers\CrewPositionController as CrewPosition;
 use App\Http\Controllers\CrewRateContractController as CrewRateContract;
+use App\Http\Controllers\DeliverableController as Deliverable;
 use App\Http\Controllers\DepartmentController as Department;
 use App\Http\Controllers\ExpenseController as Expense;
 use App\Http\Controllers\InvitationController as Invite;
 use App\Http\Controllers\MemberController as Team;
 use App\Http\Controllers\PettyCashController as PettyCash;
+use App\Http\Controllers\PostProductionController as PostProduction;
+use App\Http\Controllers\PostProductionReviewController as PostProductionReview;
 use App\Http\Controllers\ProductionCalendarController as ProductionCalendar;
 use App\Http\Controllers\ProductionPhaseController as Phase;
 use App\Http\Controllers\ProjectActivityController as ProjectActivity;
@@ -330,6 +333,31 @@ Route::prefix('api/v1')->group(function () {
                 Route::post('projects/{project}/petty-cash', [PettyCash::class, 'storeFund']);
                 Route::post('projects/{project}/petty-cash/{fund}/transactions', [PettyCash::class, 'recordTransaction']);
                 Route::post('projects/{project}/petty-cash/{fund}/reconcile', [PettyCash::class, 'reconcile']);
+
+                // Phase 12: Post-Production Management, Version Review, Approval & Deliverables
+                Route::get('projects/{project}/postproduction/overview', [PostProduction::class, 'overview']);
+                Route::get('projects/{project}/postproduction/stages', [PostProduction::class, 'stages']);
+                Route::get('projects/{project}/postproduction/handoffs', [PostProduction::class, 'handoffs']);
+                Route::post('projects/{project}/postproduction/handoffs', [PostProduction::class, 'storeHandoff']);
+                Route::post('projects/{project}/postproduction/handoffs/{handoff}/transition', [PostProduction::class, 'transitionHandoff']);
+                Route::get('projects/{project}/postproduction/work-items', [PostProduction::class, 'workItems']);
+                Route::post('projects/{project}/postproduction/work-items', [PostProduction::class, 'storeWorkItem']);
+                Route::get('projects/{project}/postproduction/work-items/{item}', [PostProduction::class, 'showWorkItem']);
+                Route::post('projects/{project}/postproduction/work-items/{item}/transition', [PostProduction::class, 'transitionWorkItem']);
+                Route::post('projects/{project}/postproduction/work-items/{item}/archive', [PostProduction::class, 'archiveWorkItem']);
+                Route::post('projects/{project}/postproduction/work-items/{item}/versions', [PostProduction::class, 'submitVersion']);
+                Route::post('projects/{project}/postproduction/work-items/{item}/versions/{version}/approve', [PostProductionReview::class, 'approveVersion']);
+
+                Route::post('projects/{project}/postproduction/work-items/{item}/review-rounds', [PostProductionReview::class, 'openRound']);
+                Route::post('projects/{project}/postproduction/review-rounds/{round}/decisions', [PostProductionReview::class, 'recordDecision']);
+                Route::post('projects/{project}/postproduction/review-rounds/{round}/comments', [PostProductionReview::class, 'addComment']);
+                Route::patch('projects/{project}/postproduction/comments/{comment}', [PostProductionReview::class, 'updateCommentStatus']);
+
+                Route::get('projects/{project}/deliverables', [Deliverable::class, 'index']);
+                Route::post('projects/{project}/deliverables', [Deliverable::class, 'store']);
+                Route::patch('projects/{project}/deliverables/{deliverable}/checks/{check}', [Deliverable::class, 'updateQc']);
+                Route::post('projects/{project}/deliverables/{deliverable}/deliver', [Deliverable::class, 'deliver']);
+                Route::post('projects/{project}/deliverables/{deliverable}/deliveries/{delivery}/accept', [Deliverable::class, 'acceptDelivery']);
             });
         });
     });

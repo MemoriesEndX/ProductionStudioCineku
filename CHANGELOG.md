@@ -1,5 +1,13 @@
 # Changelog
 
+## Fase 12 — belum dirilis
+
+- Mengimplementasikan modul **Post-Production Management, Version Review, Approval & Deliverables** multi-tenant (`feat/phase-12-post-production-management`):
+  - Migrasi maju `2027_01_10_000001_phase12_postproduction` menambah 12 tabel (`cineku_studio`: `103` tabel, `1.321` kolom, `296` indeks) serta memperluas constraint `audit_logs`.
+  - Mendukung 17 tahap pipeline default, handoff produksi berbasis metadata (tanpa klaim media terverifikasi), paket pekerjaan atomik (`PP-0001`), versi imutabel dengan rasional frame rate `TimecodeService` (tolak drop-frame `;` dan skema URL tak aman), putaran review terikat versi, komentar timecode ramah-privasi, change request pemblokir approval (`409`), picture lock, checklist QC manual yang memblokir pengiriman (`409`), dan kalkulasi progres referensi (`40%/60%` kerja, `60%/40%` deliverable).
+  - 6 izin baru (total 50 izin seeded).
+  - Antarmuka Vue 3 lazy-loaded (`PostProductionOverviewPage`, `DeliverablesPage`), tab `Pascaproduksi` di `ProjectShellLayout`, paritas `id-ID`/`en-US`, dan `phase12-postproduction.spec.ts` pada `scripts/auth-browser.sh` (total 11 spec terautentikasi).
+
 ## Fase 11 — belum dirilis
 
 - **Checkpoint 0 (Hardening Phase 10.1)**: `expected_state_fingerprint` wajib (`422` bila hilang/malformed, `409` bila basi) dengan kanonisasi kunci JSON deterministik pada `CallSheetController::publish()`, serta pemisahan 3 izin operasi sensitif syuting (`call_sheets.publish`, `production_reports.finalize`, `shooting.reopen`).

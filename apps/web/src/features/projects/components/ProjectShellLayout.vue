@@ -9,6 +9,7 @@ import {
   CheckSquare,
   Clapperboard,
   FileText,
+  Film,
   GitBranch,
   LayoutDashboard,
   Lock,
@@ -67,6 +68,9 @@ const tabs = computed(() => {
       : []),
     ...(studio.current?.permissions.includes('budgets.view')
       ? [{ id: 'finance', to: `${base}/finance`, label: t('finance.tab'), icon: Wallet }]
+      : []),
+    ...(studio.current?.permissions.includes('postproduction.view')
+      ? [{ id: 'postproduction', to: `${base}/postproduction`, label: t('postprod.tab'), icon: Film }]
       : []),
     { id: 'members', to: `${base}/members`, label: t('projects.nav.members'), icon: Users },
     ...(studio.current?.permissions.includes('crew.view')

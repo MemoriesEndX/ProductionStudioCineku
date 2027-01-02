@@ -930,5 +930,41 @@
       "expenseCreated": "Expense request created.",
       "fundCreated": "Petty cash fund opened."
     }
+  },
+  "postprod": {
+    "tab": "Post-Production",
+    "tabs": {
+      "overview": "Overview",
+      "deliverables": "Deliverables & QC"
+    },
+    "overview": {
+      "title": "Post-Production Management",
+      "subtitle": "Manage editorial pipelines, shooting handoffs, version submissions, timecoded reviews, and deliverables."
+    },
+    "kpi": {
+      "completion": "Work Completion",
+      "approved": "Approved / Completed",
+      "inReview": "in review",
+      "delivery": "Delivery Progress",
+      "accepted": "Acceptance Progress"
+    },
+    "workItems": {
+      "title": "Post-Production Work Items",
+      "placeholder": "Work item title...",
+      "empty": "No post-production work items yet."
+    },
+    "deliverables": {
+      "title": "Deliverables & Quality Control",
+      "subtitle": "Track manual QC checklists and user-confirmed master delivery records.",
+      "placeholder": "Deliverable title..."
+    },
+    "actions": {
+      "submitVersion": "Submit Version",
+      "deliver": "Confirm Delivery"
+    },
+    "toasts": {
+      "created": "Post-production work item created.",
+      "versionSubmitted": "New version submitted for review."
+    }
   }
 }

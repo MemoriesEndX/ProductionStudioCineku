@@ -930,5 +930,41 @@
       "expenseCreated": "Permintaan pengeluaran dibuat.",
       "fundCreated": "Dana kas kecil dibuka."
     }
+  },
+  "postprod": {
+    "tab": "Pascaproduksi",
+    "tabs": {
+      "overview": "Ringkasan",
+      "deliverables": "Deliverables & QC"
+    },
+    "overview": {
+      "title": "Manajemen Pascaproduksi",
+      "subtitle": "Kelola pipeline editing, handoff syuting, revisi versi, review timecode, dan deliverable master."
+    },
+    "kpi": {
+      "completion": "Penyelesaian Kerja",
+      "approved": "Disetujui / Selesai",
+      "inReview": "menunggu review",
+      "delivery": "Progres Pengiriman",
+      "accepted": "Progres Penerimaan"
+    },
+    "workItems": {
+      "title": "Paket Pekerjaan Pascaproduksi",
+      "placeholder": "Judul item kerja...",
+      "empty": "Belum ada paket pekerjaan pascaproduksi."
+    },
+    "deliverables": {
+      "title": "Deliverables & Quality Control",
+      "subtitle": "Kelola checklist QC manual dan konfirmasi pengiriman master akhir.",
+      "placeholder": "Judul deliverable..."
+    },
+    "actions": {
+      "submitVersion": "Kirim Versi",
+      "deliver": "Konfirmasi Kirim"
+    },
+    "toasts": {
+      "created": "Item kerja pascaproduksi dibuat.",
+      "versionSubmitted": "Versi baru berhasil dikirim untuk review."
+    }
   }
 }

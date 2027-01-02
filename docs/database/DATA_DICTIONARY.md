@@ -318,6 +318,52 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | daily_production_reports | created_by | `bigint` | Ya | `—` | Pribadi |
 | daily_production_reports | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | daily_production_reports | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| deliverable_deliveries | id | `uuid` | Ya | `—` | Rahasia |
+| deliverable_deliveries | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| deliverable_deliveries | project_id | `uuid` | Ya | `—` | Rahasia |
+| deliverable_deliveries | deliverable_id | `uuid` | Ya | `—` | Rahasia |
+| deliverable_deliveries | source_version_id | `uuid` | Tidak | `—` | Rahasia |
+| deliverable_deliveries | recipient_label | `character varying(160)` | Ya | `—` | Rahasia |
+| deliverable_deliveries | delivery_method | `character varying(80)` | Tidak | `—` | Rahasia |
+| deliverable_deliveries | reference_code | `character varying(120)` | Tidak | `—` | Rahasia |
+| deliverable_deliveries | status | `character varying(20)` | Ya | `'delivered'::character varying` | Rahasia |
+| deliverable_deliveries | return_reason | `text` | Tidak | `—` | Rahasia |
+| deliverable_deliveries | delivered_by | `bigint` | Tidak | `—` | Rahasia |
+| deliverable_deliveries | delivered_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| deliverable_deliveries | accepted_by | `bigint` | Tidak | `—` | Rahasia |
+| deliverable_deliveries | accepted_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| deliverable_deliveries | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| deliverable_quality_checks | id | `uuid` | Ya | `—` | Rahasia |
+| deliverable_quality_checks | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| deliverable_quality_checks | project_id | `uuid` | Ya | `—` | Rahasia |
+| deliverable_quality_checks | deliverable_id | `uuid` | Ya | `—` | Rahasia |
+| deliverable_quality_checks | check_code | `character varying(30)` | Ya | `—` | Rahasia |
+| deliverable_quality_checks | label | `character varying(160)` | Ya | `—` | Rahasia |
+| deliverable_quality_checks | is_required | `boolean` | Ya | `true` | Rahasia |
+| deliverable_quality_checks | status | `character varying(20)` | Ya | `'pending'::character varying` | Rahasia |
+| deliverable_quality_checks | notes | `text` | Tidak | `—` | Rahasia |
+| deliverable_quality_checks | checked_by | `bigint` | Tidak | `—` | Rahasia |
+| deliverable_quality_checks | checked_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| deliverable_quality_checks | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| deliverable_quality_checks | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| deliverables | id | `uuid` | Ya | `—` | Rahasia |
+| deliverables | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| deliverables | project_id | `uuid` | Ya | `—` | Rahasia |
+| deliverables | pipeline_id | `uuid` | Ya | `—` | Rahasia |
+| deliverables | deliverable_code | `character varying(40)` | Ya | `—` | Rahasia |
+| deliverables | title | `character varying(200)` | Ya | `—` | Rahasia |
+| deliverables | deliverable_type | `character varying(32)` | Ya | `'picture_master'::character varying` | Rahasia |
+| deliverables | source_version_id | `uuid` | Tidak | `—` | Rahasia |
+| deliverables | department_id | `uuid` | Tidak | `—` | Rahasia |
+| deliverables | due_date | `date` | Tidak | `—` | Rahasia |
+| deliverables | status | `character varying(28)` | Ya | `'planned'::character varying` | Rahasia |
+| deliverables | spec_json | `jsonb` | Ya | `'{}'::jsonb` | Rahasia |
+| deliverables | spec_verification_status | `character varying(20)` | Ya | `'required'::character varying` | Rahasia |
+| deliverables | archived_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| deliverables | version | `integer` | Ya | `1` | Rahasia |
+| deliverables | created_by | `bigint` | Tidak | `—` | Pribadi |
+| deliverables | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| deliverables | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | departments | id | `uuid` | Ya | `—` | Rahasia |
 | departments | workspace_id | `uuid` | Ya | `—` | Rahasia |
 | departments | name | `text` | Ya | `—` | Rahasia |
@@ -482,6 +528,142 @@ Klasifikasi dijelaskan dalam [keamanan](SECURITY.md). Kolom wajib memiliki NOT N
 | petty_cash_transactions | occurred_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | petty_cash_transactions | created_by | `bigint` | Tidak | `—` | Pribadi |
 | petty_cash_transactions | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| postproduction_handoffs | id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_handoffs | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_handoffs | project_id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_handoffs | pipeline_id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_handoffs | handoff_number | `character varying(40)` | Ya | `—` | Rahasia |
+| postproduction_handoffs | shooting_day_id | `uuid` | Tidak | `—` | Rahasia |
+| postproduction_handoffs | title | `character varying(180)` | Ya | `—` | Rahasia |
+| postproduction_handoffs | status | `character varying(24)` | Ya | `'draft'::character varying` | Rahasia |
+| postproduction_handoffs | snapshot_json | `jsonb` | Ya | `'{}'::jsonb` | Rahasia |
+| postproduction_handoffs | notes | `text` | Tidak | `—` | Rahasia |
+| postproduction_handoffs | return_reason | `text` | Tidak | `—` | Rahasia |
+| postproduction_handoffs | submitted_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| postproduction_handoffs | accepted_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| postproduction_handoffs | accepted_by | `bigint` | Tidak | `—` | Rahasia |
+| postproduction_handoffs | version | `integer` | Ya | `1` | Rahasia |
+| postproduction_handoffs | created_by | `bigint` | Tidak | `—` | Pribadi |
+| postproduction_handoffs | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| postproduction_handoffs | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| postproduction_pipelines | id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_pipelines | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_pipelines | project_id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_pipelines | next_item_number | `integer` | Ya | `1` | Rahasia |
+| postproduction_pipelines | next_handoff_number | `integer` | Ya | `1` | Rahasia |
+| postproduction_pipelines | next_deliverable_number | `integer` | Ya | `1` | Rahasia |
+| postproduction_pipelines | version | `integer` | Ya | `1` | Rahasia |
+| postproduction_pipelines | created_by | `bigint` | Tidak | `—` | Pribadi |
+| postproduction_pipelines | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| postproduction_pipelines | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| postproduction_review_comments | id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_review_comments | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_review_comments | project_id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_review_comments | review_round_id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_review_comments | version_id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_review_comments | author_id | `bigint` | Tidak | `—` | Rahasia |
+| postproduction_review_comments | parent_id | `uuid` | Tidak | `—` | Rahasia |
+| postproduction_review_comments | category | `character varying(24)` | Ya | `'general'::character varying` | Rahasia |
+| postproduction_review_comments | priority | `character varying(16)` | Ya | `'medium'::character varying` | Rahasia |
+| postproduction_review_comments | body | `text` | Ya | `—` | Rahasia |
+| postproduction_review_comments | frame_position | `integer` | Tidak | `—` | Rahasia |
+| postproduction_review_comments | frame_end | `integer` | Tidak | `—` | Rahasia |
+| postproduction_review_comments | status | `character varying(20)` | Ya | `'open'::character varying` | Rahasia |
+| postproduction_review_comments | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| postproduction_review_comments | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| postproduction_review_rounds | id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_review_rounds | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_review_rounds | project_id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_review_rounds | work_item_id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_review_rounds | version_id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_review_rounds | title | `character varying(180)` | Ya | `—` | Rahasia |
+| postproduction_review_rounds | instructions | `text` | Tidak | `—` | Rahasia |
+| postproduction_review_rounds | status | `character varying(24)` | Ya | `'open'::character varying` | Rahasia |
+| postproduction_review_rounds | opened_by | `bigint` | Tidak | `—` | Rahasia |
+| postproduction_review_rounds | opened_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| postproduction_review_rounds | closed_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| postproduction_review_rounds | version | `integer` | Ya | `1` | Rahasia |
+| postproduction_review_rounds | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| postproduction_review_rounds | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| postproduction_reviewers | id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_reviewers | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_reviewers | project_id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_reviewers | review_round_id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_reviewers | user_id | `bigint` | Ya | `—` | Pribadi |
+| postproduction_reviewers | is_required | `boolean` | Ya | `true` | Rahasia |
+| postproduction_reviewers | decision | `character varying(24)` | Ya | `'pending'::character varying` | Rahasia |
+| postproduction_reviewers | decision_reason | `text` | Tidak | `—` | Rahasia |
+| postproduction_reviewers | decided_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| postproduction_reviewers | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| postproduction_reviewers | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| postproduction_stages | id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_stages | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_stages | project_id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_stages | pipeline_id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_stages | code | `character varying(30)` | Ya | `—` | Rahasia |
+| postproduction_stages | name | `character varying(120)` | Ya | `—` | Rahasia |
+| postproduction_stages | description | `text` | Tidak | `—` | Rahasia |
+| postproduction_stages | department_id | `uuid` | Tidak | `—` | Rahasia |
+| postproduction_stages | sort_order | `integer` | Ya | `100` | Rahasia |
+| postproduction_stages | is_required | `boolean` | Ya | `false` | Rahasia |
+| postproduction_stages | archived_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| postproduction_stages | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| postproduction_stages | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| postproduction_status_histories | id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_status_histories | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_status_histories | project_id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_status_histories | entity_type | `character varying(32)` | Ya | `—` | Rahasia |
+| postproduction_status_histories | entity_id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_status_histories | from_status | `character varying(28)` | Tidak | `—` | Rahasia |
+| postproduction_status_histories | to_status | `character varying(28)` | Ya | `—` | Rahasia |
+| postproduction_status_histories | reason | `text` | Tidak | `—` | Rahasia |
+| postproduction_status_histories | actor_id | `bigint` | Tidak | `—` | Pribadi |
+| postproduction_status_histories | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| postproduction_versions | id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_versions | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_versions | project_id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_versions | work_item_id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_versions | version_number | `integer` | Ya | `—` | Rahasia |
+| postproduction_versions | label | `character varying(40)` | Ya | `—` | Rahasia |
+| postproduction_versions | title | `character varying(200)` | Ya | `—` | Rahasia |
+| postproduction_versions | notes | `text` | Tidak | `—` | Rahasia |
+| postproduction_versions | fps_num | `integer` | Ya | `24` | Rahasia |
+| postproduction_versions | fps_den | `integer` | Ya | `1` | Rahasia |
+| postproduction_versions | duration_frames | `integer` | Tidak | `—` | Rahasia |
+| postproduction_versions | media_reference_url | `text` | Tidak | `—` | Rahasia |
+| postproduction_versions | status | `character varying(24)` | Ya | `'submitted'::character varying` | Rahasia |
+| postproduction_versions | submitted_by | `bigint` | Tidak | `—` | Rahasia |
+| postproduction_versions | submitted_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| postproduction_versions | approved_by | `bigint` | Tidak | `—` | Rahasia |
+| postproduction_versions | approved_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| postproduction_versions | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| postproduction_work_items | id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_work_items | workspace_id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_work_items | project_id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_work_items | pipeline_id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_work_items | stage_id | `uuid` | Ya | `—` | Rahasia |
+| postproduction_work_items | item_code | `character varying(40)` | Ya | `—` | Rahasia |
+| postproduction_work_items | item_type | `character varying(32)` | Ya | `'sequence_edit'::character varying` | Rahasia |
+| postproduction_work_items | title | `character varying(200)` | Ya | `—` | Rahasia |
+| postproduction_work_items | description | `text` | Tidak | `—` | Rahasia |
+| postproduction_work_items | department_id | `uuid` | Tidak | `—` | Rahasia |
+| postproduction_work_items | scene_id | `uuid` | Tidak | `—` | Rahasia |
+| postproduction_work_items | shot_id | `uuid` | Tidak | `—` | Rahasia |
+| postproduction_work_items | task_id | `uuid` | Tidak | `—` | Rahasia |
+| postproduction_work_items | assignee_id | `bigint` | Tidak | `—` | Rahasia |
+| postproduction_work_items | priority | `character varying(16)` | Ya | `'medium'::character varying` | Rahasia |
+| postproduction_work_items | status | `character varying(28)` | Ya | `'planned'::character varying` | Rahasia |
+| postproduction_work_items | is_picture_lock | `boolean` | Ya | `false` | Rahasia |
+| postproduction_work_items | picture_locked_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| postproduction_work_items | current_version_id | `uuid` | Tidak | `—` | Rahasia |
+| postproduction_work_items | approved_version_id | `uuid` | Tidak | `—` | Rahasia |
+| postproduction_work_items | next_version_number | `integer` | Ya | `1` | Rahasia |
+| postproduction_work_items | due_date | `date` | Tidak | `—` | Rahasia |
+| postproduction_work_items | archived_at | `timestamp with time zone` | Tidak | `—` | Rahasia |
+| postproduction_work_items | version | `integer` | Ya | `1` | Rahasia |
+| postproduction_work_items | created_by | `bigint` | Tidak | `—` | Pribadi |
+| postproduction_work_items | created_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
+| postproduction_work_items | updated_at | `timestamp with time zone` | Ya | `now()` | Rahasia |
 | production_calendar_events | id | `uuid` | Ya | `—` | Rahasia |
 | production_calendar_events | workspace_id | `uuid` | Ya | `—` | Rahasia |
 | production_calendar_events | project_id | `uuid` | Tidak | `—` | Rahasia |

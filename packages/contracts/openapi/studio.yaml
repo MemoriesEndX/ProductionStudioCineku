@@ -2860,3 +2860,84 @@ components:
     post:
       summary: Reconcile or close a petty cash fund preserving transaction history
       responses: { '200': { description: OK }, '409': { description: Conflict } }
+  /api/v1/workspaces/{workspace}/projects/{project}/postproduction/overview:
+    get:
+      summary: Server-authoritative post-production progress metrics
+      responses: { '200': { description: OK } }
+  /api/v1/workspaces/{workspace}/projects/{project}/postproduction/stages:
+    get:
+      summary: List project post-production stages (auto-provisions 17 default stages)
+      responses: { '200': { description: OK } }
+  /api/v1/workspaces/{workspace}/projects/{project}/postproduction/handoffs:
+    get:
+      summary: List production handoffs
+      responses: { '200': { description: OK } }
+    post:
+      summary: Create production handoff referencing shooting day metadata
+      responses: { '201': { description: Created } }
+  /api/v1/workspaces/{workspace}/projects/{project}/postproduction/handoffs/{handoff}/transition:
+    post:
+      summary: Transition handoff status (submitted, accepted, returned with reason)
+      responses: { '200': { description: OK }, '422': { description: Missing return reason } }
+  /api/v1/workspaces/{workspace}/projects/{project}/postproduction/work-items:
+    get:
+      summary: List paginated post-production work items
+      responses: { '200': { description: OK } }
+    post:
+      summary: Create post-production work item with atomic PP code
+      responses: { '201': { description: Created } }
+  /api/v1/workspaces/{workspace}/projects/{project}/postproduction/work-items/{item}:
+    get:
+      summary: Show work item with versions, review rounds, and comments
+      responses: { '200': { description: OK } }
+  /api/v1/workspaces/{workspace}/projects/{project}/postproduction/work-items/{item}/transition:
+    post:
+      summary: Transition work item status or picture-lock milestone
+      responses: { '200': { description: OK }, '422': { description: Reason required } }
+  /api/v1/workspaces/{workspace}/projects/{project}/postproduction/work-items/{item}/archive:
+    post:
+      summary: Archive a post-production work item
+      responses: { '200': { description: OK } }
+  /api/v1/workspaces/{workspace}/projects/{project}/postproduction/work-items/{item}/versions:
+    post:
+      summary: Submit an immutable version with rational frame rate and safe reference URL
+      responses: { '201': { description: Created }, '422': { description: Invalid URL or frame rate } }
+  /api/v1/workspaces/{workspace}/projects/{project}/postproduction/work-items/{item}/versions/{version}/approve:
+    post:
+      summary: Explicitly approve a version (blocked by active change requests)
+      responses: { '200': { description: OK }, '409': { description: Blocking change request or stale version } }
+  /api/v1/workspaces/{workspace}/projects/{project}/postproduction/work-items/{item}/review-rounds:
+    post:
+      summary: Open a review round pinned to one specific version
+      responses: { '201': { description: Created } }
+  /api/v1/workspaces/{workspace}/projects/{project}/postproduction/review-rounds/{round}/decisions:
+    post:
+      summary: Record reviewer decision (approved or changes_requested)
+      responses: { '200': { description: OK } }
+  /api/v1/workspaces/{workspace}/projects/{project}/postproduction/review-rounds/{round}/comments:
+    post:
+      summary: Add general or timecoded plain-text review comment
+      responses: { '201': { description: Created }, '422': { description: Invalid or drop-frame timecode } }
+  /api/v1/workspaces/{workspace}/projects/{project}/postproduction/comments/{comment}:
+    patch:
+      summary: Update review comment resolution status
+      responses: { '200': { description: OK } }
+  /api/v1/workspaces/{workspace}/projects/{project}/deliverables:
+    get:
+      summary: List project deliverables with QC checks and delivery history
+      responses: { '200': { description: OK } }
+    post:
+      summary: Create deliverable with default manual QC checklist
+      responses: { '201': { description: Created } }
+  /api/v1/workspaces/{workspace}/projects/{project}/deliverables/{deliverable}/checks/{check}:
+    patch:
+      summary: Update manual QC attestation check
+      responses: { '200': { description: OK } }
+  /api/v1/workspaces/{workspace}/projects/{project}/deliverables/{deliverable}/deliver:
+    post:
+      summary: Confirm delivery (blocked while mandatory QC fails or remains incomplete)
+      responses: { '201': { description: Created }, '409': { description: QC incomplete or failed } }
+  /api/v1/workspaces/{workspace}/projects/{project}/deliverables/{deliverable}/deliveries/{delivery}/accept:
+    post:
+      summary: Confirm recipient acceptance of a delivered master
+      responses: { '200': { description: OK } }

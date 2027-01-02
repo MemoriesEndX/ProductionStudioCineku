@@ -97,6 +97,11 @@ function cleanupConcWorkspace(string $wsId, array $userIds): void
 {
     $tables = [
         'outbox_events', 'activity_logs', 'audit_logs',
+        'deliverable_deliveries', 'deliverable_quality_checks', 'deliverables',
+        'postproduction_status_histories', 'postproduction_review_comments',
+        'postproduction_reviewers', 'postproduction_review_rounds',
+        'postproduction_versions', 'postproduction_work_items',
+        'postproduction_handoffs', 'postproduction_stages', 'postproduction_pipelines',
         'petty_cash_transactions', 'petty_cash_funds', 'financial_approval_histories',
         'expense_reversals', 'expense_line_items', 'expense_requests', 'cost_commitments',
         'budget_line_items', 'budget_versions', 'budget_categories', 'project_budgets',

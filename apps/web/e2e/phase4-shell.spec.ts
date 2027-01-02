@@ -176,7 +176,7 @@ test('authenticated application shell, navigation, command palette, settings, an
 
   // Invitations
   await page.getByRole('link', { name: 'Undangan', exact: true }).first().click()
-  await expect(page.getByRole('heading', { name: 'Undangan' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Undangan', exact: true })).toBeVisible()
   await capture(page, '09-invitation-management')
 
   // Profile settings

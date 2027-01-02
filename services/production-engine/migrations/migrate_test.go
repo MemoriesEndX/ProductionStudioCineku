@@ -40,13 +40,14 @@ func TestReapply(t *testing.T) {
 		t.Skip("rollback only in scripts/verify-database.sh")
 	}
 	tx := isolated(t)
-	for _, v := range []int{1, 0, 1} {
+	expected := map[int]int{0: 1, 1: 3, 2: 11}
+	for _, v := range []int{2, 1, 0, 2} {
 		if err := migrate(t.Context(), tx, v); err != nil {
-			t.Fatal(err)
+			t.Fatal(v, err)
 		}
 		var count int
-		if err := tx.QueryRow(t.Context(), "select count(*) from information_schema.tables where table_schema='engine_test'").Scan(&count); err != nil || count != 1+2*v {
-			t.Fatal(count, err)
+		if err := tx.QueryRow(t.Context(), "select count(*) from information_schema.tables where table_schema='engine_test'").Scan(&count); err != nil || count != expected[v] {
+			t.Fatal("version", v, "got", count, "want", expected[v], err)
 		}
 	}
 }

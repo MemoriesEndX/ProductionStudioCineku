@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "media.processing.result payload v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "engine_job_id",
+    "status",
+    "job_type",
+    "asset_version_id",
+    "logical_key",
+    "attempt_count"
+  ],
+  "properties": {
+    "request_id": { "type": ["string", "null"], "format": "uuid" },
+    "engine_job_id": { "type": "string", "format": "uuid" },
+    "asset_id": { "type": ["string", "null"], "format": "uuid" },
+    "asset_version_id": { "type": "string", "format": "uuid" },
+    "job_type": { "type": "string" },
+    "processor_profile": { "type": "string" },
+    "processor_version": { "type": "string" },
+    "logical_key": { "type": "string" },
+    "status": {
+      "type": "string",
+      "enum": ["running", "retry_scheduled", "succeeded", "failed", "cancellation_requested", "cancelled"]
+    },
+    "progress_percent": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+    "attempt_count": { "type": "integer", "minimum": 0 },
+    "fencing_token": { "type": "integer", "minimum": 0 },
+    "error_code": { "type": ["string", "null"] },
+    "error_message": { "type": ["string", "null"], "maxLength": 500 },
+    "artifact": {
+      "type": ["object", "null"],
+      "properties": {
+        "engine_artifact_id": { "type": "string", "format": "uuid" },
+        "artifact_type": { "type": "string", "enum": ["thumbnail", "proxy", "waveform"] },
+        "object_key": { "type": "string" },
+        "byte_size": { "type": "integer", "minimum": 0 },
+        "mime_type": { "type": "string" },
+        "checksum_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "width": { "type": ["integer", "null"] },
+        "height": { "type": ["integer", "null"] },
+        "duration_ms": { "type": ["integer", "null"] },
+        "metadata": { "type": "object" }
+      }
+    },
+    "media_metadata": { "type": ["object", "null"] }
+  }
+}

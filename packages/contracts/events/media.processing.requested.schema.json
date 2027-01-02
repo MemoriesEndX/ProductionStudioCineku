@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "media.processing.requested payload v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "asset_id",
+    "asset_version_id",
+    "job_type",
+    "processor_profile",
+    "processor_version",
+    "logical_key",
+    "source_object_key",
+    "source_checksum_sha256",
+    "source_mime_type",
+    "source_byte_size",
+    "max_attempts"
+  ],
+  "properties": {
+    "request_id": { "type": "string", "format": "uuid" },
+    "asset_id": { "type": "string", "format": "uuid" },
+    "asset_version_id": { "type": "string", "format": "uuid" },
+    "job_type": {
+      "type": "string",
+      "enum": [
+        "media_metadata",
+        "image_thumbnail",
+        "video_thumbnail",
+        "video_proxy",
+        "audio_waveform",
+        "analytics_projection"
+      ]
+    },
+    "processor_profile": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "processor_version": { "type": "string", "minLength": 1, "maxLength": 32 },
+    "logical_key": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "source_object_key": { "type": "string", "pattern": "^workspaces/[0-9a-f-]+/projects/[0-9a-f-]+/objects/[0-9a-f-]+$" },
+    "source_checksum_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "source_mime_type": { "type": "string", "minLength": 3, "maxLength": 128 },
+    "source_byte_size": { "type": "integer", "minimum": 0 },
+    "max_attempts": { "type": "integer", "minimum": 1, "maximum": 20 },
+    "is_reprocess": { "type": "boolean" },
+    "storage_reservation_id": { "type": ["string", "null"], "format": "uuid" },
+    "reserved_bytes": { "type": "integer", "minimum": 0 },
+    "requested_by_user_id": { "type": ["string", "null"] }
+  }
+}

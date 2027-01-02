@@ -5,18 +5,31 @@ import (
 	"context"
 	_ "embed"
 	"errors"
+
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 //go:embed 001_processing.up.sql
-var up string
+var up001 string
 
 //go:embed 001_processing.down.sql
-var down string
+var down001 string
+
+//go:embed 002_phase14_engine.up.sql
+var up002 string
+
+//go:embed 002_phase14_engine.down.sql
+var down002 string
+
+const LatestVersion = 2
 
 func Apply(ctx context.Context, pool *pgxpool.Pool) error {
-	return pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error { return migrate(ctx, tx, 1) })
+	return pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error { return migrate(ctx, tx, LatestVersion) })
+}
+
+func ApplyTo(ctx context.Context, pool *pgxpool.Pool, target int) error {
+	return pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error { return migrate(ctx, tx, target) })
 }
 
 func migrate(ctx context.Context, tx pgx.Tx, target int) error {
@@ -40,13 +53,40 @@ func migrate(ctx context.Context, tx pgx.Tx, target int) error {
 	if version == target {
 		return nil
 	}
-	switch {
-	case version == 0 && target == 1:
-		_, err := tx.Exec(ctx, up+"INSERT INTO schema_versions(version) VALUES (1)")
-		return err
-	case version == 1 && target == 0:
-		_, err := tx.Exec(ctx, down+"DELETE FROM schema_versions WHERE version=1")
-		return err
+	if target < 0 || target > LatestVersion {
+		return errors.New("unknown migration version")
 	}
-	return errors.New("unknown migration version")
+	for version < target {
+		switch version {
+		case 0:
+			if _, err := tx.Exec(ctx, up001+"INSERT INTO schema_versions(version) VALUES (1)"); err != nil {
+				return err
+			}
+			version = 1
+		case 1:
+			if _, err := tx.Exec(ctx, up002+"\nINSERT INTO schema_versions(version) VALUES (2)"); err != nil {
+				return err
+			}
+			version = 2
+		default:
+			return errors.New("unknown migration version")
+		}
+	}
+	for version > target {
+		switch version {
+		case 2:
+			if _, err := tx.Exec(ctx, down002+"\nDELETE FROM schema_versions WHERE version=2"); err != nil {
+				return err
+			}
+			version = 1
+		case 1:
+			if _, err := tx.Exec(ctx, down001+"DELETE FROM schema_versions WHERE version=1"); err != nil {
+				return err
+			}
+			version = 0
+		default:
+			return errors.New("unknown migration version")
+		}
+	}
+	return nil
 }

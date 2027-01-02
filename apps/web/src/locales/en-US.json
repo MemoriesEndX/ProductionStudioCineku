@@ -1055,5 +1055,36 @@
       "extension_blocked": "File extension is blocked by security policy.",
       "extension_unsupported": "File extension is not supported."
     }
+  },
+  "processing": {
+    "title": "Media Processing Center",
+    "subtitle": "Asynchronous processing queue, technical metadata, thumbnails, proxies, and waveforms.",
+    "filterStatus": "Filter status",
+    "allStatuses": "All Statuses",
+    "derivedStorage": "Derived Storage",
+    "empty": "No media processing jobs yet.",
+    "indeterminate": "Processing…",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "loadError": "Failed to load processing jobs.",
+    "retryError": "Failed to retry job.",
+    "cancelError": "Failed to cancel job.",
+    "status": {
+      "queued": "Queued",
+      "running": "Running",
+      "retry_scheduled": "Retry Scheduled",
+      "succeeded": "Succeeded",
+      "failed": "Failed",
+      "cancellation_requested": "Cancelling",
+      "cancelled": "Cancelled"
+    },
+    "columns": {
+      "type": "Job Type",
+      "asset": "Asset",
+      "status": "Status",
+      "attempts": "Attempts",
+      "progress": "Progress",
+      "actions": "Actions"
+    }
   }
 }

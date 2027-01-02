@@ -12,15 +12,15 @@ class RoleTemplateSeeder extends Seeder
 {
     private const GRANTS = [
         'owner' => '*',
-        'administrator' => 'workspace.update workspace.members.manage workspace.roles.manage projects.create projects.update crew.view crew.manage crew.contacts.view crew.contracts.view assets.view assets.upload assets.manage assets.download assets.archive storage.quotas.manage audit.view',
-        'producer' => 'projects.create projects.update crew.view crew.manage crew.contacts.view crew.rates.view crew.rates.manage crew.contracts.view crew.contracts.manage reports.view schedules.view budgets.view budgets.approve expenses.view finance.override_budget assets.view assets.upload assets.manage assets.download assets.archive',
-        'director' => 'crew.view scripts.view scripts.manage shooting.view assets.view assets.download',
-        'production_manager' => 'crew.view crew.manage crew.contacts.view crew.contracts.view crew.contracts.manage tasks.view tasks.manage schedules.view schedules.manage shooting.view shooting.manage call_sheets.publish production_reports.finalize shooting.reopen expenses.view expenses.create assets.view assets.upload assets.manage assets.download assets.archive',
-        'department_head' => 'crew.view tasks.view tasks.manage assets.view assets.upload assets.download',
-        'crew_member' => 'tasks.view schedules.view assets.view assets.upload assets.download',
+        'administrator' => 'workspace.update workspace.members.manage workspace.roles.manage projects.create projects.update crew.view crew.manage crew.contacts.view crew.contracts.view assets.view assets.upload assets.manage assets.download assets.archive storage.quotas.manage processing.view processing.request processing.cancel processing.retry processing.manage processing.diagnostics.view audit.view',
+        'producer' => 'projects.create projects.update crew.view crew.manage crew.contacts.view crew.rates.view crew.rates.manage crew.contracts.view crew.contracts.manage reports.view schedules.view budgets.view budgets.approve expenses.view finance.override_budget assets.view assets.upload assets.manage assets.download assets.archive processing.view processing.request processing.cancel processing.retry',
+        'director' => 'crew.view scripts.view scripts.manage shooting.view assets.view assets.download processing.view',
+        'production_manager' => 'crew.view crew.manage crew.contacts.view crew.contracts.view crew.contracts.manage tasks.view tasks.manage schedules.view schedules.manage shooting.view shooting.manage call_sheets.publish production_reports.finalize shooting.reopen expenses.view expenses.create assets.view assets.upload assets.manage assets.download assets.archive processing.view processing.request processing.cancel processing.retry',
+        'department_head' => 'crew.view tasks.view tasks.manage assets.view assets.upload assets.download processing.view',
+        'crew_member' => 'tasks.view schedules.view assets.view assets.upload assets.download processing.view',
         'finance' => 'crew.view crew.rates.view crew.rates.manage crew.contracts.view budgets.view budgets.manage expenses.view expenses.create expenses.approve expenses.recognize expenses.reverse commitments.manage petty_cash.manage petty_cash.reconcile reports.view',
-        'editor' => 'postproduction.view postproduction.manage postproduction.submit postproduction.review assets.view assets.upload assets.manage assets.download assets.archive',
-        'reviewer' => 'postproduction.view postproduction.review assets.view assets.download',
+        'editor' => 'postproduction.view postproduction.manage postproduction.submit postproduction.review assets.view assets.upload assets.manage assets.download assets.archive processing.view processing.request processing.cancel processing.retry',
+        'reviewer' => 'postproduction.view postproduction.review assets.view assets.download processing.view',
         'viewer' => '',
     ];
 

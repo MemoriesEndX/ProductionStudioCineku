@@ -12,6 +12,7 @@ use App\Models\Project;
 use App\Models\Workspace;
 use App\Services\OutboxService;
 use App\Services\SecurityAudit;
+use Aws\S3\Exception\S3Exception;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -390,8 +391,33 @@ class AssetUploadService
         }
 
         // 2b. Promote verified staging object to immutable finalized object key (never writable via client URL).
+        // Use CopySourceIfMatch with the exact ETag hashed during streamVerifyObject to prevent
+        // TOCTOU staging overwrites between SHA-256 verification and promotion.
         if ($verifyKey !== $object->object_key) {
-            $etag = $this->storage->copyObject($verifyKey, $object->object_key, $session->declared_mime_type) ?? $etag;
+            try {
+                $etag = $this->storage->copyObject(
+                    $verifyKey,
+                    $object->object_key,
+                    $session->declared_mime_type,
+                    $verified['etag'] ?? null,
+                ) ?? $etag;
+            } catch (S3Exception $e) {
+                if ($e->getStatusCode() === 412 || str_contains((string) $e->getAwsErrorCode(), 'PreconditionFailed')) {
+                    $this->markFailedAndRelease($workspace, $session->id, 'Staging object changed concurrently during verification and promotion.', 'mismatch');
+                    abort(409, 'Staging object changed concurrently during verification. Please retry the upload.');
+                }
+                throw $e;
+            }
+            $promoted = $this->storage->streamVerifyObject($object->object_key);
+            if ($promoted['byte_size'] !== $actualSize || ! hash_equals($sha256, $promoted['sha256'])) {
+                try {
+                    $this->storage->deleteObject($object->object_key);
+                } catch (\Throwable) {
+                }
+                $this->markFailedAndRelease($workspace, $session->id, 'Finalized object integrity verification failed after promotion.', 'mismatch');
+                abort(409, 'Finalized object integrity check failed after promotion. Please retry the upload.');
+            }
+            $etag = $promoted['etag'] ?? $etag;
         }
 
         // 3. Atomic PostgreSQL finalization under consistent lock order:

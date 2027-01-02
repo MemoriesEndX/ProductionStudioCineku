@@ -29,6 +29,16 @@
       ]
     },
     {
+      "Sid": "CinekuDerivedReadOnly",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::cineku/derived/*"
+      ]
+    },
+    {
       "Sid": "DenyBucketAndPolicyAdmin",
       "Effect": "Deny",
       "Action": [

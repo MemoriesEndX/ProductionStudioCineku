@@ -1,0 +1,76 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "CinekuEngineBucketListDerived",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetBucketLocation",
+        "s3:ListBucket"
+      ],
+      "Resource": [
+        "arn:aws:s3:::cineku"
+      ],
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": [
+            "derived/*",
+            "engine-tmp/*"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "CinekuEngineSourceReadOnly",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::cineku/workspaces/*"
+      ]
+    },
+    {
+      "Sid": "CinekuEngineDerivedReadWrite",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::cineku/derived/*",
+        "arn:aws:s3:::cineku/engine-tmp/*"
+      ]
+    },
+    {
+      "Sid": "DenyOriginalMutationsAndAdmin",
+      "Effect": "Deny",
+      "Action": [
+        "s3:PutObject",
+        "s3:DeleteObject",
+        "s3:AbortMultipartUpload",
+        "s3:ListMultipartUploadParts"
+      ],
+      "Resource": [
+        "arn:aws:s3:::cineku/workspaces/*",
+        "arn:aws:s3:::cineku/staging/*"
+      ]
+    },
+    {
+      "Sid": "DenyBucketAndPolicyAdmin",
+      "Effect": "Deny",
+      "Action": [
+        "s3:DeleteBucket",
+        "s3:CreateBucket",
+        "s3:PutBucketPolicy",
+        "s3:DeleteBucketPolicy",
+        "s3:PutBucketAcl",
+        "admin:*"
+      ],
+      "Resource": [
+        "*"
+      ]
+    }
+  ]
+}

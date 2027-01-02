@@ -185,8 +185,9 @@ class AssetStorageService
 
     /**
      * Streams object in 1 MiB chunks to compute authoritative SHA-256 and read header bytes.
+     * Also returns the exact ETag of the read object version so promotion can use CopySourceIfMatch.
      *
-     * @return array{byte_size: int, sha256: string, header_bytes: string}
+     * @return array{byte_size: int, sha256: string, header_bytes: string, etag: ?string}
      */
     public function streamVerifyObject(string $objectKey): array
     {
@@ -196,6 +197,7 @@ class AssetStorageService
         ]);
         /** @var StreamInterface $body */
         $body = $res['Body'];
+        $etag = isset($res['ETag']) ? trim((string) $res['ETag'], '"') : null;
         $ctx = hash_init('sha256');
         $total = 0;
         $header = '';
@@ -216,6 +218,7 @@ class AssetStorageService
             'byte_size' => $total,
             'sha256' => hash_final($ctx),
             'header_bytes' => $header,
+            'etag' => $etag,
         ];
     }
 
@@ -279,18 +282,23 @@ class AssetStorageService
 
     /**
      * Server-controlled promotion from staging key to immutable finalized object key.
-     * Prevents any previously issued client presigned PUT URL from overwriting finalized bytes.
+     * Uses CopySourceIfMatch when an ETag is provided to prevent TOCTOU staging overwrites
+     * between SHA-256 verification and promotion.
      */
-    public function copyObject(string $sourceKey, string $destinationKey, string $contentType): ?string
+    public function copyObject(string $sourceKey, string $destinationKey, string $contentType, ?string $ifMatchEtag = null): ?string
     {
         $bucket = $this->bucket();
-        $res = $this->client()->copyObject([
+        $params = [
             'Bucket' => $bucket,
             'Key' => $destinationKey,
             'CopySource' => "{$bucket}/{$sourceKey}",
             'ContentType' => $contentType,
             'MetadataDirective' => 'REPLACE',
-        ]);
+        ];
+        if ($ifMatchEtag !== null && $ifMatchEtag !== '') {
+            $params['CopySourceIfMatch'] = '"'.trim($ifMatchEtag, '"').'"';
+        }
+        $res = $this->client()->copyObject($params);
 
         return isset($res['CopyObjectResult']['ETag'])
             ? trim((string) $res['CopyObjectResult']['ETag'], '"')

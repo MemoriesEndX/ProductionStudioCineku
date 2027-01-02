@@ -21,6 +21,7 @@ use App\Http\Controllers\MemberController as Team;
 use App\Http\Controllers\PettyCashController as PettyCash;
 use App\Http\Controllers\PostProductionController as PostProduction;
 use App\Http\Controllers\PostProductionReviewController as PostProductionReview;
+use App\Http\Controllers\ProcessingController as Processing;
 use App\Http\Controllers\ProductionCalendarController as ProductionCalendar;
 use App\Http\Controllers\ProductionPhaseController as Phase;
 use App\Http\Controllers\ProjectActivityController as ProjectActivity;
@@ -396,6 +397,17 @@ Route::prefix('api/v1')->group(function () {
                 Route::get('projects/{project}/asset-uploads/{session}/status', [AssetUpload::class, 'multipartStatus']);
                 Route::post('projects/{project}/asset-uploads/{session}/finalize', [AssetUpload::class, 'finalize']);
                 Route::post('projects/{project}/asset-uploads/{session}/abort', [AssetUpload::class, 'abort']);
+
+                // Phase 14 — Asynchronous Media Processing & Intelligence
+                Route::get('processing/overview', [Processing::class, 'overview']);
+                Route::get('projects/{project}/processing/jobs', [Processing::class, 'index']);
+                Route::get('projects/{project}/processing/jobs/{processingRequest}', [Processing::class, 'show']);
+                Route::post('projects/{project}/processing/jobs/{processingRequest}/cancel', [Processing::class, 'cancel']);
+                Route::post('projects/{project}/processing/jobs/{processingRequest}/retry', [Processing::class, 'retry']);
+                Route::post('projects/{project}/asset-versions/{version}/processing', [Processing::class, 'store']);
+                Route::get('projects/{project}/asset-versions/{version}/media-metadata', [Processing::class, 'mediaMetadata']);
+                Route::get('projects/{project}/asset-versions/{version}/artifacts', [Processing::class, 'artifacts']);
+                Route::get('projects/{project}/derived-artifacts/{artifact}/stream', [Processing::class, 'streamArtifact']);
             });
         });
     });

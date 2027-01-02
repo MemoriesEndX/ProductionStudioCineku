@@ -1,3 +1,14 @@
+# Phase 14 — Go Production Engine, Asynchronous Processing, RabbitMQ & Media Intelligence
+
+Cabang `feat/phase-14-go-production-engine` dibangun di atas `main` (`a0a7dd7`, PR #13 merged):
+
+- **Checkpoint 0 (`579a1d7`)**: Hardening promosi objek terverifikasi dengan `CopySourceIfMatch` + verifikasi ulang pasca-promosi; penambahan kebijakan least-privilege `infrastructure/minio/cineku-engine-policy.json` dan akses baca `derived/*` pada `cineku-app-policy.json`; pemisahan `FI01`–`FI10` pada `DigitalAssetSecurityAndRecoveryTest.php` (`9 passed, 137 assertions`).
+- **Skema Engine v2 & Studio**: Migrasi Engine `002_phase14_engine.{up,down}.sql` (10 tabel + `schema_versions`); migrasi Studio `2027_01_12_000001_phase14_processing.php` & `2027_01_12_000002_phase14_audit_events.php`; total izin seeded: `61` (`+6` izin `processing.*`).
+- **Kontrak Acara & RabbitMQ**: Skema JSON `packages/contracts/events/` (v2 envelope, processing requested/result/cancel); topologi RabbitMQ durable dengan publisher confirms (`php-amqplib v3.8.0` + `amqp091-go v1.17.0`), klaim outbox `FOR UPDATE SKIP LOCKED`, dan deduplikasi inbox transaksional.
+- **Media Processing (`ffmpeg 9.1` / `ffprobe 9.1`)**: Subproses aman tanpa shell (`-protocol_whitelist file,pipe`), user non-root `65532:65532`, ekstraksi metadata rasional (`24/1`, `24000/1001`), thumbnail ≤640×360, proxy MP4 H.264/AAC `yuv420p`, dan waveform streaming PCM.
+- **Frontend Vue 3**: `features/processing/` (`ProcessingCenterPage.vue`, `AudioWaveform.vue`, `processingApi.ts`, `processingHelpers.ts` + Vitest), paritas lokalisasi `id-ID`/`en-US`, ESLint, `vue-tsc`, Vitest `21/21` (`60/60`), dan Vite build (`519.45 kB` / `171.95 kB` gzip).
+- **Dokumentasi**: `docs/engine/*`, `docs/development/PHASE_14_CHECKPOINT_0.md`, dan `docs/development/PHASE_14_ACCEPTANCE.md`.
+
 # Phase 12 — Post-Production Management, Version Review, Approval & Deliverables
 
 Cabang `feat/phase-12-post-production-management` dibangun di atas `main` (`b3ee0b8`, PR #11 merged):
